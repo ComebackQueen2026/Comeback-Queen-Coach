@@ -1,69 +1,68 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+import Link from "next/link";
+import Chat from "@/components/Chat";
+import LoginForm from "@/components/LoginForm";
+import { currentEmail, currentMember, hoursSince, isAdmin, programWeek } from "@/lib/members";
+import { supabaseAdmin } from "@/lib/supabase/admin";
+import { signOut } from "./actions";
 
-export default function Home() {
-  return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>
-            To get started, edit the{" "}
-            <code className={styles.code}>page.tsx</code> file.
-          </h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+export const dynamic = "force-dynamic";
+
+const TIER = { silver: "Silver", gold: "Gold", premium: "Premium" } as const;
+
+export default async function Home({ searchParams }: { searchParams: Promise<{ link?: string }> }) {
+  const { link } = await searchParams;
+  const email = await currentEmail();
+  const member = email ? await currentMember() : null;
+  const admin = email ? await isAdmin() : false;
+
+  if (!email) {
+    return (
+      <main className="narrow">
+        <p className="lead">Your coach for the days between the big moments. Check in, get unstuck, and keep the promises you make to yourself.</p>
+        <LoginForm expired={link === "expired"} />
+        <p className="note">Not a member yet? Visit <a href="https://comebackqueen.ca">comebackqueen.ca</a>.</p>
+      </main>
+    );
+  }
+
+  if (!member) {
+    return (
+      <main className="narrow">
+        <div className="card">
+          <h2>We can’t find an active membership for {email}</h2>
+          <p>If you’ve just joined, it can take a little while to set up. Otherwise, reply to your welcome email and Andrea’s team will sort it out.</p>
+          {admin && <p><Link href="/admin">Go to the admin page</Link></p>}
+          <form action={signOut}><button className="ghost">Sign out</button></form>
         </div>
       </main>
-    </div>
+    );
+  }
+
+  const { data } = await supabaseAdmin()
+    .from("messages")
+    .select("role, content, created_at, hidden")
+    .eq("member_id", member.id)
+    .order("created_at", { ascending: false })
+    .limit(60);
+  const rows = (data ?? []).reverse();
+  const stale = hoursSince(rows.length ? rows[rows.length - 1].created_at : null) > 12; // a new day opens with a fresh check-in
+  const initial = stale ? [] : rows.filter((r) => !r.hidden).map((r) => ({ role: r.role, content: r.content }));
+  const week = programWeek(member.program_start);
+
+  return (
+    <main className="app">
+      <aside className="side">
+        <h2>Hi {member.first_name || "Queen"}</h2>
+        <p className="pill">{TIER[member.tier]} member</p>
+        <p>{week === 0 ? "Your program starts soon." : week >= 5 ? "You've finished your 4 weeks. Keep going with your Comeback Plan." : `You're in Week ${week} of 4.`}</p>
+        {member.tier !== "silver" && <p className="note">Need Andrea? Your Gold and Premium sessions and contact details are in your welcome email.</p>}
+        <p className="note">Your coach is an AI built on Andrea’s program. It isn’t a doctor or therapist. In a crisis, call or text 9-8-8, or call 911.</p>
+        <div className="row">
+          {admin && <Link className="ghost btn" href="/admin">Admin</Link>}
+          <form action={signOut}><button className="ghost">Sign out</button></form>
+        </div>
+      </aside>
+      <Chat name={member.first_name} initial={initial} />
+    </main>
   );
 }

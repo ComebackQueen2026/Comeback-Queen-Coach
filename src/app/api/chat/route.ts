@@ -1,0 +1,85 @@
+import Anthropic from "@anthropic-ai/sdk";
+import { currentMember } from "@/lib/members";
+import { supabaseAdmin } from "@/lib/supabase/admin";
+import { COACH_INSTRUCTIONS } from "@/lib/coach/instructions.generated";
+import { memberContext, OPENING_PROMPT } from "@/lib/coach/context";
+
+export const runtime = "nodejs";
+export const maxDuration = 60;
+
+const anthropic = new Anthropic();
+const MODEL = process.env.COACH_MODEL || "claude-opus-5-5";
+const EFFORT = (process.env.COACH_EFFORT || "low") as "low" | "medium" | "high";
+const HISTORY = 40; // messages sent to the coach each turn
+const MAX_INPUT = 4000; // characters per member message
+
+export async function POST(req: Request) {
+  const member = await currentMember();
+  if (!member) return new Response("Please sign in again.", { status: 401 });
+
+  const body = (await req.json().catch(() => ({}))) as { message?: string; start?: boolean };
+  const text = (body.message ?? "").trim().slice(0, MAX_INPUT);
+  if (!text && !body.start) return new Response("Empty message.", { status: 400 });
+
+  const db = supabaseAdmin();
+  const { data: past } = await db
+    .from("messages")
+    .select("role, content, created_at")
+    .eq("member_id", member.id)
+    .order("created_at", { ascending: false })
+    .limit(HISTORY);
+  const history = (past ?? []).reverse();
+  const lastSeen = history.length ? new Date(history[history.length - 1].created_at) : null;
+
+  const userTurn = text || OPENING_PROMPT;
+  await db.from("messages").insert({ member_id: member.id, role: "user", content: userTurn, hidden: !text });
+
+  // History must start with a user turn.
+  while (history.length && history[0].role !== "user") history.shift();
+  const messages: Anthropic.Beta.BetaMessageParam[] = [
+    ...history.map((m) => ({ role: m.role as "user" | "assistant", content: m.content })),
+    { role: "user", content: userTurn },
+  ];
+
+  const stream = anthropic.beta.messages.stream({
+    model: MODEL,
+    max_tokens: 4000,
+    betas: ["server-side-fallback-2026-07-01"],
+    fallbacks: "default",
+    output_config: { effort: EFFORT },
+    system: [
+      { type: "text", text: COACH_INSTRUCTIONS, cache_control: { type: "ephemeral", ttl: "1h" } },
+      { type: "text", text: memberContext(member, lastSeen) },
+    ],
+    messages,
+  });
+
+  const encoder = new TextEncoder();
+  const out = new ReadableStream<Uint8Array>({
+    async start(controller) {
+      let reply = "";
+      try {
+        stream.on("text", (delta) => {
+          reply += delta;
+          controller.enqueue(encoder.encode(delta));
+        });
+        const final = await stream.finalMessage();
+        if (final.stop_reason === "refusal" && !reply) {
+          reply = "I'm not able to help with that one here. If something feels urgent or unsafe, please call or text 9-8-8, or call 911 if you're in danger. I'm still here for your comeback whenever you're ready.";
+          controller.enqueue(encoder.encode(reply));
+        }
+      } catch (err) {
+        console.error("coach error", err instanceof Anthropic.APIError ? `${err.status} ${err.message}` : err);
+        const sorry = "\n\nSorry, I lost my train of thought there. Please send that again in a moment.";
+        controller.enqueue(encoder.encode(sorry));
+      } finally {
+        if (reply.trim()) {
+          await db.from("messages").insert({ member_id: member.id, role: "assistant", content: reply });
+        }
+        controller.close();
+      }
+    },
+  });
+
+  return new Response(out, { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
+}

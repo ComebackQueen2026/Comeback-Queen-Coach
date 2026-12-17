@@ -1,9 +1,6 @@
 import type { NextConfig } from "next";
 
-const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
-};
+// Every page here is per-member, so nothing is cached.
+const nextConfig: NextConfig = {};
 
 export default nextConfig;

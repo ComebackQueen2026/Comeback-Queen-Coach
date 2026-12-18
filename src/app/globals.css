@@ -6,7 +6,7 @@ a{color:inherit}
 .top{background:var(--berry);color:#fff;padding:14px max(4vw,16px);display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
 .brand{font:400 28px/1.1 var(--serif),Georgia,serif;text-decoration:none}
 .top span{color:var(--gold);font-weight:700;font-size:14px}
-h2{font:400 26px/1.15 var(--serif),Georgia,serif;margin:0 0 8px}
+h2{overflow-wrap:anywhere;font:400 26px/1.15 var(--serif),Georgia,serif;margin:0 0 8px}
 main.narrow{max-width:520px;width:100%;margin:0 auto;padding:28px 16px}
 .lead{font-size:18px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:10px}
@@ -38,3 +38,5 @@ th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-a
 .scroll{overflow-x:auto}
 main.wide{max-width:1100px;width:100%;margin:0 auto;padding:24px 16px;display:flex;flex-direction:column;gap:20px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;align-items:end}
+p,td,th,.card,.msg{overflow-wrap:anywhere}
+@media(max-width:600px){h2{font-size:22px}}

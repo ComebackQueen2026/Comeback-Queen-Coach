@@ -3,7 +3,7 @@ import { Resend } from "resend";
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
-const CONTACT_EMAIL = process.env.CONTACT_EMAIL || "info@fitmomniagara.com";
+const CONTACT_EMAIL = process.env.CONTACT_EMAIL || "info@comebackqueen.ca";
 const CONTACT_PHONE = process.env.CONTACT_PHONE || "";
 
 export function appUrl(): string {

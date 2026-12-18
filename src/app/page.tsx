@@ -30,7 +30,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
       <main className="narrow">
         <div className="card">
           <h2>We can’t find an active membership yet</h2>
-          <p>You’re signed in as <strong>{email}</strong>.</p>
+          <p>You’re signed in as <strong className="email">{email}</strong>.</p>
           <p>If you’ve just joined, it can take a little while to set up. Otherwise, reply to your welcome email and Andrea’s team will sort it out.</p>
           {admin && <p><Link href="/admin">Go to the admin page</Link></p>}
           <form action={signOut}><button className="ghost">Sign out</button></form>

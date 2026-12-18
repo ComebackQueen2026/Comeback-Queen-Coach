@@ -32,3 +32,8 @@ begin new.email := lower(trim(new.email)); return new; end $$;
 drop trigger if exists members_lower_email on public.members;
 create trigger members_lower_email before insert or update on public.members
 for each row execute function public.lower_email();
+
+-- Let the app's server key use the tables (newer Supabase projects don't grant this automatically).
+grant usage on schema public to service_role;
+grant all on table public.members, public.messages to service_role;
+grant usage, select on all sequences in schema public to service_role;

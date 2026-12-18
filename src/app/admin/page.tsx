@@ -50,7 +50,7 @@ export default async function Admin() {
             {members.map((m) => (
               <tr key={m.id}>
                 <td>{m.first_name}</td>
-                <td>{m.email}</td>
+                <td className="email">{m.email}</td>
                 <td>{m.tier}</td>
                 <td>{programWeek(m.program_start) || "Not started"}</td>
                 <td>{activeWeek.get(m.id) ?? 0}</td>

@@ -38,5 +38,6 @@ th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-a
 .scroll{overflow-x:auto}
 main.wide{max-width:1100px;width:100%;margin:0 auto;padding:24px 16px;display:flex;flex-direction:column;gap:20px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;align-items:end}
-p,td,th,.card,.msg{overflow-wrap:anywhere}
+.msg,.email{overflow-wrap:anywhere}
+th{white-space:nowrap}
 @media(max-width:600px){h2{font-size:22px}}

@@ -1,0 +1,59 @@
+import "server-only";
+import { Resend } from "resend";
+
+const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+
+const CONTACT_EMAIL = process.env.CONTACT_EMAIL || "info@fitmomniagara.com";
+const CONTACT_PHONE = process.env.CONTACT_PHONE || "";
+
+export function appUrl(): string {
+  return (process.env.APP_URL || "https://comeback-queen-coach.vercel.app").replace(/\/$/, "");
+}
+
+export function welcomeEmail(firstName: string, tier: string) {
+  const name = firstName ? esc(firstName) : "Queen";
+  const url = appUrl();
+  const tierLine =
+    tier === "silver"
+      ? "Your coach is here every day to help you check in, get unstuck and keep the promises you make to yourself."
+      : "Your coach is here every day between your sessions with Andrea, to help you check in, get unstuck and keep the promises you make to yourself.";
+  const subject = "Welcome to The Comeback Queen Project";
+  const html = `<div style="background:#fbeef3;padding:32px 16px;font-family:Helvetica,Arial,sans-serif;color:#3a1626">
+  <div style="max-width:520px;margin:0 auto;background:#ffffff;border-radius:16px;padding:28px;border-top:6px solid #d9598a">
+    <p style="margin:0;font-size:13px;letter-spacing:3px;color:#b83060;text-align:center">THE COMEBACK QUEEN PROJECT</p>
+    <h1 style="font-family:Georgia,serif;font-weight:normal;color:#b83060;font-size:28px;text-align:center;margin:12px 0 18px">Welcome, ${name}</h1>
+    <p style="font-size:16px;line-height:1.55">Your comeback starts now, and you don't have to do it alone.</p>
+    <p style="font-size:16px;line-height:1.55">${tierLine}</p>
+    <p style="font-size:16px;line-height:1.55"><strong>To meet your coach:</strong> tap the button, enter this email address, and we'll send you a sign-in link. No password needed.</p>
+    <p style="text-align:center;margin:26px 0">
+      <a href="${url}" style="background:#b83060;color:#ffffff;text-decoration:none;font-weight:bold;padding:14px 26px;border-radius:999px;display:inline-block">Meet my coach</a>
+    </p>
+    <p style="font-size:14px;color:#7d5a69;line-height:1.5">Tip: add it to your phone's home screen so your coach is one tap away. Open the link in Safari or Chrome, then choose Share, then Add to Home Screen.</p>
+    <p style="font-size:16px;line-height:1.55;margin-top:22px">I'm so glad you're here.<br>Andrea</p>
+    <p style="font-size:14px;line-height:1.6;color:#7d5a69;border-top:1px solid #f0cfdc;padding-top:14px;margin-top:18px">Questions? Just reply to this email or reach me at<br><a href="mailto:${CONTACT_EMAIL}" style="color:#b83060">${CONTACT_EMAIL}</a>${CONTACT_PHONE ? ` · ${CONTACT_PHONE}` : ""}<br><a href="https://comebackqueen.ca" style="color:#b83060">comebackqueen.ca</a></p>
+    <p style="font-size:13px;color:#f28c38;letter-spacing:2px;text-align:center;margin-top:24px">RECOVER · REVIVE · RISE</p>
+  </div>
+</div>`;
+  const text = `Welcome, ${firstName || "Queen"}\n\nYour comeback starts now, and you don't have to do it alone.\n\n${tierLine}\n\nTo meet your coach, go to ${url}, enter this email address, and we'll send you a sign-in link. No password needed.\n\nI'm so glad you're here.\nAndrea\n\nQuestions? Reply to this email or reach me at ${CONTACT_EMAIL}${CONTACT_PHONE ? ` or ${CONTACT_PHONE}` : ""}. comebackqueen.ca`;
+  return { subject, html, text };
+}
+
+/** Sends the welcome email. Returns false when no email sender is set up yet. */
+export async function sendWelcome(to: string, firstName: string, tier: string): Promise<boolean> {
+  const key = process.env.RESEND_API_KEY;
+  if (!key) return false;
+  const { subject, html, text } = welcomeEmail(firstName, tier);
+  const { error } = await new Resend(key).emails.send({
+    from: process.env.EMAIL_FROM || "Comeback Queen <coach@comebackqueen.ca>",
+    replyTo: process.env.EMAIL_REPLY_TO || CONTACT_EMAIL,
+    to,
+    subject,
+    html,
+    text,
+  });
+  if (error) {
+    console.error("welcome email error", error.message);
+    return false;
+  }
+  return true;
+}

@@ -3,6 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { isAdmin } from "@/lib/members";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { sendWelcome } from "@/lib/welcome";
+import { redirect } from "next/navigation";
 
 const TIERS = ["silver", "gold", "premium"];
 
@@ -23,9 +25,25 @@ export async function saveMember(form: FormData) {
     notes: String(form.get("notes") ?? "").trim(),
     active: form.get("active") !== "off",
   };
-  const { error } = await supabaseAdmin().from("members").upsert(row, { onConflict: "email" });
+  const db = supabaseAdmin();
+  const { data: existing } = await db.from("members").select("id").eq("email", email).maybeSingle();
+  const { error } = await db.from("members").upsert(row, { onConflict: "email" });
   if (error) throw new Error(error.message);
+  let note = existing ? "updated" : "added";
+  if (!existing && form.get("welcome") === "on") {
+    note = (await sendWelcome(email, row.first_name, tier)) ? "welcomed" : "added-no-email";
+  }
   revalidatePath("/admin");
+  redirect(`/admin?done=${note}`);
+}
+
+export async function resendWelcome(form: FormData) {
+  await guard();
+  const id = String(form.get("id"));
+  const { data } = await supabaseAdmin().from("members").select("email, first_name, tier").eq("id", id).maybeSingle();
+  if (!data) return;
+  const ok = await sendWelcome(data.email, data.first_name, data.tier);
+  redirect(`/admin?done=${ok ? "welcomed" : "no-email"}`);
 }
 
 export async function setActive(form: FormData) {

@@ -2,11 +2,20 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { daysAgoIso, isAdmin, programWeek, todayToronto, type Member } from "@/lib/members";
 import { supabaseAdmin } from "@/lib/supabase/admin";
-import { saveMember, setActive } from "./actions";
+import { resendWelcome, saveMember, setActive } from "./actions";
 
 export const dynamic = "force-dynamic";
 
-export default async function Admin() {
+const DONE: Record<string, string> = {
+  added: "Member added.",
+  updated: "Member updated.",
+  welcomed: "Done. Their welcome email is on its way.",
+  "added-no-email": "Member added. The welcome email couldn’t be sent yet (the email sender isn’t set up), so send them the link yourself for now.",
+  "no-email": "The welcome email couldn’t be sent (the email sender isn’t set up yet).",
+};
+
+export default async function Admin({ searchParams }: { searchParams: Promise<{ done?: string }> }) {
+  const { done } = await searchParams;
   if (!(await isAdmin())) redirect("/");
   const db = supabaseAdmin();
   const { data } = await db.from("members").select("*").order("created_at", { ascending: false });
@@ -27,6 +36,7 @@ export default async function Admin() {
         <h2>Members</h2>
         <p className="note">Add each buyer here so they can sign in. Adding an email that already exists updates that member.</p>
       </div>
+      {done && DONE[done] && <p className="card" role="status">{DONE[done]}</p>}
       <form action={saveMember} className="card">
         <div className="grid">
           <div><label htmlFor="email">Email</label><input id="email" name="email" type="email" required /></div>
@@ -41,6 +51,7 @@ export default async function Admin() {
         </div>
         <label htmlFor="notes">Notes for the coach (optional, e.g. &quot;recovering from knee surgery&quot;)</label>
         <input id="notes" name="notes" />
+        <label className="check"><input type="checkbox" name="welcome" defaultChecked /> Send a welcome email to new members</label>
         <div className="row"><button className="go">Save member</button></div>
       </form>
       <div className="list">
@@ -59,6 +70,10 @@ export default async function Admin() {
               <input type="hidden" name="id" value={m.id} />
               <input type="hidden" name="active" value={String(!m.active)} />
               <button className="ghost">{m.active ? "Active · pause" : "Paused · reactivate"}</button>
+            </form>
+            <form action={resendWelcome}>
+              <input type="hidden" name="id" value={m.id} />
+              <button className="ghost">Send welcome email</button>
             </form>
           </div>
         ))}

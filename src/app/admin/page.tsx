@@ -43,29 +43,26 @@ export default async function Admin() {
         <input id="notes" name="notes" />
         <div className="row"><button className="go">Save member</button></div>
       </form>
-      <div className="scroll">
-        <table>
-          <thead><tr><th>Name</th><th>Email</th><th>Tier</th><th>Week</th><th>Messages this week</th><th>Status</th></tr></thead>
-          <tbody>
-            {members.map((m) => (
-              <tr key={m.id}>
-                <td>{m.first_name}</td>
-                <td className="email">{m.email}</td>
-                <td>{m.tier}</td>
-                <td>{programWeek(m.program_start) || "Not started"}</td>
-                <td>{activeWeek.get(m.id) ?? 0}</td>
-                <td>
-                  <form action={setActive}>
-                    <input type="hidden" name="id" value={m.id} />
-                    <input type="hidden" name="active" value={String(!m.active)} />
-                    <button className="ghost">{m.active ? "Active · pause" : "Paused · reactivate"}</button>
-                  </form>
-                </td>
-              </tr>
-            ))}
-            {members.length === 0 && <tr><td colSpan={6}>No members yet. Add yourself first to test the coach.</td></tr>}
-          </tbody>
-        </table>
+      <div className="list">
+        {members.map((m) => (
+          <div key={m.id} className="mem">
+            <div className="memtop">
+              <strong>{m.first_name || "No name"}</strong>
+              <span className="pill">{m.tier}</span>
+            </div>
+            <div className="email note">{m.email}</div>
+            <div className="note">
+              {programWeek(m.program_start) ? `Week ${Math.min(programWeek(m.program_start), 4)}${programWeek(m.program_start) > 4 ? " (finished)" : ""}` : "Not started"}
+              {" · "}{activeWeek.get(m.id) ?? 0} messages this week
+            </div>
+            <form action={setActive}>
+              <input type="hidden" name="id" value={m.id} />
+              <input type="hidden" name="active" value={String(!m.active)} />
+              <button className="ghost">{m.active ? "Active · pause" : "Paused · reactivate"}</button>
+            </form>
+          </div>
+        ))}
+        {members.length === 0 && <p className="note">No members yet. Add yourself first to test the coach.</p>}
       </div>
       <p><Link href="/">Back to the coach</Link></p>
     </main>

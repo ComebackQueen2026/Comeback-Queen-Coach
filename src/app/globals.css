@@ -41,3 +41,9 @@ main.wide{max-width:1100px;width:100%;margin:0 auto;padding:24px 16px;display:fl
 .msg,.email{overflow-wrap:anywhere}
 th{white-space:nowrap}
 @media(max-width:600px){h2{font-size:22px}}
+input[type=date]{-webkit-appearance:none;appearance:none;display:block;max-width:100%;min-height:46px;text-align:left}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.mem{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.memtop{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.mem .pill{text-transform:capitalize}
+.mem form{margin-top:4px}

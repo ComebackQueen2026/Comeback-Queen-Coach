@@ -17,11 +17,21 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
 
   if (!email) {
     return (
+      <>
+      <section className="hero" aria-label="The Comeback Queen Project">
+        <p className="t1">THE</p>
+        <p className="t2">Comeback</p>
+        <p className="t3">QUEEN</p>
+        <p className="t1">PROJECT</p>
+        <p className="t4">Your comeback awaits</p>
+        <p className="t5">RECOVER · REVIVE · RISE</p>
+      </section>
       <main className="narrow">
         <p className="lead">Your coach for the days between the big moments. Check in, get unstuck, and keep the promises you make to yourself.</p>
         <LoginForm expired={link === "expired"} />
         <p className="note">Not a member yet? Visit <a href="https://comebackqueen.ca">comebackqueen.ca</a>.</p>
       </main>
+      </>
     );
   }
 

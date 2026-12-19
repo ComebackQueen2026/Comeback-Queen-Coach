@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { daysAgoIso, isAdmin, programWeek, todayToronto, type Member } from "@/lib/members";
 import { supabaseAdmin } from "@/lib/supabase/admin";
-import { noteDone, resendWelcome, saveMember, setActive } from "./actions";
+import { sessionStatus, noteDone, resendWelcome, saveMember, setActive } from "./actions";
 
 export const dynamic = "force-dynamic";
 
@@ -38,6 +38,8 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
   const notes = noteRows ?? [];
   const { data: progRows } = await db.from("custom_programs").select("member_id, status, content, requested_at").eq("status", "requested").order("requested_at", { ascending: true });
   const programAsks = progRows ?? [];
+  const { data: sessRows } = await db.from("session_requests").select("*").in("status", ["requested", "booked"]).order("created_at", { ascending: true });
+  const sessions = sessRows ?? [];
 
   return (
     <main className="wide">
@@ -59,6 +61,26 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
                 <div className="row">
                   {who && <a className="btn ghost" href={`mailto:${who.email}`}>Reply by email</a>}
                   <form action={noteDone}><input type="hidden" name="id" value={n.id} /><button className="ghost">Mark done</button></form>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+      {sessions.length > 0 && (
+        <div className="card">
+          <h3>Private session requests</h3>
+          {sessions.map((r) => {
+            const who = byId.get(r.member_id);
+            return (
+              <div key={r.id} className="mob">
+                <strong>{who?.first_name || who?.email || "Member"}{who?.tier === "premium" ? " (Premium)" : ""} · {r.status === "booked" ? "Booked" : "New request"}</strong>
+                <span className="note">Times: {[...(r.times ?? []), r.when_note].filter(Boolean).join("; ")}{r.how ? ` · ${r.how}` : ""}</span>
+                {r.focus && <p className="summary">{r.focus}</p>}
+                <div className="row">
+                  {who && <a className="btn ghost" href={`mailto:${who.email}?subject=Your private session`}>Reply by email</a>}
+                  {r.status === "requested" && <form action={sessionStatus}><input type="hidden" name="id" value={r.id} /><input type="hidden" name="status" value="booked" /><button className="ghost">Mark booked</button></form>}
+                  <form action={sessionStatus}><input type="hidden" name="id" value={r.id} /><input type="hidden" name="status" value="done" /><button className="ghost">Mark done</button></form>
                 </div>
               </div>
             );

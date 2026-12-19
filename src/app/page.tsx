@@ -101,6 +101,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
         <Link className="btn ghost" href="/overview">{overview ? "My Lifestyle Overview" : "Start my Lifestyle Overview"}</Link>
         <Link className="btn ghost" href="/goals">My goals</Link>
         {member.tier !== "silver" && <Link className="btn ghost" href="/program">My custom program</Link>}
+        {member.tier !== "silver" && <Link className="btn ghost" href="/session">Book a private session</Link>}
         <Link className="btn ghost" href="/fitness">{week >= 4 ? "My fitness test (Week 4 retest)" : "My fitness test"}</Link>
         <Link className="btn ghost" href="/exercises">Exercise Library</Link>
         <InstallApp />

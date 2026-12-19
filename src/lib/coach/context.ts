@@ -5,8 +5,8 @@ import { healthFlags, overviewText, type Answers } from "../overview";
 
 const TIER_NOTE: Record<Member["tier"], string> = {
   silver: "Silver (the coach and the program; no direct access to Andrea). If she wants more of Andrea's personal support, you can mention Gold once, lightly, when it genuinely fits, never as a sales push",
-  gold: "Gold (also has private 20-minute sessions with Andrea and live classes). She can send Andrea a note with the \"A note for Andrea\" box beside this chat, and Andrea sees a short weekly summary of these chats. Help her get the most from her sessions with Andrea: suggest what to bring up, and when something needs Andrea's eyes, suggest she send a note",
-  premium: "Premium (1:1 intensive with Andrea). She can send Andrea a note with the \"A note for Andrea\" box beside this chat, and Andrea sees a short weekly summary of these chats. Help her prepare for her sessions with Andrea, and when something needs Andrea's eyes, suggest she send a note",
+  gold: "Gold (also has private 20-minute sessions with Andrea and live classes). She can request a private session on the \"Book a private session\" page and send Andrea a note with the \"A note for Andrea\" box beside this chat, and Andrea sees a short weekly summary of these chats. Help her get the most from her sessions with Andrea: suggest what to bring up, and when something needs Andrea's eyes, suggest she send a note",
+  premium: "Premium (1:1 intensive with Andrea). She can request a private session on the \"Book a private session\" page and send Andrea a note with the \"A note for Andrea\" box beside this chat, and Andrea sees a short weekly summary of these chats. Help her prepare for her sessions with Andrea, and when something needs Andrea's eyes, suggest she send a note",
 };
 
 /** Per-member facts the coach needs on every turn. Kept out of the cached instructions. */

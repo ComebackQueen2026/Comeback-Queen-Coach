@@ -113,3 +113,18 @@ create table if not exists public.custom_programs (
 alter table public.custom_programs enable row level security;
 grant all on table public.custom_programs to service_role;
 grant usage, select on all sequences in schema public to service_role;
+
+-- Gold/Premium: requests for a private session with Andrea.
+create table if not exists public.session_requests (
+  id bigint generated always as identity primary key,
+  member_id uuid not null references public.members(id) on delete cascade,
+  times text[] not null default '{}',
+  when_note text not null default '',
+  how text not null default '',
+  focus text not null default '',
+  status text not null default 'requested' check (status in ('requested','booked','done','cancelled')),
+  created_at timestamptz not null default now()
+);
+alter table public.session_requests enable row level security;
+grant all on table public.session_requests to service_role;
+grant usage, select on all sequences in schema public to service_role;

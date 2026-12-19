@@ -59,3 +59,11 @@ export async function noteDone(form: FormData) {
   await supabaseAdmin().from("andrea_notes").update({ done: true }).eq("id", Number(form.get("id")));
   revalidatePath("/admin");
 }
+
+export async function sessionStatus(form: FormData) {
+  await guard();
+  const status = String(form.get("status"));
+  if (!["booked", "done", "cancelled"].includes(status)) return;
+  await supabaseAdmin().from("session_requests").update({ status }).eq("id", Number(form.get("id")));
+  revalidatePath("/admin");
+}

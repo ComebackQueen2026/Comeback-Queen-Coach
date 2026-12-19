@@ -7,6 +7,7 @@ export type Member = {
   id: string;
   email: string;
   first_name: string;
+  last_name?: string;
   tier: Tier;
   program_start: string;
   active: boolean;

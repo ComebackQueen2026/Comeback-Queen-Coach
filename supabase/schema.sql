@@ -142,3 +142,16 @@ create index if not exists nudges_member on public.nudges(member_id, sent_at des
 alter table public.nudges enable row level security;
 grant all on table public.nudges to service_role;
 grant usage, select on all sequences in schema public to service_role;
+
+-- Last names, and Squarespace orders already turned into members (so each order is handled once).
+alter table public.members add column if not exists last_name text not null default '';
+create table if not exists public.store_orders (
+  order_id text primary key,
+  order_number text not null default '',
+  email text not null,
+  tier text,
+  result text not null,
+  created_at timestamptz not null default now()
+);
+alter table public.store_orders enable row level security;
+grant all on table public.store_orders to service_role;

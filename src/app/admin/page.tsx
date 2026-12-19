@@ -40,12 +40,16 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
   const programAsks = progRows ?? [];
   const { data: sessRows } = await db.from("session_requests").select("*").in("status", ["requested", "booked"]).order("created_at", { ascending: true });
   const sessions = sessRows ?? [];
+  const { data: orderRows } = await db.from("store_orders").select("order_number, email, tier, result, created_at").order("created_at", { ascending: false }).limit(8);
+  const orders = orderRows ?? [];
 
   return (
     <main className="wide">
       <div>
         <h2>Members</h2>
-        <p className="note">Add each buyer here so they can sign in. Adding an email that already exists updates that member.</p>
+        <p className="note">{process.env.SQUARESPACE_API_KEY
+          ? "Buyers from your Squarespace store are added automatically within 15 minutes and get their welcome email. You can also add someone by hand below."
+          : "Add each buyer here so they can sign in. Adding an email that already exists updates that member."}</p>
       </div>
       {done && DONE[done] && <p className="card" role="status">{DONE[done]}</p>}
       {notes.length > 0 && (
@@ -103,7 +107,8 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
       <form action={saveMember} className="card">
         <div className="grid">
           <div><label htmlFor="email">Email</label><input id="email" name="email" type="email" required /></div>
-          <div><label htmlFor="first_name">First name</label><input id="first_name" name="first_name" /></div>
+          <div><label htmlFor="first_name">First name</label><input id="first_name" name="first_name" required /></div>
+          <div><label htmlFor="last_name">Last name</label><input id="last_name" name="last_name" required /></div>
           <div>
             <label htmlFor="tier">Tier</label>
             <select id="tier" name="tier" defaultValue="silver">
@@ -117,11 +122,19 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
         <label className="check"><input type="checkbox" name="welcome" defaultChecked /> Send a welcome email to new members</label>
         <div className="row"><button className="go">Save member</button></div>
       </form>
+      {orders.length > 0 && (
+        <details className="card">
+          <summary className="btn ghost">Recent store orders</summary>
+          {orders.map((o, i) => (
+            <p key={i} className="note">#{o.order_number} · {o.email} · {o.result} · {new Date(o.created_at).toLocaleString("en-CA", { timeZone: "America/Toronto", dateStyle: "medium", timeStyle: "short" })}</p>
+          ))}
+        </details>
+      )}
       <div className="list">
         {members.map((m) => (
           <div key={m.id} className="mem">
             <div className="memtop">
-              <strong>{m.first_name || "No name"}</strong>
+              <strong>{[m.first_name, m.last_name].filter(Boolean).join(" ") || "No name"}</strong>
               <span className="pill">{m.tier}</span>
             </div>
             <div className="email note">{m.email}</div>

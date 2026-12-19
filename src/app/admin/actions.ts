@@ -20,6 +20,7 @@ export async function saveMember(form: FormData) {
   const row = {
     email,
     first_name: String(form.get("first_name") ?? "").trim(),
+    last_name: String(form.get("last_name") ?? "").trim(),
     tier,
     program_start: String(form.get("program_start") || new Date().toISOString().slice(0, 10)),
     notes: String(form.get("notes") ?? "").trim(),

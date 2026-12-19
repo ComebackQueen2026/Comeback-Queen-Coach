@@ -71,3 +71,45 @@ create table if not exists public.lifestyle_overviews (
 );
 alter table public.lifestyle_overviews enable row level security;
 grant all on table public.lifestyle_overviews to service_role;
+
+-- Goals: physical, consistency and personal goals each member sets and tracks.
+create table if not exists public.goals (
+  id bigint generated always as identity primary key,
+  member_id uuid not null references public.members(id) on delete cascade,
+  kind text not null check (kind in ('physical','consistency','personal')),
+  title text not null,
+  measure text not null default '',
+  why text not null default '',
+  target_date date,
+  status text not null default 'active' check (status in ('active','done','paused')),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create index if not exists goals_member on public.goals(member_id);
+create table if not exists public.goal_checkins (
+  id bigint generated always as identity primary key,
+  goal_id bigint not null references public.goals(id) on delete cascade,
+  member_id uuid not null references public.members(id) on delete cascade,
+  progress int not null check (progress between 0 and 100),
+  note text not null default '',
+  created_at timestamptz not null default now()
+);
+create index if not exists goal_checkins_goal on public.goal_checkins(goal_id, created_at desc);
+alter table public.goals enable row level security;
+alter table public.goal_checkins enable row level security;
+grant all on table public.goals, public.goal_checkins to service_role;
+
+-- Gold/Premium: custom program. She asks (request), Andrea edits a draft, then sends it (content).
+create table if not exists public.custom_programs (
+  member_id uuid primary key references public.members(id) on delete cascade,
+  request jsonb not null default '{}'::jsonb,
+  draft text not null default '',
+  content text not null default '',
+  status text not null default 'requested' check (status in ('requested','sent')),
+  requested_at timestamptz not null default now(),
+  sent_at timestamptz,
+  updated_at timestamptz not null default now()
+);
+alter table public.custom_programs enable row level security;
+grant all on table public.custom_programs to service_role;
+grant usage, select on all sequences in schema public to service_role;

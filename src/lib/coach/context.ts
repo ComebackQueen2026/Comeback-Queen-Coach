@@ -10,7 +10,7 @@ const TIER_NOTE: Record<Member["tier"], string> = {
 };
 
 /** Per-member facts the coach needs on every turn. Kept out of the cached instructions. */
-export function memberContext(m: Member, lastSeen: Date | null, fitness: { start?: Results; retest?: Results } = {}, overview: Answers | null = null): string {
+export function memberContext(m: Member, lastSeen: Date | null, fitness: { start?: Results; retest?: Results } = {}, overview: Answers | null = null, goals = "", program = ""): string {
   const week = programWeek(m.program_start);
   const today = new Date().toLocaleDateString("en-CA", {
     weekday: "long", month: "long", day: "numeric", timeZone: "America/Toronto",
@@ -35,6 +35,11 @@ export function memberContext(m: Member, lastSeen: Date | null, fitness: { start
     healthFlags(overview).length
       ? `Health screening: she answered yes to: ${healthFlags(overview).join("; ")}. Before new or harder exercise and the fitness test, make sure she has checked with her doctor or provider; keep suggestions gentle and offer modifications. Don't raise this as alarming or repeat it every time.`
       : "",
+    goals
+      ? `Her goals (set on her "My goals" page; see "Her goals" in your instructions):\n${goals}`
+      : `She hasn't set any goals in the app yet. When it fits, help her shape one physical, one consistency and one personal goal, then suggest she adds them on the "My goals" page.`,
+    program,
+    m.tier !== "silver" && !program ? `She hasn't asked for her custom program yet. When it fits, mention she can ask Andrea for one on the "My custom program" page (best after setting her goals).` : "",
     `Today is ${today}.`,
     "",
     "Reply only with what the coach says to her: plain text in short paragraphs, no headings, no bullet lists unless she asks for steps.",

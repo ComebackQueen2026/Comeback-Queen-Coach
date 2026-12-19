@@ -5,6 +5,7 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import { weeklySummary } from "@/lib/summary";
 import { MOBILITY, TESTS, best, fitnessTests, fmt } from "@/lib/fitness";
 import { getOverview, overviewText } from "@/lib/overview";
+import { getGoals, goalsText } from "@/lib/goals";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -15,7 +16,7 @@ export default async function Summary({ params }: { params: Promise<{ id: string
   const { data } = await supabaseAdmin().from("members").select("*").eq("id", id).maybeSingle();
   const m = data as Member | null;
   if (!m) redirect("/admin");
-  const [text, tests, overview] = await Promise.all([m.tier === "silver" ? Promise.resolve("") : weeklySummary(m), fitnessTests(m.id), getOverview(m.id)]);
+  const [text, tests, overview, goals] = await Promise.all([m.tier === "silver" ? Promise.resolve("") : weeklySummary(m), fitnessTests(m.id), getOverview(m.id), getGoals(m.id)]);
   const s = tests.start?.results;
   const r = tests.retest?.results;
 
@@ -31,6 +32,11 @@ export default async function Summary({ params }: { params: Promise<{ id: string
           <div className="summary">{text}</div>
         </div>
       )}
+      <div className="card">
+        <h3>Goals</h3>
+        {goals.length ? <div className="summary">{goalsText(goals)}</div> : <p className="note">No goals set yet.</p>}
+        {m.tier !== "silver" && <Link className="btn ghost" href={`/admin/program/${m.id}`}>Custom program</Link>}
+      </div>
       <div className="card">
         <h3>Lifestyle Overview</h3>
         {overview ? <div className="summary">{overviewText(overview.answers) || "Saved, but left blank."}</div> : <p className="note">Not filled in yet.</p>}

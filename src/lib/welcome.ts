@@ -59,7 +59,7 @@ export async function sendWelcome(to: string, firstName: string, tier: string): 
 }
 
 /** Tells Andrea that a Gold or Premium member sent her a note from the app. */
-export async function notifyAndrea(memberName: string, memberEmail: string, note: string): Promise<boolean> {
+export async function notifyAndrea(memberName: string, memberEmail: string, note: string, subject?: string): Promise<boolean> {
   const key = process.env.RESEND_API_KEY;
   if (!key) return false;
   const to = process.env.NOTES_TO || CONTACT_EMAIL;
@@ -67,9 +67,32 @@ export async function notifyAndrea(memberName: string, memberEmail: string, note
     from: process.env.EMAIL_FROM || "Comeback Queen <coach@comebackqueen.ca>",
     replyTo: memberEmail,
     to,
-    subject: `Note from ${memberName || memberEmail} (Comeback Coach)`,
-    text: `${memberName || "A member"} (${memberEmail}) sent you a note from the coach app:\n\n${note}\n\nReply to this email to answer her directly, or see all notes at ${appUrl()}/admin`,
+    subject: subject || `Note from ${memberName || memberEmail} (Comeback Coach)`,
+    text: `${memberName || "A member"} (${memberEmail}) ${subject ? "" : "sent you a note from the coach app:\n\n"}${note}\n\nReply to this email to answer her directly, or see all notes at ${appUrl()}/admin`,
   });
   if (error) console.error("note email error", error.message);
+  return !error;
+}
+
+/** Tells a member that Andrea has sent her custom program. */
+export async function sendProgramReady(to: string, firstName: string): Promise<boolean> {
+  const key = process.env.RESEND_API_KEY;
+  if (!key) return false;
+  const name = firstName ? esc(firstName) : "Queen";
+  const url = `${appUrl()}/program`;
+  const { error } = await new Resend(key).emails.send({
+    from: process.env.EMAIL_FROM || "Comeback Queen <coach@comebackqueen.ca>",
+    replyTo: process.env.EMAIL_REPLY_TO || CONTACT_EMAIL,
+    to,
+    subject: "Your custom program is ready",
+    html: `<div style="background:#fbeef3;padding:32px 16px;font-family:Helvetica,Arial,sans-serif;color:#3a1626"><div style="max-width:520px;margin:0 auto;background:#fff;border-radius:16px;padding:28px;border-top:6px solid #d9598a">
+<h1 style="font-family:Georgia,serif;font-weight:normal;color:#b83060;font-size:26px;margin:0 0 14px">Your program is ready, ${name}</h1>
+<p style="font-size:16px;line-height:1.55">I've built your custom program around your goals. It's waiting for you in the app, and your coach knows it too, so you can ask anything as you go.</p>
+<p style="text-align:center;margin:24px 0"><a href="${url}" style="background:#b83060;color:#fff;text-decoration:none;font-weight:bold;padding:14px 26px;border-radius:999px;display:inline-block">See my program</a></p>
+<p style="font-size:16px;line-height:1.55">Andrea</p>
+<p style="font-size:13px;color:#f28c38;letter-spacing:2px;text-align:center;margin-top:24px">RECOVER · REVIVE · RISE</p></div></div>`,
+    text: `Your program is ready, ${firstName || "Queen"}\n\nI've built your custom program around your goals. See it here: ${url}\n\nAndrea`,
+  });
+  if (error) console.error("program email error", error.message);
   return !error;
 }

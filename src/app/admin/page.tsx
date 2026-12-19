@@ -36,6 +36,8 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
     .order("created_at", { ascending: true });
   const byId = new Map(members.map((m) => [m.id, m]));
   const notes = noteRows ?? [];
+  const { data: progRows } = await db.from("custom_programs").select("member_id, status, content, requested_at").eq("status", "requested").order("requested_at", { ascending: true });
+  const programAsks = progRows ?? [];
 
   return (
     <main className="wide">
@@ -58,6 +60,19 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
                   {who && <a className="btn ghost" href={`mailto:${who.email}`}>Reply by email</a>}
                   <form action={noteDone}><input type="hidden" name="id" value={n.id} /><button className="ghost">Mark done</button></form>
                 </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+      {programAsks.length > 0 && (
+        <div className="card">
+          <h3>Custom program requests</h3>
+          {programAsks.map((r) => {
+            const who = byId.get(r.member_id);
+            return (
+              <div key={r.member_id} className="row">
+                <Link className="btn go" href={`/admin/program/${r.member_id}`}>{who?.first_name || who?.email || "Member"}{who?.tier === "premium" ? " (Premium)" : ""}{r.content ? ": update" : ""}</Link>
               </div>
             );
           })}
@@ -92,7 +107,8 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
               {programWeek(m.program_start) ? `Week ${Math.min(programWeek(m.program_start), 4)}${programWeek(m.program_start) > 4 ? " (finished)" : ""}` : "Not started"}
               {" · "}{activeWeek.get(m.id) ?? 0} messages this week
             </div>
-            <Link className="btn ghost" href={`/admin/summary/${m.id}`}>{m.tier === "silver" ? "Overview + fitness test" : "Weekly summary, overview + fitness"}</Link>
+            <Link className="btn ghost" href={`/admin/summary/${m.id}`}>{m.tier === "silver" ? "Overview, goals + fitness" : "Weekly summary, overview, goals + fitness"}</Link>
+            {m.tier !== "silver" && <Link className="btn ghost" href={`/admin/program/${m.id}`}>Custom program</Link>}
             <form action={setActive}>
               <input type="hidden" name="id" value={m.id} />
               <input type="hidden" name="active" value={String(!m.active)} />

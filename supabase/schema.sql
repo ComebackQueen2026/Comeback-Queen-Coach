@@ -155,3 +155,29 @@ create table if not exists public.store_orders (
 );
 alter table public.store_orders enable row level security;
 grant all on table public.store_orders to service_role;
+
+-- Tiny Habits: each member's habits, and one row per day (habits done, energy, mood, note).
+create table if not exists public.habits (
+  id bigint generated always as identity primary key,
+  member_id uuid not null references public.members(id) on delete cascade,
+  title text not null,
+  detail text not null default '',
+  sort int not null default 0,
+  active boolean not null default true,
+  created_at timestamptz not null default now()
+);
+create index if not exists habits_member on public.habits(member_id);
+create table if not exists public.habit_days (
+  member_id uuid not null references public.members(id) on delete cascade,
+  day date not null,
+  done bigint[] not null default '{}',
+  energy int check (energy between 1 and 5),
+  mood int check (mood between 1 and 5),
+  note text not null default '',
+  updated_at timestamptz not null default now(),
+  primary key (member_id, day)
+);
+alter table public.habits enable row level security;
+alter table public.habit_days enable row level security;
+grant all on table public.habits, public.habit_days to service_role;
+grant usage, select on all sequences in schema public to service_role;

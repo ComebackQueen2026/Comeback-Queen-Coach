@@ -21,12 +21,13 @@ export const NUDGE_AFTER_DAYS = [2, 5, 10];
 /** When she last did something: a message to her coach or a goal check-in. */
 async function lastActive(m: Member & { created_at?: string }): Promise<Date> {
   const db = supabaseAdmin();
-  const [{ data: msg }, { data: chk }] = await Promise.all([
+  const [{ data: msg }, { data: chk }, { data: hab }] = await Promise.all([
     db.from("messages").select("created_at").eq("member_id", m.id).eq("role", "user").eq("hidden", false).order("created_at", { ascending: false }).limit(1).maybeSingle(),
     db.from("goal_checkins").select("created_at").eq("member_id", m.id).order("created_at", { ascending: false }).limit(1).maybeSingle(),
+    db.from("habit_days").select("updated_at").eq("member_id", m.id).order("updated_at", { ascending: false }).limit(1).maybeSingle(),
   ]);
   const start = new Date(m.program_start + "T09:00:00-05:00");
-  const times = [msg?.created_at, chk?.created_at, m.created_at].filter(Boolean).map((t) => new Date(t as string).getTime());
+  const times = [msg?.created_at, chk?.created_at, hab?.updated_at, m.created_at].filter(Boolean).map((t) => new Date(t as string).getTime());
   return new Date(Math.max(start.getTime(), ...times));
 }
 
@@ -51,7 +52,7 @@ async function writeNote(m: Member, daysAway: number, n: number): Promise<string
     ],
     messages: [{
       role: "user",
-      content: `(Automatic check-in. She hasn't checked in with you or updated her goals for ${daysAway} days. This is check-in ${n} of 3 while she's away${n === 3 ? "; it's the last one, so tell her you'll be right here whenever she's ready and you won't keep messaging" : ""}. ` +
+      content: `(Automatic check-in. She hasn't checked in with you, ticked her tiny habits or updated her goals for ${daysAway} days. This is check-in ${n} of 3 while she's away${n === 3 ? "; it's the last one, so tell her you'll be right here whenever she's ready and you won't keep messaging" : ""}. ` +
         `Write a short, warm note inviting her to come back to herself: 2 to 4 sentences, no guilt, no pressure, no "you missed" language. Make it personal: tie it to one thing from her goals, her program, her life or your last conversation, and offer one tiny next step she could do today (even 2 minutes). Don't open with "Hi" plus her name every time. It will be emailed to her and shown in her chat.)\n\nYour recent conversation:\n${recent || "(none yet)"}`,
     }],
   });

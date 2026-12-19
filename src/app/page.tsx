@@ -1,4 +1,5 @@
 import Link from "next/link";
+import InstallApp from "./install";
 import Chat from "@/components/Chat";
 import LoginForm from "@/components/LoginForm";
 import { currentEmail, currentMember, hoursSince, isAdmin, programWeek } from "@/lib/members";
@@ -102,6 +103,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
         {member.tier !== "silver" && <Link className="btn ghost" href="/program">My custom program</Link>}
         <Link className="btn ghost" href="/fitness">{week >= 4 ? "My fitness test (Week 4 retest)" : "My fitness test"}</Link>
         <Link className="btn ghost" href="/exercises">Exercise Library</Link>
+        <InstallApp />
         <p className="note">Your coach is an AI built on Andrea’s program. It isn’t a doctor or therapist. In a crisis, call or text 9-8-8, or call 911.</p>
         <div className="row">
           {admin && <Link className="ghost btn" href="/admin">Admin</Link>}

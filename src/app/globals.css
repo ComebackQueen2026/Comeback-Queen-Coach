@@ -61,3 +61,12 @@ input[type=date]{-webkit-appearance:none;appearance:none;display:block;max-width
 .go{box-shadow:0 2px 0 var(--gold)}
 .check{display:flex;gap:10px;align-items:center;font-weight:600}
 .check input{width:22px;height:22px}
+fieldset{border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px;margin:0}
+legend{font-weight:700;padding:0 6px}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.mob{display:flex;flex-direction:column;gap:6px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.results{width:100%;border-collapse:collapse}.results th,.results td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+.results th[scope=row]{font-weight:600;white-space:normal}
+.up{color:#1e8449;font-weight:700}
+.summary{white-space:pre-wrap;margin:0}
+.notecard{padding:14px;gap:8px}.notecard textarea{min-height:70px}

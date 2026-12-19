@@ -53,3 +53,9 @@ export async function setActive(form: FormData) {
   await supabaseAdmin().from("members").update({ active }).eq("id", id);
   revalidatePath("/admin");
 }
+
+export async function noteDone(form: FormData) {
+  await guard();
+  await supabaseAdmin().from("andrea_notes").update({ done: true }).eq("id", Number(form.get("id")));
+  revalidatePath("/admin");
+}

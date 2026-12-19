@@ -1,14 +1,15 @@
 import type { Member } from "../members";
 import { programWeek } from "../members";
+import { summarize, type Results } from "../fitness";
 
 const TIER_NOTE: Record<Member["tier"], string> = {
-  silver: "Silver (the coach and the program; no direct access to Andrea)",
-  gold: "Gold (also works with Andrea directly)",
-  premium: "Premium (1:1 intensive with Andrea)",
+  silver: "Silver (the coach and the program; no direct access to Andrea). If she wants more of Andrea's personal support, you can mention Gold once, lightly, when it genuinely fits, never as a sales push",
+  gold: "Gold (also has private 20-minute sessions with Andrea and live classes). She can send Andrea a note with the \"A note for Andrea\" box beside this chat, and Andrea sees a short weekly summary of these chats. Help her get the most from her sessions with Andrea: suggest what to bring up, and when something needs Andrea's eyes, suggest she send a note",
+  premium: "Premium (1:1 intensive with Andrea). She can send Andrea a note with the \"A note for Andrea\" box beside this chat, and Andrea sees a short weekly summary of these chats. Help her prepare for her sessions with Andrea, and when something needs Andrea's eyes, suggest she send a note",
 };
 
 /** Per-member facts the coach needs on every turn. Kept out of the cached instructions. */
-export function memberContext(m: Member, lastSeen: Date | null): string {
+export function memberContext(m: Member, lastSeen: Date | null, fitness: { start?: Results; retest?: Results } = {}): string {
   const week = programWeek(m.program_start);
   const today = new Date().toLocaleDateString("en-CA", {
     weekday: "long", month: "long", day: "numeric", timeZone: "America/Toronto",
@@ -26,6 +27,7 @@ export function memberContext(m: Member, lastSeen: Date | null): string {
     where,
     gap,
     m.notes ? `Andrea's notes about her: ${m.notes}` : "",
+    fitnessLine(week, fitness),
     `Today is ${today}.`,
     "",
     "Reply only with what the coach says to her: plain text in short paragraphs, no headings, no bullet lists unless she asks for steps.",
@@ -34,3 +36,13 @@ export function memberContext(m: Member, lastSeen: Date | null): string {
 
 export const OPENING_PROMPT =
   "(The member just opened the coach. Greet her and open the conversation. If you've talked before, follow up on her last commitment.)";
+
+/** What the coach knows about her Self-Fitness Assessment (saved in the app's "My fitness test" page). */
+function fitnessLine(week: number, f: { start?: Results; retest?: Results }): string {
+  const lines: string[] = [];
+  if (f.start) lines.push(`Her starting Self-Fitness Assessment (saved in the app): ${summarize(f.start)}.${f.start.reflection ? ` She wrote: "${f.start.reflection.slice(0, 300)}"` : ""}`);
+  else if (week >= 1) lines.push(`She hasn't saved her starting Self-Fitness Assessment yet. When it fits, gently remind her she can do it and record it on the "My fitness test" page in this app.`);
+  if (f.retest) lines.push(`Her Week 4 retest: ${summarize(f.retest)}. Celebrate real progress specifically, and treat any dip with compassion (sleep, stress and life matter).`);
+  else if (week >= 4 && f.start) lines.push(`Her Week 4 retest is due. Encourage her to retake it on the "My fitness test" page so she can see how far she's come.`);
+  return lines.join("\n");
+}

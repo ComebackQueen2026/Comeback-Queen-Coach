@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { daysAgoIso, isAdmin, programWeek, todayToronto, type Member } from "@/lib/members";
 import { supabaseAdmin } from "@/lib/supabase/admin";
-import { resendWelcome, saveMember, setActive } from "./actions";
+import { noteDone, resendWelcome, saveMember, setActive } from "./actions";
 
 export const dynamic = "force-dynamic";
 
@@ -29,6 +29,13 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
   const activeWeek = new Map<string, number>();
   (recent ?? []).forEach((r) => activeWeek.set(r.member_id, (activeWeek.get(r.member_id) ?? 0) + 1));
   const today = todayToronto();
+  const { data: noteRows } = await db
+    .from("andrea_notes")
+    .select("id, member_id, content, created_at")
+    .eq("done", false)
+    .order("created_at", { ascending: true });
+  const byId = new Map(members.map((m) => [m.id, m]));
+  const notes = noteRows ?? [];
 
   return (
     <main className="wide">
@@ -37,6 +44,25 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
         <p className="note">Add each buyer here so they can sign in. Adding an email that already exists updates that member.</p>
       </div>
       {done && DONE[done] && <p className="card" role="status">{DONE[done]}</p>}
+      {notes.length > 0 && (
+        <div className="card">
+          <h3>Notes from your Gold and Premium members</h3>
+          {notes.map((n) => {
+            const who = byId.get(n.member_id);
+            return (
+              <div key={n.id} className="mob">
+                <strong>{who?.first_name || who?.email || "Member"}</strong>
+                <span className="note">{new Date(n.created_at).toLocaleString("en-CA", { timeZone: "America/Toronto", dateStyle: "medium", timeStyle: "short" })}</span>
+                <p className="summary">{n.content}</p>
+                <div className="row">
+                  {who && <a className="btn ghost" href={`mailto:${who.email}`}>Reply by email</a>}
+                  <form action={noteDone}><input type="hidden" name="id" value={n.id} /><button className="ghost">Mark done</button></form>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
       <form action={saveMember} className="card">
         <div className="grid">
           <div><label htmlFor="email">Email</label><input id="email" name="email" type="email" required /></div>
@@ -66,6 +92,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
               {programWeek(m.program_start) ? `Week ${Math.min(programWeek(m.program_start), 4)}${programWeek(m.program_start) > 4 ? " (finished)" : ""}` : "Not started"}
               {" · "}{activeWeek.get(m.id) ?? 0} messages this week
             </div>
+            <Link className="btn ghost" href={`/admin/summary/${m.id}`}>{m.tier === "silver" ? "Fitness test" : "Weekly summary + fitness test"}</Link>
             <form action={setActive}>
               <input type="hidden" name="id" value={m.id} />
               <input type="hidden" name="active" value={String(!m.active)} />

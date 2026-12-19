@@ -37,3 +37,28 @@ for each row execute function public.lower_email();
 grant usage on schema public to service_role;
 grant all on table public.members, public.messages to service_role;
 grant usage, select on all sequences in schema public to service_role;
+
+-- Self-fitness assessment results (starting test and Week 4 retest), one row per member per kind.
+create table if not exists public.fitness_tests (
+  id bigint generated always as identity primary key,
+  member_id uuid not null references public.members(id) on delete cascade,
+  kind text not null check (kind in ('start','retest')),
+  results jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now(),
+  unique (member_id, kind)
+);
+alter table public.fitness_tests enable row level security;
+grant all on table public.fitness_tests to service_role;
+grant usage, select on all sequences in schema public to service_role;
+
+-- Gold/Premium: notes a member sends to Andrea from the app.
+create table if not exists public.andrea_notes (
+  id bigint generated always as identity primary key,
+  member_id uuid not null references public.members(id) on delete cascade,
+  content text not null,
+  done boolean not null default false,
+  created_at timestamptz not null default now()
+);
+alter table public.andrea_notes enable row level security;
+grant all on table public.andrea_notes to service_role;
+grant usage, select on all sequences in schema public to service_role;

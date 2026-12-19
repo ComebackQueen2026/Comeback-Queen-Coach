@@ -1,0 +1,54 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { isAdmin, type Member } from "@/lib/members";
+import { supabaseAdmin } from "@/lib/supabase/admin";
+import { weeklySummary } from "@/lib/summary";
+import { MOBILITY, TESTS, best, fitnessTests, fmt } from "@/lib/fitness";
+
+export const dynamic = "force-dynamic";
+export const maxDuration = 60;
+
+export default async function Summary({ params }: { params: Promise<{ id: string }> }) {
+  if (!(await isAdmin())) redirect("/");
+  const { id } = await params;
+  const { data } = await supabaseAdmin().from("members").select("*").eq("id", id).maybeSingle();
+  const m = data as Member | null;
+  if (!m) redirect("/admin");
+  const [text, tests] = await Promise.all([m.tier === "silver" ? Promise.resolve("") : weeklySummary(m), fitnessTests(m.id)]);
+  const s = tests.start?.results;
+  const r = tests.retest?.results;
+
+  return (
+    <main className="narrow">
+      <p><Link href="/admin">← Members</Link></p>
+      <h2>{m.first_name || m.email}</h2>
+      <p className="pill">{m.tier}</p>
+      {m.tier !== "silver" && (
+        <div className="card">
+          <h3>This week with the coach</h3>
+          <p className="note">A summary of her last 7 days of coach chats, written fresh each time you open this page.</p>
+          <div className="summary">{text}</div>
+        </div>
+      )}
+      <div className="card scroll">
+        <h3>Fitness test</h3>
+        {!s ? <p className="note">Not done yet.</p> : (
+          <table className="results">
+            <thead><tr><th></th><th>Start</th><th>Week 4</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Resting HR (before / waking)</th><td>{fmt(s.rhr_pre, "bpm")} / {fmt(s.rhr_true, "bpm")}</td><td>{r ? `${fmt(r.rhr_pre, "bpm")} / ${fmt(r.rhr_true, "bpm")}` : "–"}</td></tr>
+              {TESTS.map((t) => (
+                <tr key={t.key}><th scope="row">{t.name}</th><td>{fmt(best(s[t.key]), t.unit)}</td><td>{r ? fmt(best(r[t.key]), t.unit) : "–"}</td></tr>
+              ))}
+              <tr><th scope="row">HR after burpees</th><td>{fmt(best(s.burpee_hr), "bpm")}</td><td>{r ? fmt(best(r.burpee_hr), "bpm") : "–"}</td></tr>
+              {MOBILITY.map((mo) => (
+                <tr key={mo.key}><th scope="row">{mo.name}</th><td>{s.mobility?.[mo.key]?.result || "–"} {s.mobility?.[mo.key]?.note}</td><td>{r?.mobility?.[mo.key]?.result || "–"}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+        {s?.reflection && <p><em>She wrote:</em> {s.reflection}</p>}
+      </div>
+    </main>
+  );
+}

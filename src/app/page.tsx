@@ -4,13 +4,14 @@ import LoginForm from "@/components/LoginForm";
 import { currentEmail, currentMember, hoursSince, isAdmin, programWeek } from "@/lib/members";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { signOut } from "./actions";
+import { sendNoteToAndrea } from "./notes";
 
 export const dynamic = "force-dynamic";
 
 const TIER = { silver: "Silver", gold: "Gold", premium: "Premium" } as const;
 
-export default async function Home({ searchParams }: { searchParams: Promise<{ link?: string }> }) {
-  const { link } = await searchParams;
+export default async function Home({ searchParams }: { searchParams: Promise<{ link?: string; note?: string }> }) {
+  const { link, note } = await searchParams;
   const email = await currentEmail();
   const member = email ? await currentMember() : null;
   const admin = email ? await isAdmin() : false;
@@ -66,7 +67,17 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
         <h2>Hi {member.first_name || "Queen"}</h2>
         <p className="pill">{TIER[member.tier]} member</p>
         <p>{week === 0 ? "Your program starts soon." : week >= 5 ? "You've finished your 4 weeks. Keep going with your Comeback Plan." : `You're in Week ${week} of 4.`}</p>
-        {member.tier !== "silver" && <p className="note">Need Andrea? Your Gold and Premium sessions and contact details are in your welcome email.</p>}
+        {member.tier !== "silver" && (
+          <form action={sendNoteToAndrea} className="card notecard">
+            <label htmlFor="note">A note for Andrea</label>
+            <textarea id="note" name="note" rows={3} maxLength={2000} placeholder="Something you'd like Andrea to know before your next session" required />
+            <button className="go">Send to Andrea</button>
+            {note === "sent" && <p className="note" role="status">Sent! Andrea will get back to you.</p>}
+            {note === "error" && <p className="err" role="alert">That didn’t send. Please try again.</p>}
+            <p className="note">As a {TIER[member.tier]} member, Andrea also gets a short weekly summary of your coach chats so she can support you in your sessions.</p>
+          </form>
+        )}
+        <Link className="btn ghost" href="/fitness">{week >= 4 ? "My fitness test (Week 4 retest)" : "My fitness test"}</Link>
         <p className="note">Your coach is an AI built on Andrea’s program. It isn’t a doctor or therapist. In a crisis, call or text 9-8-8, or call 911.</p>
         <div className="row">
           {admin && <Link className="ghost btn" href="/admin">Admin</Link>}

@@ -57,3 +57,19 @@ export async function sendWelcome(to: string, firstName: string, tier: string): 
   }
   return true;
 }
+
+/** Tells Andrea that a Gold or Premium member sent her a note from the app. */
+export async function notifyAndrea(memberName: string, memberEmail: string, note: string): Promise<boolean> {
+  const key = process.env.RESEND_API_KEY;
+  if (!key) return false;
+  const to = process.env.NOTES_TO || CONTACT_EMAIL;
+  const { error } = await new Resend(key).emails.send({
+    from: process.env.EMAIL_FROM || "Comeback Queen <coach@comebackqueen.ca>",
+    replyTo: memberEmail,
+    to,
+    subject: `Note from ${memberName || memberEmail} (Comeback Coach)`,
+    text: `${memberName || "A member"} (${memberEmail}) sent you a note from the coach app:\n\n${note}\n\nReply to this email to answer her directly, or see all notes at ${appUrl()}/admin`,
+  });
+  if (error) console.error("note email error", error.message);
+  return !error;
+}

@@ -7,7 +7,7 @@ const CONTACT_EMAIL = process.env.CONTACT_EMAIL || "info@comebackqueen.ca";
 const CONTACT_PHONE = process.env.CONTACT_PHONE || "";
 
 export function appUrl(): string {
-  return (process.env.APP_URL || "https://comeback-queen-coach.vercel.app").replace(/\/$/, "");
+  return (process.env.APP_URL || "https://coach.comebackqueen.ca").replace(/\/$/, "");
 }
 
 export function welcomeEmail(firstName: string, tier: string) {

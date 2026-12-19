@@ -65,13 +65,29 @@ export const SECTIONS: Section[] = [
     { id: "out_of_balance", label: "What areas of your life feel out of balance? (choose any)", kind: "many", options: ["Physical health", "Mental health", "Relationships", "Family", "Career", "Finances", "Spirituality", "Recreation and fun", "Personal growth"] },
     { id: "more_time", label: "What would you like to make more time for?", kind: "long" },
   ] },
-  { title: "Your health and history", intro: "Share only what feels right. You can leave anything blank.", questions: [
+  { title: "Health history", intro: "These questions help keep you safe as you get more active. Answer as best you can. If you answer yes to any of the first seven, please check with your doctor before starting new exercise or doing the fitness test.", questions: [
+    { id: "h_heart", label: "Has a doctor ever told you that you have a heart condition or high blood pressure?", kind: "one", options: ["Yes", "No"] },
+    { id: "h_chest", label: "Do you feel pain in your chest at rest, during daily activities, or when you exercise?", kind: "one", options: ["Yes", "No"] },
+    { id: "h_dizzy", label: "In the last 12 months, have you lost your balance because of dizziness, or lost consciousness?", kind: "one", options: ["Yes", "No"] },
+    { id: "h_chronic", label: "Have you been diagnosed with any other ongoing medical condition (for example diabetes, asthma, arthritis, osteoporosis, cancer)?", kind: "one", options: ["Yes", "No"] },
+    { id: "h_meds", label: "Are you taking prescribed medication for an ongoing medical condition?", kind: "one", options: ["Yes", "No"] },
+    { id: "h_joint", label: "Do you have a bone, joint, muscle, ligament or tendon problem that could get worse if you're more active?", kind: "one", options: ["Yes", "No"] },
+    { id: "h_supervised", label: "Has a doctor ever said you should only exercise under medical supervision?", kind: "one", options: ["Yes", "No"] },
+    { id: "h_pregnant", label: "Are you pregnant, or have you had a baby in the last 12 months?", kind: "one", options: ["Yes", "No"] },
+    { id: "h_pelvic", label: "Do you have any pelvic floor or core symptoms? (choose any)", kind: "many", options: ["Leaking", "Heaviness or pressure", "Pelvic pain", "Ab separation (diastasis)", "None"] },
+    { id: "h_injuries", label: "Past injuries or surgeries (what and when)", kind: "long" },
+    { id: "h_pain", label: "Any pain right now? Where, and what makes it better or worse?", kind: "long" },
+    { id: "conditions", label: "Diagnosed physical or mental health conditions (please list)", kind: "long" },
+    { id: "medications", label: "Medications or supplements you take", kind: "long" },
+    { id: "undiagnosed", label: "Any health concerns you're experiencing that haven't been looked at yet?", kind: "long" },
+    { id: "h_family", label: "Family history of heart disease, stroke or diabetes?", kind: "long" },
+    { id: "h_smoke", label: "Do you smoke or vape?", kind: "one", options: ["Yes", "No", "I quit"] },
+    { id: "h_doctor", label: "When did you last see your doctor for a check-up?", kind: "short" },
+  ] },
+  { title: "Life experiences", intro: "Share only what feels right. You can leave anything blank.", questions: [
     { id: "life_events", label: "Have there been significant life events or experiences that have affected your health, well-being, or ability to care for yourself?", kind: "long", hint: "For example trauma, abuse, accidents, illness, loss, divorce, family breakdown, grief, or major life changes" },
     { id: "event_ages", label: "Your age(s) when they happened", kind: "short" },
     { id: "event_support", label: "Did you receive treatment or support at the time?", kind: "one", options: ["Yes", "No", "Somewhat"] },
-    { id: "conditions", label: "Any diagnosed physical or mental health conditions?", kind: "long" },
-    { id: "undiagnosed", label: "Any health concerns you're experiencing that haven't been looked at yet?", kind: "long" },
-    { id: "medications", label: "Are you taking any medications or supplements?", kind: "long" },
   ] },
   { title: "Celebrating your strengths", questions: [
     { id: "accomplishments", label: "What do you consider your greatest accomplishments or successes so far? List as many as you like!", kind: "long" },
@@ -109,4 +125,22 @@ export function overviewText(a: Answers): string {
 /** Did she share anything about hard life events? */
 export function sharedLifeEvents(a: Answers): boolean {
   return !blank(a.life_events);
+}
+
+/** Health answers that mean "check with your doctor before new exercise or the fitness test". */
+export function healthFlags(a: Answers | null | undefined): string[] {
+  if (!a) return [];
+  const yes = (id: string) => a[id] === "Yes";
+  const out: string[] = [];
+  if (yes("h_heart")) out.push("heart condition or high blood pressure");
+  if (yes("h_chest")) out.push("chest pain");
+  if (yes("h_dizzy")) out.push("dizziness or loss of consciousness");
+  if (yes("h_chronic")) out.push("another ongoing medical condition");
+  if (yes("h_meds")) out.push("prescribed medication for an ongoing condition");
+  if (yes("h_joint")) out.push("a bone, joint or soft tissue problem");
+  if (yes("h_supervised")) out.push("told to exercise only under medical supervision");
+  if (yes("h_pregnant")) out.push("pregnant or had a baby in the last 12 months");
+  const pelvic = Array.isArray(a.h_pelvic) ? a.h_pelvic.filter((x) => x !== "None") : [];
+  if (pelvic.length) out.push(`pelvic floor or core symptoms (${pelvic.join(", ").toLowerCase()})`);
+  return out;
 }

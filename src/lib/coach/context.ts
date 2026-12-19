@@ -1,7 +1,7 @@
 import type { Member } from "../members";
 import { programWeek } from "../members";
 import { summarize, type Results } from "../fitness";
-import { overviewText, type Answers } from "../overview";
+import { healthFlags, overviewText, type Answers } from "../overview";
 
 const TIER_NOTE: Record<Member["tier"], string> = {
   silver: "Silver (the coach and the program; no direct access to Andrea). If she wants more of Andrea's personal support, you can mention Gold once, lightly, when it genuinely fits, never as a sales push",
@@ -32,6 +32,9 @@ export function memberContext(m: Member, lastSeen: Date | null, fitness: { start
     overview
       ? `Her Lifestyle Overview (private; see "Her Lifestyle Overview" in your instructions for how to use it):\n${overviewText(overview) || "(saved, but she left it blank)"}`
       : "She hasn't filled in her Lifestyle Overview yet.",
+    healthFlags(overview).length
+      ? `Health screening: she answered yes to: ${healthFlags(overview).join("; ")}. Before new or harder exercise and the fitness test, make sure she has checked with her doctor or provider; keep suggestions gentle and offer modifications. Don't raise this as alarming or repeat it every time.`
+      : "",
     `Today is ${today}.`,
     "",
     "Reply only with what the coach says to her: plain text in short paragraphs, no headings, no bullet lists unless she asks for steps.",

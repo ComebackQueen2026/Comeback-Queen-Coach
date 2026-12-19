@@ -69,7 +69,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
       <main className="narrow">
         <div className="card">
           <h2>Welcome, {member.first_name || "Queen"}</h2>
-          <p>Before you meet your coach, Andrea would love you to start with her <strong>Lifestyle Overview</strong>. It takes about 15 minutes and helps your coach understand your life, so the support fits you and not a one-size-fits-all plan.</p>
+          <p>Before you meet your coach, Andrea would love you to start with her <strong>Lifestyle Overview and health history</strong>. It takes about 15 to 20 minutes and helps your coach understand your life, so the support fits you and not a one-size-fits-all plan.</p>
           <p className="note">Skip anything you’d rather not answer, and save and come back any time.</p>
           <div className="row">
             <Link className="btn go" href="/overview">Start my Lifestyle Overview</Link>

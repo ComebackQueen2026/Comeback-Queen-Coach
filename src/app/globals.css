@@ -75,3 +75,4 @@ legend{font-weight:700;padding:0 6px}
 .opts{display:flex;flex-wrap:wrap;gap:8px}
 .opt{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-weight:500;cursor:pointer}
 .opt input{width:18px;height:18px;margin:0}
+.warn{border-color:var(--gold);background:#fff6ee}

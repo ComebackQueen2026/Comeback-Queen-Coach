@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { currentMember, programWeek } from "@/lib/members";
 import { MOBILITY, TESTS, best, fitnessTests, fmt, type Results } from "@/lib/fitness";
+import { getOverview, healthFlags } from "@/lib/overview";
 
 export const dynamic = "force-dynamic";
 
@@ -16,7 +17,8 @@ export default async function Fitness({ searchParams }: { searchParams: Promise<
   const { saved } = await searchParams;
   const member = await currentMember();
   if (!member) redirect("/");
-  const tests = await fitnessTests(member.id);
+  const [tests, overview] = await Promise.all([fitnessTests(member.id), getOverview(member.id)]);
+  const flags = healthFlags(overview?.answers);
   const start = tests.start?.results;
   const retest = tests.retest?.results;
   const week = programWeek(member.program_start);
@@ -38,6 +40,13 @@ export default async function Fitness({ searchParams }: { searchParams: Promise<
       {saved && <p className="card" role="status">Saved. Well done, Queen! Your coach can see your results now.</p>}
       <p>The same assessment Andrea uses with her in-person clients, set up for you to do at home. Do it in Week 1, then again at the end of Week 4 to see how far you’ve come.</p>
 
+      {!overview && <p className="card">Please start with your <Link href="/overview">Lifestyle Overview</Link> first. It includes a short health history that helps keep you safe during the test.</p>}
+      {flags.length > 0 && (
+        <div className="card warn" role="note">
+          <strong>Please check with your doctor first.</strong>
+          <p>In your health history you mentioned: {flags.join("; ")}. Before you do the fitness test or start new exercise, please check with your doctor or health care provider, and go gently. Skip any test that doesn’t feel right for your body.</p>
+        </div>
+      )}
       <div className="card">
         <div className="row">
           <Link className="btn go" href="/fitness/test?kind=start">{start ? "Update my starting test" : "Take my starting test"}</Link>

@@ -1,6 +1,7 @@
 import type { Member } from "../members";
 import { programWeek } from "../members";
 import { summarize, type Results } from "../fitness";
+import { overviewText, type Answers } from "../overview";
 
 const TIER_NOTE: Record<Member["tier"], string> = {
   silver: "Silver (the coach and the program; no direct access to Andrea). If she wants more of Andrea's personal support, you can mention Gold once, lightly, when it genuinely fits, never as a sales push",
@@ -9,7 +10,7 @@ const TIER_NOTE: Record<Member["tier"], string> = {
 };
 
 /** Per-member facts the coach needs on every turn. Kept out of the cached instructions. */
-export function memberContext(m: Member, lastSeen: Date | null, fitness: { start?: Results; retest?: Results } = {}): string {
+export function memberContext(m: Member, lastSeen: Date | null, fitness: { start?: Results; retest?: Results } = {}, overview: Answers | null = null): string {
   const week = programWeek(m.program_start);
   const today = new Date().toLocaleDateString("en-CA", {
     weekday: "long", month: "long", day: "numeric", timeZone: "America/Toronto",
@@ -28,6 +29,9 @@ export function memberContext(m: Member, lastSeen: Date | null, fitness: { start
     gap,
     m.notes ? `Andrea's notes about her: ${m.notes}` : "",
     fitnessLine(week, fitness),
+    overview
+      ? `Her Lifestyle Overview (private; see "Her Lifestyle Overview" in your instructions for how to use it):\n${overviewText(overview) || "(saved, but she left it blank)"}`
+      : "She hasn't filled in her Lifestyle Overview yet.",
     `Today is ${today}.`,
     "",
     "Reply only with what the coach says to her: plain text in short paragraphs, no headings, no bullet lists unless she asks for steps.",

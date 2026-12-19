@@ -5,13 +5,14 @@ import { currentEmail, currentMember, hoursSince, isAdmin, programWeek } from "@
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { signOut } from "./actions";
 import { sendNoteToAndrea } from "./notes";
+import { getOverview } from "@/lib/overview";
 
 export const dynamic = "force-dynamic";
 
 const TIER = { silver: "Silver", gold: "Gold", premium: "Premium" } as const;
 
-export default async function Home({ searchParams }: { searchParams: Promise<{ link?: string; note?: string }> }) {
-  const { link, note } = await searchParams;
+export default async function Home({ searchParams }: { searchParams: Promise<{ link?: string; note?: string; overview?: string; later?: string }> }) {
+  const { link, note, overview: ov, later } = await searchParams;
   const email = await currentEmail();
   const member = email ? await currentMember() : null;
   const admin = email ? await isAdmin() : false;
@@ -60,6 +61,24 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
   const stale = hoursSince(rows.length ? rows[rows.length - 1].created_at : null) > 12; // a new day opens with a fresh check-in
   const initial = stale ? [] : rows.filter((r) => !r.hidden).map((r) => ({ role: r.role, content: r.content }));
   const week = programWeek(member.program_start);
+  const overview = await getOverview(member.id);
+
+  // New members start with Andrea's Lifestyle Overview (never forced: they can skip to the coach).
+  if (!overview && rows.length === 0 && !later) {
+    return (
+      <main className="narrow">
+        <div className="card">
+          <h2>Welcome, {member.first_name || "Queen"}</h2>
+          <p>Before you meet your coach, Andrea would love you to start with her <strong>Lifestyle Overview</strong>. It takes about 15 minutes and helps your coach understand your life, so the support fits you and not a one-size-fits-all plan.</p>
+          <p className="note">Skip anything you’d rather not answer, and save and come back any time.</p>
+          <div className="row">
+            <Link className="btn go" href="/overview">Start my Lifestyle Overview</Link>
+            <Link className="btn ghost" href="/?later=1">Maybe later, take me to my coach</Link>
+          </div>
+        </div>
+      </main>
+    );
+  }
 
   return (
     <main className="app">
@@ -77,6 +96,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
             <p className="note">As a {TIER[member.tier]} member, Andrea also gets a short weekly summary of your coach chats so she can support you in your sessions.</p>
           </form>
         )}
+        {ov === "saved" && <p className="note" role="status">Thank you for sharing. Your Lifestyle Overview is saved.</p>}
+        <Link className="btn ghost" href="/overview">{overview ? "My Lifestyle Overview" : "Start my Lifestyle Overview"}</Link>
         <Link className="btn ghost" href="/fitness">{week >= 4 ? "My fitness test (Week 4 retest)" : "My fitness test"}</Link>
         <p className="note">Your coach is an AI built on Andrea’s program. It isn’t a doctor or therapist. In a crisis, call or text 9-8-8, or call 911.</p>
         <div className="row">

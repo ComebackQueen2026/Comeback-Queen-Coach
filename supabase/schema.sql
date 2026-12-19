@@ -62,3 +62,12 @@ create table if not exists public.andrea_notes (
 alter table public.andrea_notes enable row level security;
 grant all on table public.andrea_notes to service_role;
 grant usage, select on all sequences in schema public to service_role;
+
+-- Andrea's Lifestyle Overview, filled in by each member inside the app.
+create table if not exists public.lifestyle_overviews (
+  member_id uuid primary key references public.members(id) on delete cascade,
+  answers jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now()
+);
+alter table public.lifestyle_overviews enable row level security;
+grant all on table public.lifestyle_overviews to service_role;

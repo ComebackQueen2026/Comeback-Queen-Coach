@@ -4,6 +4,7 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import { COACH_INSTRUCTIONS } from "@/lib/coach/instructions.generated";
 import { memberContext, OPENING_PROMPT } from "@/lib/coach/context";
 import { fitnessTests } from "@/lib/fitness";
+import { getOverview } from "@/lib/overview";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -32,7 +33,7 @@ export async function POST(req: Request) {
   const history = (past ?? []).reverse();
   const lastSeen = history.length ? new Date(history[history.length - 1].created_at) : null;
 
-  const tests = await fitnessTests(member.id);
+  const [tests, overview] = await Promise.all([fitnessTests(member.id), getOverview(member.id)]);
   const fitness = { start: tests.start?.results, retest: tests.retest?.results };
 
   const userTurn = text || OPENING_PROMPT;
@@ -53,7 +54,7 @@ export async function POST(req: Request) {
     output_config: { effort: EFFORT },
     system: [
       { type: "text", text: COACH_INSTRUCTIONS, cache_control: { type: "ephemeral", ttl: "1h" } },
-      { type: "text", text: memberContext(member, lastSeen, fitness) },
+      { type: "text", text: memberContext(member, lastSeen, fitness, overview?.answers ?? null) },
     ],
     messages,
   });

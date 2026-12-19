@@ -1,0 +1,75 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { currentMember } from "@/lib/members";
+import { SECTIONS, getOverview } from "@/lib/overview";
+import { saveOverview } from "./actions";
+
+export const dynamic = "force-dynamic";
+
+export default async function Overview({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+  const { error } = await searchParams;
+  const member = await currentMember();
+  if (!member) redirect("/");
+  const existing = await getOverview(member.id);
+  const a = existing?.answers ?? {};
+  const val = (id: string) => (typeof a[id] === "string" ? (a[id] as string) : "");
+  const has = (id: string, o: string) => (Array.isArray(a[id]) ? (a[id] as string[]).includes(o) : a[id] === o);
+
+  return (
+    <main className="narrow">
+      <p><Link href="/">← Back to my coach</Link></p>
+      <h2>Your Lifestyle Overview</h2>
+      <div className="card">
+        <p>Welcome, Comeback Queen. This step is huge. Reflecting on where you are right now gives us the information for the path forward.</p>
+        <p>There are no right or wrong answers, and this is a judgment-free space. The more honest you can be, the better your coach and Andrea can support you. <strong>Skip anything you’d rather not answer.</strong> You can save and come back any time.</p>
+        <p className="note">Your answers are private: only you, Andrea and your coach can see them. Your coach uses them to understand your life, and won’t bring up personal details unless you do.</p>
+      </div>
+      {error && <p className="err" role="alert">Sorry, that didn’t save. Please try again.</p>}
+      <form action={saveOverview} className="card">
+        {SECTIONS.map((s) => (
+          <fieldset key={s.title}>
+            <legend>{s.title}</legend>
+            {s.intro && <p className="note">{s.intro}</p>}
+            {s.questions.map((q) => (
+              <div key={q.id} className="q">
+                {q.kind === "short" || q.kind === "long" ? (
+                  <>
+                    <label htmlFor={q.id}>{q.label}</label>
+                    {"hint" in q && q.hint && <p className="note">{q.hint}</p>}
+                    {q.kind === "short"
+                      ? <input id={q.id} name={q.id} defaultValue={val(q.id)} />
+                      : <textarea id={q.id} name={q.id} rows={3} defaultValue={val(q.id)} />}
+                  </>
+                ) : q.kind === "scale" ? (
+                  <>
+                    <label htmlFor={q.id}>{q.label}</label>
+                    <select id={q.id} name={q.id} defaultValue={val(q.id)}>
+                      <option value="">Choose…</option>
+                      {Array.from({ length: 10 }, (_, i) => <option key={i} value={String(i + 1)}>{i + 1}</option>)}
+                    </select>
+                  </>
+                ) : (
+                  <div role="group" aria-label={q.label}>
+                    <p className="qlabel">{q.label}</p>
+                    <div className="opts">
+                      {("options" in q ? q.options : []).map((o: string) => (
+                        <label key={o} className="opt">
+                          <input type={q.kind === "one" ? "radio" : "checkbox"} name={q.id} value={o} defaultChecked={has(q.id, o)} /> {o}
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            ))}
+          </fieldset>
+        ))}
+        <p>Thank you for sharing. I’m honoured to be part of your journey. <em>Andrea</em></p>
+        <div className="row">
+          <button className="go" name="then" value="coach">Save and go to my coach</button>
+          <button className="ghost" name="then" value="fitness">Save and do my fitness test</button>
+        </div>
+      </form>
+    </main>
+  );
+}

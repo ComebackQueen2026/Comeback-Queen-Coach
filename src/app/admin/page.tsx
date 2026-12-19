@@ -92,7 +92,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
               {programWeek(m.program_start) ? `Week ${Math.min(programWeek(m.program_start), 4)}${programWeek(m.program_start) > 4 ? " (finished)" : ""}` : "Not started"}
               {" · "}{activeWeek.get(m.id) ?? 0} messages this week
             </div>
-            <Link className="btn ghost" href={`/admin/summary/${m.id}`}>{m.tier === "silver" ? "Fitness test" : "Weekly summary + fitness test"}</Link>
+            <Link className="btn ghost" href={`/admin/summary/${m.id}`}>{m.tier === "silver" ? "Overview + fitness test" : "Weekly summary, overview + fitness"}</Link>
             <form action={setActive}>
               <input type="hidden" name="id" value={m.id} />
               <input type="hidden" name="active" value={String(!m.active)} />

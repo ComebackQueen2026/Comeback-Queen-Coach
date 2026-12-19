@@ -39,7 +39,7 @@ export function memberContext(m: Member, lastSeen: Date | null, fitness: { start
       ? `Her goals (set on her "My goals" page; see "Her goals" in your instructions):\n${goals}`
       : `She hasn't set any goals in the app yet. When it fits, help her shape one physical, one consistency and one personal goal, then suggest she adds them on the "My goals" page.`,
     program,
-    m.tier !== "silver" && !program ? `She hasn't asked for her custom program yet. When it fits, mention she can ask Andrea for one on the "My custom program" page (best after setting her goals).` : "",
+    m.tier !== "silver" && !program ? `She hasn't asked for her custom program yet. When it fits, mention she can ask Andrea for one on the "My custom program" page, once she has filled in her Lifestyle Overview (with the Health history) and set her goals. The page shows her what is still missing.` : "",
     `Today is ${today}.`,
     "",
     "Reply only with what the coach says to her: plain text in short paragraphs, no headings, no bullet lists unless she asks for steps.",

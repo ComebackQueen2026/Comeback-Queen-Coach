@@ -144,3 +144,9 @@ export function healthFlags(a: Answers | null | undefined): string[] {
   if (pelvic.length) out.push(`pelvic floor or core symptoms (${pelvic.join(", ").toLowerCase()})`);
   return out;
 }
+
+/** Has she answered the health history screening questions? */
+export function healthHistoryDone(a: Answers | null | undefined): boolean {
+  if (!a) return false;
+  return ["h_heart", "h_chest", "h_dizzy", "h_chronic", "h_meds", "h_joint", "h_supervised"].every((id) => !blank(a[id]));
+}

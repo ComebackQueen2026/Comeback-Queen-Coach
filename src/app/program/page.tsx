@@ -2,6 +2,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { currentMember } from "@/lib/members";
 import { EQUIPMENT, LIKES, getProgram } from "@/lib/program";
+import { getOverview, healthHistoryDone } from "@/lib/overview";
+import { getGoals } from "@/lib/goals";
 import { requestProgram } from "./actions";
 import ProgramText from "./text";
 
@@ -20,7 +22,13 @@ export default async function Program({ searchParams }: { searchParams: Promise<
       </main>
     );
   }
-  const p = await getProgram(member.id);
+  const [p, overview, goals] = await Promise.all([getProgram(member.id), getOverview(member.id), getGoals(member.id)]);
+  const steps = [
+    { done: !!overview, label: "Fill in your Lifestyle Overview", href: "/overview" },
+    { done: healthHistoryDone(overview?.answers), label: "Answer the Health history questions (in your Lifestyle Overview)", href: "/overview" },
+    { done: goals.some((g) => g.status === "active"), label: "Set your goals (physical, consistency and personal)", href: "/goals" },
+  ];
+  const ready = steps.every((x) => x.done);
   const r = p?.request ?? {};
   const showForm = !p || again;
 
@@ -40,7 +48,18 @@ export default async function Program({ searchParams }: { searchParams: Promise<
       {p?.status === "requested" && !asked && !again && <p className="card">Andrea is working on {p.content ? "an update to your program" : "your program"}. You’ll get an email when it’s ready.</p>}
       {p && !again && <p><Link className="btn ghost" href="/program?again=1">{p.content ? "Ask Andrea for an update" : "Change my request"}</Link></p>}
 
-      {showForm && (
+      {showForm && !ready && (
+        <div className="card">
+          <h3>Before Andrea can build your program</h3>
+          <p>Your program is made just for you, so Andrea needs to know you first. Please finish these steps, then come back here to send your request.</p>
+          <ul className="exlist">
+            {steps.map((x) => (
+              <li key={x.label}>{x.done ? <span>✅ {x.label}</span> : <Link href={x.href}>⬜ {x.label}</Link>}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {showForm && ready && (
         <form action={requestProgram} className="card">
           <p>{member.tier === "premium"
             ? <>As a Premium member, Andrea designs your program with you personally, around <Link href="/goals">your goals</Link>, your Lifestyle Overview and your health history, and shapes it with you in your sessions together.</>

@@ -4,11 +4,15 @@ import { redirect } from "next/navigation";
 import { currentMember } from "@/lib/members";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { notifyAndrea } from "@/lib/welcome";
+import { getOverview, healthHistoryDone } from "@/lib/overview";
+import { getGoals } from "@/lib/goals";
 import { EQUIPMENT, LIKES, requestText, type ProgramRequest } from "@/lib/program";
 
 export async function requestProgram(form: FormData) {
   const m = await currentMember();
   if (!m || m.tier === "silver") redirect("/");
+  const [overview, goals] = await Promise.all([getOverview(m.id), getGoals(m.id)]);
+  if (!overview || !healthHistoryDone(overview.answers) || !goals.some((g) => g.status === "active")) redirect("/program");
   const s = (k: string) => String(form.get(k) ?? "").trim().slice(0, 1000);
   const request: ProgramRequest = {
     focus: s("focus"),

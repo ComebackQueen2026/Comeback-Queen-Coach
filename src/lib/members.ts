@@ -11,6 +11,7 @@ export type Member = {
   program_start: string;
   active: boolean;
   notes: string;
+  nudge_emails?: boolean;
 };
 
 export function adminEmails(): string[] {

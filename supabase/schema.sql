@@ -128,3 +128,17 @@ create table if not exists public.session_requests (
 alter table public.session_requests enable row level security;
 grant all on table public.session_requests to service_role;
 grant usage, select on all sequences in schema public to service_role;
+
+-- Automatic "come back to yourself" check-ins when a member has gone quiet.
+alter table public.members add column if not exists nudge_emails boolean not null default true;
+create table if not exists public.nudges (
+  id bigint generated always as identity primary key,
+  member_id uuid not null references public.members(id) on delete cascade,
+  days_away int not null,
+  emailed boolean not null default false,
+  sent_at timestamptz not null default now()
+);
+create index if not exists nudges_member on public.nudges(member_id, sent_at desc);
+alter table public.nudges enable row level security;
+grant all on table public.nudges to service_role;
+grant usage, select on all sequences in schema public to service_role;

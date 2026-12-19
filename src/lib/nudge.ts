@@ -1,0 +1,116 @@
+import "server-only";
+import Anthropic from "@anthropic-ai/sdk";
+import { Resend } from "resend";
+import { supabaseAdmin } from "./supabase/admin";
+import { programWeek, type Member } from "./members";
+import { COACH_INSTRUCTIONS } from "./coach/instructions.generated";
+import { memberContext } from "./coach/context";
+import { fitnessTests } from "./fitness";
+import { getOverview } from "./overview";
+import { getGoals, goalsText } from "./goals";
+import { getProgram, programForCoach } from "./program";
+import { appUrl, notifyAndrea } from "./welcome";
+
+const anthropic = new Anthropic();
+const MODEL = process.env.COACH_MODEL || "claude-opus-5-5";
+const DAY = 86_400_000;
+
+/** Days away before the 1st, 2nd and 3rd check-in. After the 3rd, the coach waits for her. */
+export const NUDGE_AFTER_DAYS = [2, 5, 10];
+
+/** When she last did something: a message to her coach or a goal check-in. */
+async function lastActive(m: Member & { created_at?: string }): Promise<Date> {
+  const db = supabaseAdmin();
+  const [{ data: msg }, { data: chk }] = await Promise.all([
+    db.from("messages").select("created_at").eq("member_id", m.id).eq("role", "user").eq("hidden", false).order("created_at", { ascending: false }).limit(1).maybeSingle(),
+    db.from("goal_checkins").select("created_at").eq("member_id", m.id).order("created_at", { ascending: false }).limit(1).maybeSingle(),
+  ]);
+  const start = new Date(m.program_start + "T09:00:00-05:00");
+  const times = [msg?.created_at, chk?.created_at, m.created_at].filter(Boolean).map((t) => new Date(t as string).getTime());
+  return new Date(Math.max(start.getTime(), ...times));
+}
+
+/** Writes the coach's check-in note in her voice, from what the coach knows about her. */
+async function writeNote(m: Member, daysAway: number, n: number): Promise<string> {
+  const db = supabaseAdmin();
+  const [tests, overview, goals, program, { data: past }] = await Promise.all([
+    fitnessTests(m.id), getOverview(m.id), getGoals(m.id),
+    m.tier === "silver" ? Promise.resolve(null) : getProgram(m.id),
+    db.from("messages").select("role, content").eq("member_id", m.id).eq("hidden", false).order("created_at", { ascending: false }).limit(12),
+  ]);
+  const recent = (past ?? []).reverse().map((r) => `${r.role === "user" ? "Her" : "You"}: ${r.content.slice(0, 600)}`).join("\n");
+  const res = await anthropic.beta.messages.create({
+    model: MODEL,
+    max_tokens: 1500,
+    betas: ["server-side-fallback-2026-07-01"],
+    fallbacks: "default",
+    output_config: { effort: "low" },
+    system: [
+      { type: "text", text: COACH_INSTRUCTIONS, cache_control: { type: "ephemeral", ttl: "1h" } },
+      { type: "text", text: memberContext(m, null, { start: tests.start?.results, retest: tests.retest?.results }, overview?.answers ?? null, goalsText(goals), programForCoach(program)) },
+    ],
+    messages: [{
+      role: "user",
+      content: `(Automatic check-in. She hasn't checked in with you or updated her goals for ${daysAway} days. This is check-in ${n} of 3 while she's away${n === 3 ? "; it's the last one, so tell her you'll be right here whenever she's ready and you won't keep messaging" : ""}. ` +
+        `Write a short, warm note inviting her to come back to herself: 2 to 4 sentences, no guilt, no pressure, no "you missed" language. Make it personal: tie it to one thing from her goals, her program, her life or your last conversation, and offer one tiny next step she could do today (even 2 minutes). Don't open with "Hi" plus her name every time. It will be emailed to her and shown in her chat.)\n\nYour recent conversation:\n${recent || "(none yet)"}`,
+    }],
+  });
+  if (res.stop_reason === "refusal") return "";
+  return res.content.map((b) => (b.type === "text" ? b.text : "")).join("").trim();
+}
+
+async function email(m: Member, note: string): Promise<boolean> {
+  const key = process.env.RESEND_API_KEY;
+  if (!key || !m.nudge_emails) return false;
+  const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+  const url = appUrl();
+  const paras = note.split(/\n+/).map((p) => `<p style="font-size:16px;line-height:1.55">${esc(p)}</p>`).join("");
+  const { error } = await new Resend(key).emails.send({
+    from: process.env.EMAIL_FROM || "Comeback Queen <coach@comebackqueen.ca>",
+    replyTo: process.env.EMAIL_REPLY_TO || process.env.CONTACT_EMAIL || "info@comebackqueen.ca",
+    to: m.email,
+    subject: "A little check-in from your Comeback Coach",
+    html: `<div style="background:#fbeef3;padding:32px 16px;font-family:Helvetica,Arial,sans-serif;color:#3a1626"><div style="max-width:520px;margin:0 auto;background:#fff;border-radius:16px;padding:28px;border-top:6px solid #d9598a">
+<p style="margin:0 0 14px;font-size:13px;letter-spacing:3px;color:#b83060">YOUR COMEBACK COACH</p>${paras}
+<p style="text-align:center;margin:24px 0"><a href="${url}" style="background:#b83060;color:#fff;text-decoration:none;font-weight:bold;padding:14px 26px;border-radius:999px;display:inline-block">Check in with my coach</a></p>
+<p style="font-size:12px;color:#7d5a69">You get these only when you've been away for a few days. You can turn them off in the app.</p>
+<p style="font-size:13px;color:#f28c38;letter-spacing:2px;text-align:center;margin-top:18px">RECOVER · REVIVE · RISE</p></div></div>`,
+    text: `${note}\n\nCheck in with your coach: ${url}\n\nYou get these only when you've been away for a few days. You can turn them off in the app.`,
+  });
+  if (error) console.error("nudge email error", error.message);
+  return !error;
+}
+
+export type NudgeResult = { member: string; daysAway: number; n: number; emailed: boolean };
+
+/** Runs once a day: sends a check-in to each active member who has gone quiet. */
+export async function runNudges(now = new Date()): Promise<NudgeResult[]> {
+  const db = supabaseAdmin();
+  const { data } = await db.from("members").select("*").eq("active", true);
+  const out: NudgeResult[] = [];
+  for (const m of (data ?? []) as (Member & { created_at: string })[]) {
+    if (programWeek(m.program_start, now) === 0) continue; // not started yet
+    const since = await lastActive(m);
+    const daysAway = Math.floor((now.getTime() - since.getTime()) / DAY);
+    const { data: sent } = await db.from("nudges").select("sent_at").eq("member_id", m.id).gt("sent_at", since.toISOString());
+    const n = (sent?.length ?? 0) + 1;
+    if (n > NUDGE_AFTER_DAYS.length || daysAway < NUDGE_AFTER_DAYS[n - 1]) continue;
+    try {
+      const note = await writeNote(m, daysAway, n);
+      if (!note) continue;
+      await db.from("messages").insert([
+        { member_id: m.id, role: "user", content: `(Automatic check-in: she has been away ${daysAway} days.)`, hidden: true, created_at: new Date(Date.now() - 1000).toISOString() },
+        { member_id: m.id, role: "assistant", content: note, created_at: new Date().toISOString() },
+      ]);
+      const emailed = await email(m, note);
+      await db.from("nudges").insert({ member_id: m.id, days_away: daysAway, emailed });
+      if (n === NUDGE_AFTER_DAYS.length && m.tier !== "silver") {
+        await notifyAndrea(m.first_name, m.email, `hasn't checked in with her coach for ${daysAway} days. The coach has sent 3 gentle check-ins and will now wait. You may want to reach out personally.`, `${m.first_name || m.email} has been away ${daysAway} days`);
+      }
+      out.push({ member: m.first_name || "member", daysAway, n, emailed });
+    } catch (err) {
+      console.error("nudge error", m.id, err);
+    }
+  }
+  return out;
+}

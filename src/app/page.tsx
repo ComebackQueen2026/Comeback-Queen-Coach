@@ -1,5 +1,6 @@
 import Link from "next/link";
 import InstallApp from "./install";
+import { setNudgeEmails } from "./prefs";
 import Chat from "@/components/Chat";
 import LoginForm from "@/components/LoginForm";
 import { currentEmail, currentMember, hoursSince, isAdmin, programWeek } from "@/lib/members";
@@ -105,6 +106,11 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
         <Link className="btn ghost" href="/fitness">{week >= 4 ? "My fitness test (Week 4 retest)" : "My fitness test"}</Link>
         <Link className="btn ghost" href="/exercises">Exercise Library</Link>
         <InstallApp />
+        <form action={setNudgeEmails}>
+          <input type="hidden" name="on" value={String(member.nudge_emails === false)} />
+          <p className="note">Check-in emails when I’ve been away: <strong>{member.nudge_emails === false ? "off" : "on"}</strong>{" "}
+            <button className="ghost small">{member.nudge_emails === false ? "Turn on" : "Turn off"}</button></p>
+        </form>
         <p className="note">Your coach is an AI built on Andrea’s program. It isn’t a doctor or therapist. In a crisis, call or text 9-8-8, or call 911.</p>
         <div className="row">
           {admin && <Link className="ghost btn" href="/admin">Admin</Link>}

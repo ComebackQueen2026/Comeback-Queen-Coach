@@ -132,7 +132,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
           <p className="note">Check-in emails when I’ve been away: <strong>{member.nudge_emails === false ? "off" : "on"}</strong>{" "}
             <button className="ghost small">{member.nudge_emails === false ? "Turn on" : "Turn off"}</button></p>
         </form>
-        <p className="note">Your coach is an AI built on Andrea’s program. It isn’t a doctor or therapist. In a crisis, call or text 9-8-8, or call 911.</p>
+        <p className="note">Your coach isn’t a doctor or therapist. In a crisis, call or text 9-8-8, or call 911.</p>
         <div className="row">
           {admin && <Link className="ghost btn" href="/admin">Admin</Link>}
           <form action={signOut}><button className="ghost">Sign out</button></form>

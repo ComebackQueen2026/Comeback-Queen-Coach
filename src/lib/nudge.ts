@@ -127,15 +127,38 @@ ${paras.map((p) => `<p style="font-size:16px;line-height:1.55">${p}</p>`).join("
   return !error;
 }
 
+/** What she still needs before weekly planning makes sense: her Lifestyle Overview, then her goals. */
+async function missingFoundation(memberId: string): Promise<"overview" | "goals" | null> {
+  const db = supabaseAdmin();
+  const [o, g] = await Promise.all([
+    db.from("lifestyle_overviews").select("member_id", { count: "exact", head: true }).eq("member_id", memberId),
+    db.from("goals").select("id", { count: "exact", head: true }).eq("member_id", memberId).eq("status", "active"),
+  ]);
+  if (!o.error && (o.count ?? 0) === 0) return "overview";
+  if (!g.error && (g.count ?? 0) === 0) return "goals";
+  return null;
+}
+
 /** Sunday check-in email (about 4 pm Toronto) and a follow-up (about 8 pm) if she hasn't planned her week. */
-async function sendSunday(m: Member, followUp: boolean): Promise<boolean> {
+async function sendSunday(m: Member, followUp: boolean, missing: "overview" | "goals" | null): Promise<boolean> {
   const key = process.env.RESEND_API_KEY;
   if (!key) return false;
   const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
   const name = m.first_name ? esc(m.first_name) : "Queen";
-  const url = `${appUrl()}/plan`;
+  const url = `${appUrl()}/${missing ?? "plan"}`;
   const vip = m.tier !== "silver";
-  const paras = followUp
+  const button = missing === "overview" ? "Start my Lifestyle Overview" : missing === "goals" ? "Set my goals" : "Plan my week";
+  const paras = missing
+    ? (followUp
+      ? [`Hi ${name}, there's still time tonight.`,
+         missing === "overview" ? "Just 10 minutes on your Lifestyle Overview gives your coach what it needs to support you. You can skip anything and finish later." : "Choose just one goal tonight. Small is perfect."]
+      : [`It's Sunday, ${name}. Time for your check-in.`,
+         "<strong>How are you doing, really?</strong>",
+         missing === "overview"
+           ? "Before we plan your week, let's lay your foundation. Your <strong>Lifestyle Overview</strong> helps your coach understand your life, so every plan fits you. Start it today; you can skip anything and finish later."
+           : "Before we plan your week, let's set your foundation: <strong>your goals</strong>. One physical goal, one consistency goal and one personal goal is plenty. Then each week you'll choose small steps toward them.",
+         "Taking care of yourself starts with knowing what you're building toward. You're worth the 10 minutes."])
+    : followUp
     ? [`Hi ${name}, there's still time tonight.`,
        "Even 5 minutes to check in and choose one goal for this week counts. You deserve a week that has you in it."]
     : [`It's Sunday, ${name}. Time for your weekly check-in.`,
@@ -147,15 +170,15 @@ async function sendSunday(m: Member, followUp: boolean): Promise<boolean> {
     from: process.env.EMAIL_FROM || "Comeback Queen <coach@comebackqueen.ca>",
     replyTo: process.env.EMAIL_REPLY_TO || process.env.CONTACT_EMAIL || "info@comebackqueen.ca",
     to: m.email,
-    subject: followUp ? "There's still time to plan your week" : "It's Sunday, Queen. Time for your check-in 👑",
+    subject: followUp ? (missing ? "There's still time tonight" : "There's still time to plan your week") : "It's Sunday, Queen. Time for your check-in 👑",
     html: `<div style="background:#fbeef3;padding:32px 16px;font-family:Helvetica,Arial,sans-serif;color:#3a1626"><div style="max-width:520px;margin:0 auto;background:#fff;border-radius:16px;padding:28px;border-top:6px solid #d9598a">
 <p style="margin:0 0 14px;font-size:13px;letter-spacing:3px;color:#b83060;text-align:center">SUNDAY CHECK-IN</p>
 ${paras.map((p) => `<p style="font-size:16px;line-height:1.55">${p}</p>`).join("")}
-<p style="text-align:center;margin:24px 0"><a href="${url}" style="background:#b83060;color:#fff;text-decoration:none;font-weight:bold;padding:14px 26px;border-radius:999px;display:inline-block">Plan my week</a></p>
+<p style="text-align:center;margin:24px 0"><a href="${url}" style="background:#b83060;color:#fff;text-decoration:none;font-weight:bold;padding:14px 26px;border-radius:999px;display:inline-block">${button}</a></p>
 <p style="font-size:16px;line-height:1.55">${followUp ? "" : "With love,<br>"}Coach Andrea</p>
 <p style="font-size:12px;color:#7d5a69">Don't want Sunday emails? Turn them off on the Plan my week page in the app.</p>
 <p style="font-size:13px;color:#f28c38;letter-spacing:2px;text-align:center;margin-top:18px">RECOVER · REVIVE · RISE</p></div></div>`,
-    text: `${paras.map((p) => p.replace(/<[^>]+>/g, "")).join("\n\n")}\n\nPlan my week: ${url}\n\nCoach Andrea\n\nDon't want Sunday emails? Turn them off on the Plan my week page in the app.`,
+    text: `${paras.map((p) => p.replace(/<[^>]+>/g, "")).join("\n\n")}\n\n${button}: ${url}\n\nCoach Andrea\n\nDon't want Sunday emails? Turn them off on the Plan my week page in the app.`,
   });
   if (error) console.error("sunday email error", error.message);
   return !error;
@@ -174,11 +197,12 @@ async function maybeSunday(m: Member, now: Date): Promise<boolean> {
   const { data: done } = await db.from("nudges").select("days_away").eq("member_id", m.id).in("days_away", [-10, -11]).gt("sent_at", since);
   const codes = (done ?? []).map((d) => d.days_away);
   if (codes.includes(followUp ? -11 : -10)) return false; // already sent this one
+  const missing = await missingFoundation(m.id);
   if (followUp) {
     if (!codes.includes(-10)) return false; // she didn't get the first one (e.g. turned it on late)
-    try { if (await plannedSince(m.id, planWeekStart(now), new Date(now.getTime() - 5 * 3_600_000))) return false; } catch {}
+    if (!missing) { try { if (await plannedSince(m.id, planWeekStart(now), new Date(now.getTime() - 5 * 3_600_000))) return false; } catch {} }
   }
-  const emailed = await sendSunday(m, followUp);
+  const emailed = await sendSunday(m, followUp, missing);
   await db.from("nudges").insert({ member_id: m.id, days_away: followUp ? -11 : -10, emailed });
   return emailed;
 }

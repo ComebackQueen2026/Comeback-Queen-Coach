@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { currentMember } from "@/lib/members";
 import { getGoals } from "@/lib/goals";
+import { getOverview } from "@/lib/overview";
 import { DAYS, FEELINGS, IDEAS, getPlan, weekLabel } from "@/lib/weekplan";
 import { savePlan, setSundayEmails } from "./actions";
 import Schedule from "./schedule";
@@ -13,7 +14,7 @@ export default async function Plan({ searchParams }: { searchParams: Promise<{ s
   const { saved, e } = await searchParams;
   const member = await currentMember();
   if (!member) redirect("/");
-  const [plan, goals] = await Promise.all([getPlan(member.id), getGoals(member.id)]);
+  const [plan, goals, overview] = await Promise.all([getPlan(member.id), getGoals(member.id), getOverview(member.id)]);
   const active = goals.filter((g) => g.status === "active");
   const stepFor = (id: number | null) => plan.steps.find((s) => s.goal_id === id)?.step ?? "";
   const extra = plan.steps.find((s) => !s.goal_id)?.step ?? "";
@@ -28,6 +29,20 @@ export default async function Plan({ searchParams }: { searchParams: Promise<{ s
       {saved === "1" && <p className="card" role="status">Saved! Planning how you’ll take care of yourself this week is everything. Your coach will cheer you on.</p>}
       {saved === "email" && <p className="card" role="status">Got it. Your Sunday email setting is saved.</p>}
       {e && <p className="err" role="alert">That didn’t save. Please try again.</p>}
+      {!overview && (
+        <div className="card" role="note">
+          <h3>First things first</h3>
+          <p>Before you plan your week, let’s lay your foundation. Your Lifestyle Overview helps your coach understand your life, so your plan fits you.</p>
+          <Link className="golink" href="/overview">Start my Lifestyle Overview →</Link>
+        </div>
+      )}
+      {overview && active.length === 0 && (
+        <div className="card" role="note">
+          <h3>First things first</h3>
+          <p>Set your goals first, then each week you’ll choose small steps toward them.</p>
+          <Link className="golink" href="/goals">Set my goals →</Link>
+        </div>
+      )}
       <p>Ten minutes on Sunday makes the whole week easier. Go through the three steps below, then tap Save.</p>
       <VoiceTip />
 

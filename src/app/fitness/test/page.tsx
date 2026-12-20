@@ -52,7 +52,14 @@ export default async function FitnessTest({ searchParams }: { searchParams: Prom
                 <option value="">Choose…</option><option>Wall</option><option>Knee</option><option>Full</option><option>Mixed</option>
               </select></>
             )}
-            {t.key === "dead_hang" && <label className="check"><input type="checkbox" name="no_bar" defaultChecked={!!r.no_bar} /> No bar</label>}
+            {t.key === "dead_hang" && (
+              <div className="card warn">
+                <strong>No pull-up bar? No problem. Just skip this one.</strong>
+                <label className="check"><input type="checkbox" name="no_bar" defaultChecked={!!r.no_bar} /> I don’t have a bar, skip this test</label>
+                <p className="note"><strong>Why it matters:</strong> holding your own body weight builds grip and shoulder strength. Grip strength is one of the best signs of healthy aging, and it helps you carry groceries and kids and stay steady if you trip.</p>
+                <p className="note"><strong>Want to add it later?</strong> A doorway pull-up bar costs about $25 to $40 at stores like Canadian Tire, Walmart or Amazon. Look for one that fits your door frame with no screws. Playground monkey bars work too, for free!</p>
+              </div>
+            )}
             {t.key === "burpees" && (<><p className="note">Heart rate right after each trial (bpm):</p>{trio("burpee_hr", "reps", r.burpee_hr)}</>)}
             <input name={`note_${t.key}`} placeholder="Notes (how it felt)" defaultValue={r.notes?.[t.key] ?? ""} />
           </fieldset>

@@ -13,8 +13,8 @@ export const dynamic = "force-dynamic";
 
 const TIER = { silver: "Silver", gold: "Gold", premium: "Premium" } as const;
 
-export default async function Home({ searchParams }: { searchParams: Promise<{ link?: string; note?: string; overview?: string; later?: string }> }) {
-  const { link, note, overview: ov, later } = await searchParams;
+export default async function Home({ searchParams }: { searchParams: Promise<{ link?: string; note?: string; overview?: string; later?: string; left?: string }> }) {
+  const { link, note, overview: ov, later, left } = await searchParams;
   const email = await currentEmail();
   const member = email ? await currentMember() : null;
   const admin = email ? await isAdmin() : false;
@@ -32,6 +32,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
       </section>
       <main className="narrow">
         <p className="lead">Your coach for the days between the big moments. Check in, get unstuck, and keep the promises you make to yourself.</p>
+        {left && <p className="card" role="status">Your account has been deleted. Thank you for being part of the Comeback Queen Project. You’re always welcome back.</p>}
         <LoginForm expired={link === "expired"} />
         <p className="note">Not a member yet? Visit <a href="https://comebackqueen.ca">comebackqueen.ca</a>.</p>
       </main>
@@ -119,6 +120,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
         <Link className="btn ghost" href="/fitness">{week >= 4 ? "My fitness test (Week 4 retest)" : "My fitness test"}</Link>
         <Link className="btn ghost" href="/exercises">Exercise Library</Link>
         <InstallApp />
+        <Link className="btn ghost" href="/account">My account</Link>
         <form action={setNudgeEmails}>
           <input type="hidden" name="on" value={String(member.nudge_emails === false)} />
           <p className="note">Check-in emails when I’ve been away: <strong>{member.nudge_emails === false ? "off" : "on"}</strong>{" "}

@@ -3,7 +3,7 @@ import { runNudges } from "@/lib/nudge";
 export const runtime = "nodejs";
 export const maxDuration = 300;
 
-/** Called once a day by Vercel Cron (see vercel.json). Safe to call twice: each member gets at most one check-in per step. */
+/** Called every hour by Vercel Cron (see vercel.json). Safe to call twice: each member gets at most one email per step. */
 export async function GET(req: Request) {
   const secret = process.env.CRON_SECRET;
   const auth = req.headers.get("authorization");

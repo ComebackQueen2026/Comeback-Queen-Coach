@@ -82,6 +82,49 @@ async function email(m: Member, note: string): Promise<boolean> {
   return !error;
 }
 
+/** Has she ever opened the app or started anything? */
+async function everEngaged(memberId: string): Promise<boolean> {
+  const db = supabaseAdmin();
+  const [a, b, c] = await Promise.all([
+    db.from("messages").select("id", { count: "exact", head: true }).eq("member_id", memberId).not("content", "like", "(Automatic check-in%"),
+    db.from("lifestyle_overviews").select("member_id", { count: "exact", head: true }).eq("member_id", memberId),
+    db.from("habit_days").select("member_id", { count: "exact", head: true }).eq("member_id", memberId),
+  ]);
+  return (a.count ?? 0) + (b.count ?? 0) + (c.count ?? 0) > 0;
+}
+
+/** "Coach Andrea says: you matter" for members who haven't opened the app 1 day (and again 4 days) after being added. */
+async function sendGetStarted(m: Member, second: boolean): Promise<boolean> {
+  const key = process.env.RESEND_API_KEY;
+  if (!key || m.nudge_emails === false) return false;
+  const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+  const name = m.first_name ? esc(m.first_name) : "Queen";
+  const url = appUrl();
+  const paras = second
+    ? [`Just a gentle nudge, ${name}. Your coach is still here, waiting to get to know you.`,
+       "Coach Andrea says: <strong>you matter</strong>, even (especially) in the busiest season.",
+       "Today, give yourself 5 minutes: tap the button, enter your email to get your sign-in link, and answer the first few questions of your Lifestyle Overview. You can finish the rest any time."]
+    : [`Hi ${name},`,
+       "I added you to my Comeback Coach because I believe in you, and I'd love to hear what you think.",
+       "This time of year it's easy to put everyone else first. So here's your reminder: <strong>Coach Andrea says, you matter.</strong> Take one small step to support yourself today.",
+       "Tap the button below, enter this email address, and you'll get a sign-in link (no password needed). Then start your Lifestyle Overview. It helps your coach understand your life so the support fits you."];
+  const { error } = await new Resend(key).emails.send({
+    from: process.env.EMAIL_FROM || "Comeback Queen <coach@comebackqueen.ca>",
+    replyTo: process.env.EMAIL_REPLY_TO || process.env.CONTACT_EMAIL || "info@comebackqueen.ca",
+    to: m.email,
+    subject: second ? "Your coach is still here for you" : "Coach Andrea says: you matter",
+    html: `<div style="background:#fbeef3;padding:32px 16px;font-family:Helvetica,Arial,sans-serif;color:#3a1626"><div style="max-width:520px;margin:0 auto;background:#fff;border-radius:16px;padding:28px;border-top:6px solid #d9598a">
+<p style="margin:0 0 14px;font-size:13px;letter-spacing:3px;color:#b83060;text-align:center">THE COMEBACK QUEEN PROJECT</p>
+${paras.map((p) => `<p style="font-size:16px;line-height:1.55">${p}</p>`).join("")}
+<p style="text-align:center;margin:24px 0"><a href="${url}" style="background:#b83060;color:#fff;text-decoration:none;font-weight:bold;padding:14px 26px;border-radius:999px;display:inline-block">Sign in to my coach</a></p>
+<p style="font-size:16px;line-height:1.55">With love,<br>Andrea</p>
+<p style="font-size:13px;color:#f28c38;letter-spacing:2px;text-align:center;margin-top:18px">RECOVER · REVIVE · RISE</p></div></div>`,
+    text: `${paras.map((p) => p.replace(/<[^>]+>/g, "")).join("\n\n")}\n\nSign in to your coach: ${url}\n\nWith love,\nAndrea`,
+  });
+  if (error) console.error("get-started email error", error.message);
+  return !error;
+}
+
 export type NudgeResult = { member: string; daysAway: number; n: number; emailed: boolean };
 
 /** Runs once a day: sends a check-in to each active member who has gone quiet. */
@@ -89,11 +132,25 @@ export async function runNudges(now = new Date()): Promise<NudgeResult[]> {
   const db = supabaseAdmin();
   const { data } = await db.from("members").select("*").eq("active", true);
   const out: NudgeResult[] = [];
+  const hourToronto = Number(new Intl.DateTimeFormat("en-CA", { timeZone: "America/Toronto", hour: "2-digit", hourCycle: "h23" }).format(now));
   for (const m of (data ?? []) as (Member & { created_at: string })[]) {
+    // Never opened the app: "you matter" email 1 day after being added, once more at 4 days, then stop.
+    if (!(await everEngaged(m.id))) {
+      if (hourToronto < 8 || hourToronto > 20) continue; // only send in the daytime
+      const hours = (now.getTime() - new Date(m.created_at).getTime()) / 3_600_000;
+      const { data: prior } = await db.from("nudges").select("days_away").eq("member_id", m.id).lt("days_away", 0);
+      const n = (prior?.length ?? 0) + 1;
+      if (n > 2 || hours < (n === 1 ? 24 : 96)) continue;
+      const emailed = await sendGetStarted(m, n === 2);
+      await db.from("nudges").insert({ member_id: m.id, days_away: -n, emailed });
+      out.push({ member: m.first_name || "member", daysAway: Math.floor(hours / 24), n: -n, emailed });
+      continue;
+    }
+    if (hourToronto !== 9) continue; // coach check-ins go out once a day, at 9 am
     if (programWeek(m.program_start, now) === 0) continue; // not started yet
     const since = await lastActive(m);
     const daysAway = Math.floor((now.getTime() - since.getTime()) / DAY);
-    const { data: sent } = await db.from("nudges").select("sent_at").eq("member_id", m.id).gt("sent_at", since.toISOString());
+    const { data: sent } = await db.from("nudges").select("sent_at").eq("member_id", m.id).gte("days_away", 0).gt("sent_at", since.toISOString());
     const n = (sent?.length ?? 0) + 1;
     if (n > NUDGE_AFTER_DAYS.length || daysAway < NUDGE_AFTER_DAYS[n - 1]) continue;
     try {

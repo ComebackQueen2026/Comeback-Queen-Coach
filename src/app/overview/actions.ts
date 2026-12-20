@@ -22,5 +22,7 @@ export async function saveOverview(form: FormData) {
     console.error("save overview error", error.message);
     redirect("/overview?error=1");
   }
+  const then = String(form.get("then") ?? "");
+  if (/^s\d+$/.test(then)) redirect(`/overview?saved=1#s${Number(then.slice(1)) + 1}`);
   redirect(form.get("then") === "fitness" ? "/fitness?overview=1" : "/?overview=saved");
 }

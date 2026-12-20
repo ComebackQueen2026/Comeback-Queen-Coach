@@ -151,13 +151,13 @@ async function sendSunday(m: Member, followUp: boolean, missing: "overview" | "g
   const paras = missing
     ? (followUp
       ? [`Hi ${name}, there's still time tonight.`,
-         missing === "overview" ? "Just 10 minutes on your Lifestyle Overview gives your coach what it needs to support you. You can skip anything and finish later." : "Choose just one goal tonight. Small is perfect."]
+         missing === "overview" ? "Even 5 minutes on your Lifestyle Overview helps. Do one section, tap Save my progress, and come back for the next one another day." : "Choose just one goal tonight. Small is perfect."]
       : [`It's Sunday, ${name}. Time for your check-in.`,
          "<strong>How are you doing, really?</strong>",
          missing === "overview"
-           ? "Before we plan your week, let's lay your foundation. Your <strong>Lifestyle Overview</strong> helps your coach understand your life, so every plan fits you. Start it today; you can skip anything and finish later."
+           ? "Before we plan your week, let's lay your foundation. Your <strong>Lifestyle Overview</strong> helps your coach understand your life, so every plan fits you. No need to do it all at once: 5 minutes here, 5 minutes there. Save after any section and pick up where you left off."
            : "Before we plan your week, let's set your foundation: <strong>your goals</strong>. One physical goal, one consistency goal and one personal goal is plenty. Then each week you'll choose small steps toward them.",
-         "Taking care of yourself starts with knowing what you're building toward. You're worth the 10 minutes."])
+         "Taking care of yourself starts with knowing what you're building toward. You're worth 5 minutes today."])
     : followUp
     ? [`Hi ${name}, there's still time tonight.`,
        "Even 5 minutes to check in and choose one goal for this week counts. You deserve a week that has you in it."]

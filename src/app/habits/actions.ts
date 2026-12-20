@@ -38,3 +38,12 @@ export async function removeHabit(form: FormData) {
   revalidatePath("/habits");
   redirect("/habits?tab=habits");
 }
+
+/** Up to 3 reminder times (HH:MM) for one habit; empty turns its reminders off. */
+export async function setReminders(form: FormData) {
+  const m = await me();
+  const times = [...new Set(form.getAll("t").map(String).filter((t) => /^([01]\d|2[0-3]):[0-5]\d$/.test(t)))].sort().slice(0, 3);
+  await supabaseAdmin().from("habits").update({ remind_times: times }).eq("id", Number(form.get("id"))).eq("member_id", m.id);
+  revalidatePath("/habits");
+  redirect("/habits?tab=habits&saved=1");
+}

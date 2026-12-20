@@ -1,7 +1,7 @@
 import "server-only";
 import { supabaseAdmin } from "./supabase/admin";
 
-export type Habit = { id: number; title: string; detail: string };
+export type Habit = { id: number; title: string; detail: string; remind_times: string[] };
 export type HabitDay = { day: string; done: number[]; energy: number | null; mood: number | null; note: string };
 
 /** Andrea's favourite tiny habits: new members start with the first four. */
@@ -26,12 +26,12 @@ export const MOOD = ["Heavy", "Flat", "Steady", "Hopeful", "Proud"];
 /** Her active habits; gives her Andrea's four starters the first time. */
 export async function getHabits(memberId: string, seed = true): Promise<Habit[]> {
   const db = supabaseAdmin();
-  const { data, count } = await db.from("habits").select("id, title, detail, active", { count: "exact" }).eq("member_id", memberId).order("sort").order("id");
+  const { data, count } = await db.from("habits").select("id, title, detail, active, remind_times", { count: "exact" }).eq("member_id", memberId).order("sort").order("id");
   if (!count && seed) {
     await db.from("habits").insert(STARTERS.map((s, i) => ({ member_id: memberId, ...s, sort: i })));
     return getHabits(memberId, false);
   }
-  return (data ?? []).filter((h) => h.active).map(({ id, title, detail }) => ({ id, title, detail }));
+  return (data ?? []).filter((h) => h.active).map(({ id, title, detail, remind_times }) => ({ id, title, detail, remind_times: remind_times ?? [] }));
 }
 
 export async function getDays(memberId: string, from: string, to: string): Promise<HabitDay[]> {

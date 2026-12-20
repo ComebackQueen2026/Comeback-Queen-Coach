@@ -181,3 +181,30 @@ alter table public.habits enable row level security;
 alter table public.habit_days enable row level security;
 grant all on table public.habits, public.habit_days to service_role;
 grant usage, select on all sequences in schema public to service_role;
+
+-- Habit reminders: phone notifications at the times she picks.
+alter table public.habits add column if not exists remind_times text[] not null default '{}';
+create table if not exists public.push_subscriptions (
+  endpoint text primary key,
+  member_id uuid not null references public.members(id) on delete cascade,
+  p256dh text not null,
+  auth text not null,
+  tz text not null default 'America/Toronto',
+  created_at timestamptz not null default now()
+);
+create table if not exists public.reminder_log (
+  habit_id bigint not null references public.habits(id) on delete cascade,
+  day date not null,
+  at text not null,
+  sent_at timestamptz not null default now(),
+  primary key (habit_id, day, at)
+);
+-- Server-only settings (e.g. the app's push notification keys, made on first use).
+create table if not exists public.app_settings (
+  key text primary key,
+  value text not null
+);
+alter table public.push_subscriptions enable row level security;
+alter table public.reminder_log enable row level security;
+alter table public.app_settings enable row level security;
+grant all on table public.push_subscriptions, public.reminder_log, public.app_settings to service_role;

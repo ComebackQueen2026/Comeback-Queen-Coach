@@ -1,6 +1,7 @@
 {
   "crons": [
     { "path": "/api/nudge", "schedule": "0 14 * * *" },
-    { "path": "/api/orders", "schedule": "*/15 * * * *" }
+    { "path": "/api/orders", "schedule": "*/15 * * * *" },
+    { "path": "/api/reminders", "schedule": "*/15 * * * *" }
   ]
 }

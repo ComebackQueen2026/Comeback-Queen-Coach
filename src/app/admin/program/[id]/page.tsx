@@ -54,7 +54,7 @@ export default async function AdminProgram({ params, searchParams }: { params: P
 
       <form action={makeDraft} className="card">
         <input type="hidden" name="id" value={m.id} />
-        <p>Claude writes a first draft from her goals, Lifestyle Overview, health history, fitness test and request, using your Exercise Library. It takes about a minute. {text ? "This replaces the draft below." : ""}</p>
+        <p>Claude writes a first draft from her goals, Lifestyle Overview, health history, fitness test and request, using your Exercise Directory. It takes about a minute. {text ? "This replaces the draft below." : ""}</p>
         <Submit label={text ? "Write a new draft" : "Write a first draft"} busy="Writing… about a minute" />
       </form>
 

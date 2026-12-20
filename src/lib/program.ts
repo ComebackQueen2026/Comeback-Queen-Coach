@@ -77,12 +77,12 @@ export async function draftProgram(m: Member, p: CustomProgram | null): Promise<
       "Let those details shape the plan in specific, nuanced ways: when in her day she trains, session length on hard days, sleep and stress steps, who can support her, what she already does well, foods or habits she named, and personal steps that serve her own personal goals. Name these links so she can feel it was built for her.\n\n" +
       "Approach: calibrate how trauma- and grief-informed the language is to what she has actually shared. If she shared loss, trauma, abuse, divorce or a hard season, be gentle and trauma-informed: offer choice and control, predictable structure, body-safe options, permission to rest, and acknowledge her experience softly without dwelling on it or naming details she didn't. If she hasn't shared anything like that, don't use trauma, healing or grief words at all; write as an upbeat, practical, accountable coach. Either way, she is capable and in charge of her choices.\n\n" +
       "Health: respect every health history answer. With any screening flag, injury, pain, pregnancy/postpartum or pelvic floor item, keep exercise gentle, pick the easier options, avoid moves that conflict, and add one line asking her to check with her doctor before starting. Never diagnose or give medical or supplement advice.\n\n" +
-      "Training: respect her days per week, minutes, equipment, likes and limits, and her fitness test results (start where she is, progress gently week to week). Use moves from Andrea's Exercise Library by their exact names where you can (she can look them up in the app), and Andrea's 10 workouts where they fit.\n\n" +
+      "Training: respect her days per week, minutes, equipment, likes and limits, and her fitness test results (start where she is, progress gently week to week). Use moves from Andrea's Exercise Directory by their exact names where you can (she can look them up in the app), and Andrea's 10 workouts where they fit.\n\n" +
       "Format: plain text. Use lines starting with '## ' for section headings and '- ' for bullet points, nothing else (no bold, no tables). Sections, in order: " +
       "## Your focus (tie it to her goals and her life), ## Your weekly rhythm, ## Week 1 to ## Week 4 (each: the sessions with moves and sets/time, one consistency habit, one personal step), " +
       "## When life gets in the way (a short plan B for her hardest days, based on what she shared), ## Check-ins (tracking her goals in the app weekly), ## A note from me. Under 1,300 words.\n\n" +
       "Then, after a line with only '---', add 'NOTES FOR ANDREA (delete before sending):' with 3 to 6 bullets: what in her overview and health history shaped the plan, anything Andrea should check or ask her, and any safety concern. These notes are for Andrea only.",
-    messages: [{ role: "user", content: `Exercise Library: ${library}\n\nAndrea's workouts: ${workouts}\n\n${facts}` }],
+    messages: [{ role: "user", content: `Exercise Directory: ${library}\n\nAndrea's workouts: ${workouts}\n\n${facts}` }],
   });
   if (res.stop_reason === "refusal") return "";
   return res.content.map((b) => (b.type === "text" ? b.text : "")).join("").trim();
@@ -92,5 +92,5 @@ export async function draftProgram(m: Member, p: CustomProgram | null): Promise<
 export function programForCoach(p: CustomProgram | null): string {
   if (!p) return "";
   if (p.status === "requested" && !p.content) return "She has asked Andrea for a custom program; Andrea is preparing it. If she asks, tell her it's on its way and she'll get an email when it's ready.";
-  return `Andrea's custom program for her (sent ${p.sent_at?.slice(0, 10) ?? ""}, on her "My program" page). Help her follow it, adapt a session when life gets in the way, and point her to the Exercise Library for how-tos. Don't rewrite the program; if it needs a real change, suggest she send Andrea a note.\n${p.content.slice(0, 6000)}`;
+  return `Andrea's custom program for her (sent ${p.sent_at?.slice(0, 10) ?? ""}, on her "My program" page). Help her follow it, adapt a session when life gets in the way, and point her to the Exercise Directory for how-tos. Don't rewrite the program; if it needs a real change, suggest she send Andrea a note.\n${p.content.slice(0, 6000)}`;
 }

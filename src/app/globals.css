@@ -127,3 +127,5 @@ details>summary::-webkit-details-marker{display:none}
 .vtile span{color:#fff;font-family:var(--serif);text-align:center;padding:8px;font-size:15px}
 .vtile form{position:absolute;top:4px;right:4px}
 .vx{min-height:28px;width:28px;padding:0;border-radius:999px;background:rgba(255,255,255,.9);color:var(--ink);border:0;font-size:13px}
+.exart{width:100%;height:auto;display:block;border-radius:18px;margin:4px 0 14px}
+.exthumb{width:96px;height:auto;border-radius:8px;flex-shrink:0}

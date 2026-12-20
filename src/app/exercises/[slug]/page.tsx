@@ -13,10 +13,12 @@ export default async function ExercisePage({ params }: { params: Promise<{ slug:
   if (!e) notFound();
   return (
     <main className="narrow">
-      <p><Link href="/exercises">← Exercise Library</Link></p>
+      <p><Link href="/exercises">← Exercise Directory</Link></p>
       <h2>{e.name}</h2>
       <p className="note">{e.group} · You need: {e.equipment}</p>
       {e.workouts.length > 0 && <p className="note">In {e.workouts.map((n) => `Workout ${n} (${WORKOUTS[n]})`).join(", ")}</p>}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img className="exart" src={`/exercises/${e.slug}.svg`} alt={`${e.name}: start and finish positions`} />
       <div className="card">
         <h3>How to do it</h3>
         <ol className="steps">{e.how.map((s, i) => <li key={i}>{s}</li>)}</ol>

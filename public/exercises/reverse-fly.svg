@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 240" role="img" aria-label="reverse-fly"><rect width="520" height="240" rx="18" fill="#fdf3f7"/>
+<rect x="20" y="206" width="220" height="8" rx="4" fill="#f6d5e2"/><rect x="280" y="206" width="220" height="8" rx="4" fill="#f6d5e2"/>
+<text x="130" y="232" font-family="Helvetica,Arial,sans-serif" font-size="13" font-weight="bold" letter-spacing="1" fill="#b83060" text-anchor="middle">START</text><text x="390" y="232" font-family="Helvetica,Arial,sans-serif" font-size="13" font-weight="bold" letter-spacing="1" fill="#b83060" text-anchor="middle">FINISH</text>
+<line x1="96.4" y1="112.1" x2="102.0" y2="151.7" stroke="#2a0f1b" stroke-width="17" stroke-linecap="round"/>
+<line x1="102.0" y1="151.7" x2="97.8" y2="191.5" stroke="#2a0f1b" stroke-width="15" stroke-linecap="round"/>
+<circle cx="102.8" cy="191.5" r="8" fill="#d97a2b"/>
+<line x1="144.1" y1="86.8" x2="143.1" y2="116.7" stroke="#d9a382" stroke-width="11" stroke-linecap="round"/>
+<line x1="143.1" y1="116.7" x2="143.1" y2="143.7" stroke="#d9a382" stroke-width="10" stroke-linecap="round"/>
+<line x1="96.4" y1="112.1" x2="144.1" y2="86.8" stroke="#d9598a" stroke-width="26" stroke-linecap="round"/>
+<circle cx="96.4" cy="112.1" r="12" fill="#3a1626"/>
+<line x1="96.4" y1="112.1" x2="103.4" y2="151.5" stroke="#3a1626" stroke-width="18" stroke-linecap="round"/>
+<line x1="103.4" y1="151.5" x2="97.8" y2="191.1" stroke="#3a1626" stroke-width="15" stroke-linecap="round"/>
+<circle cx="102.8" cy="191.1" r="8.5" fill="#f28c38"/>
+<line x1="144.1" y1="86.8" x2="163.6" y2="76.4" stroke="#e8b796" stroke-width="9" stroke-linecap="round"/>
+<circle cx="162.6" cy="74.7" r="15.5" fill="#5a3825"/>
+<circle cx="164.8" cy="78.6" r="13" fill="#e8b796"/>
+<circle cx="167.1" cy="66.6" r="8" fill="#5a3825"/>
+<circle cx="159.1" cy="60.7" r="7" fill="#5a3825"/>
+<circle cx="171.1" cy="81.5" r="1.8" fill="#3a1626"/>
+<line x1="144.1" y1="86.8" x2="144.1" y2="116.8" stroke="#e8b796" stroke-width="11" stroke-linecap="round"/>
+<line x1="144.1" y1="116.8" x2="144.1" y2="143.8" stroke="#e8b796" stroke-width="10" stroke-linecap="round"/>
+<line x1="144.1" y1="132.8" x2="144.1" y2="154.8" stroke="#555" stroke-width="5" stroke-linecap="round"/><circle cx="144.1" cy="132.8" r="7" fill="#444"/><circle cx="144.1" cy="154.8" r="7" fill="#444"/>
+<line x1="356.4" y1="112.1" x2="362.0" y2="151.7" stroke="#2a0f1b" stroke-width="17" stroke-linecap="round"/>
+<line x1="362.0" y1="151.7" x2="357.8" y2="191.5" stroke="#2a0f1b" stroke-width="15" stroke-linecap="round"/>
+<circle cx="362.8" cy="191.5" r="8" fill="#d97a2b"/>
+<line x1="404.1" y1="86.8" x2="386.3" y2="84.3" stroke="#d9a382" stroke-width="11" stroke-linecap="round"/>
+<line x1="386.3" y1="84.3" x2="370.3" y2="82.0" stroke="#d9a382" stroke-width="10" stroke-linecap="round"/>
+<line x1="356.4" y1="112.1" x2="404.1" y2="86.8" stroke="#d9598a" stroke-width="26" stroke-linecap="round"/>
+<circle cx="356.4" cy="112.1" r="12" fill="#3a1626"/>
+<line x1="356.4" y1="112.1" x2="363.4" y2="151.5" stroke="#3a1626" stroke-width="18" stroke-linecap="round"/>
+<line x1="363.4" y1="151.5" x2="357.8" y2="191.1" stroke="#3a1626" stroke-width="15" stroke-linecap="round"/>
+<circle cx="362.8" cy="191.1" r="8.5" fill="#f28c38"/>
+<line x1="404.1" y1="86.8" x2="423.6" y2="76.4" stroke="#e8b796" stroke-width="9" stroke-linecap="round"/>
+<circle cx="422.6" cy="74.7" r="15.5" fill="#5a3825"/>
+<circle cx="424.8" cy="78.6" r="13" fill="#e8b796"/>
+<circle cx="427.1" cy="66.6" r="8" fill="#5a3825"/>
+<circle cx="419.1" cy="60.7" r="7" fill="#5a3825"/>
+<circle cx="431.1" cy="81.5" r="1.8" fill="#3a1626"/>
+<line x1="404.1" y1="86.8" x2="386.4" y2="83.6" stroke="#e8b796" stroke-width="11" stroke-linecap="round"/>
+<line x1="386.4" y1="83.6" x2="370.4" y2="80.8" stroke="#e8b796" stroke-width="10" stroke-linecap="round"/>
+<line x1="370.4" y1="69.8" x2="370.4" y2="91.8" stroke="#555" stroke-width="5" stroke-linecap="round"/><circle cx="370.4" cy="69.8" r="7" fill="#444"/><circle cx="370.4" cy="91.8" r="7" fill="#444"/>
+</svg>

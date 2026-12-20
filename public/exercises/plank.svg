@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 240" role="img" aria-label="plank"><rect width="520" height="240" rx="18" fill="#fdf3f7"/>
+<rect x="20" y="206" width="220" height="8" rx="4" fill="#f6d5e2"/><rect x="280" y="206" width="220" height="8" rx="4" fill="#f6d5e2"/>
+<text x="130" y="232" font-family="Helvetica,Arial,sans-serif" font-size="13" font-weight="bold" letter-spacing="1" fill="#b83060" text-anchor="middle">EASIER: KNEES</text><text x="390" y="232" font-family="Helvetica,Arial,sans-serif" font-size="13" font-weight="bold" letter-spacing="1" fill="#b83060" text-anchor="middle">FULL PLANK</text>
+<line x1="129.7" y1="178.1" x2="90.9" y2="187.7" stroke="#2a0f1b" stroke-width="17" stroke-linecap="round"/>
+<line x1="90.9" y1="187.7" x2="50.9" y2="187.7" stroke="#2a0f1b" stroke-width="15" stroke-linecap="round"/>
+<circle cx="55.9" cy="187.7" r="8" fill="#d97a2b"/>
+<line x1="182.1" y1="165.0" x2="181.1" y2="195.0" stroke="#d9a382" stroke-width="11" stroke-linecap="round"/>
+<line x1="181.1" y1="195.0" x2="208.1" y2="195.0" stroke="#d9a382" stroke-width="10" stroke-linecap="round"/>
+<line x1="129.7" y1="178.1" x2="182.1" y2="165.0" stroke="#d9598a" stroke-width="26" stroke-linecap="round"/>
+<circle cx="129.7" cy="178.1" r="12" fill="#3a1626"/>
+<line x1="129.7" y1="178.1" x2="91.1" y2="188.4" stroke="#3a1626" stroke-width="18" stroke-linecap="round"/>
+<line x1="91.1" y1="188.4" x2="51.1" y2="188.4" stroke="#3a1626" stroke-width="15" stroke-linecap="round"/>
+<circle cx="56.1" cy="188.4" r="8.5" fill="#f28c38"/>
+<line x1="182.1" y1="165.0" x2="203.5" y2="159.7" stroke="#e8b796" stroke-width="9" stroke-linecap="round"/>
+<circle cx="202.2" cy="158.1" r="15.5" fill="#5a3825"/>
+<circle cx="205.1" cy="161.6" r="13" fill="#e8b796"/>
+<circle cx="206.7" cy="152.4" r="8" fill="#5a3825"/>
+<circle cx="197.0" cy="146.5" r="7" fill="#5a3825"/>
+<circle cx="212.5" cy="164.8" r="1.8" fill="#3a1626"/>
+<line x1="182.1" y1="165.0" x2="182.1" y2="195.0" stroke="#e8b796" stroke-width="11" stroke-linecap="round"/>
+<line x1="182.1" y1="195.0" x2="209.1" y2="195.0" stroke="#e8b796" stroke-width="10" stroke-linecap="round"/>
+<line x1="389.6" y1="172.5" x2="349.8" y2="176.0" stroke="#2a0f1b" stroke-width="17" stroke-linecap="round"/>
+<line x1="349.8" y1="176.0" x2="309.9" y2="179.5" stroke="#2a0f1b" stroke-width="15" stroke-linecap="round"/>
+<circle cx="314.9" cy="179.5" r="8" fill="#d97a2b"/>
+<line x1="443.1" y1="165.0" x2="442.0" y2="195.0" stroke="#d9a382" stroke-width="11" stroke-linecap="round"/>
+<line x1="442.0" y1="195.0" x2="469.0" y2="195.0" stroke="#d9a382" stroke-width="10" stroke-linecap="round"/>
+<line x1="389.6" y1="172.5" x2="443.1" y2="165.0" stroke="#d9598a" stroke-width="26" stroke-linecap="round"/>
+<circle cx="389.6" cy="172.5" r="12" fill="#3a1626"/>
+<line x1="389.6" y1="172.5" x2="349.8" y2="176.7" stroke="#3a1626" stroke-width="18" stroke-linecap="round"/>
+<line x1="349.8" y1="176.7" x2="310.0" y2="180.9" stroke="#3a1626" stroke-width="15" stroke-linecap="round"/>
+<circle cx="315.0" cy="180.9" r="8.5" fill="#f28c38"/>
+<line x1="443.1" y1="165.0" x2="464.9" y2="161.9" stroke="#e8b796" stroke-width="9" stroke-linecap="round"/>
+<circle cx="463.6" cy="160.4" r="15.5" fill="#5a3825"/>
+<circle cx="466.5" cy="163.9" r="13" fill="#e8b796"/>
+<circle cx="468.3" cy="155.5" r="8" fill="#5a3825"/>
+<circle cx="458.5" cy="149.1" r="7" fill="#5a3825"/>
+<circle cx="474.0" cy="167.5" r="1.8" fill="#3a1626"/>
+<line x1="443.1" y1="165.0" x2="443.1" y2="195.0" stroke="#e8b796" stroke-width="11" stroke-linecap="round"/>
+<line x1="443.1" y1="195.0" x2="470.1" y2="195.0" stroke="#e8b796" stroke-width="10" stroke-linecap="round"/>
+</svg>

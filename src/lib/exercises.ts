@@ -1,5 +1,5 @@
 /**
- * The Comeback Queen Exercise Library. Moves match Andrea's 10 Silver workouts.
+ * The Comeback Queen Exercise Directory. Moves match Andrea's 10 Silver workouts.
  * Each: how to do it, cue words, benefits, easier and harder options, and what to watch for.
  * Workout numbers: 1 Full Body, 2 Legs, 3 Back & Biceps, 4 Chest & Triceps, 5 Core,
  * 6 Glutes, 7 Quads & Back, 8 Chest & Hamstrings, 9 Quads & Core, 10 Shoulders & Low Back.

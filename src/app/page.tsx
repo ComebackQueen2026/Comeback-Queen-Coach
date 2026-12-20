@@ -120,7 +120,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
         {member.tier !== "silver" && <Link className="btn ghost" href="/program">My custom program</Link>}
         {member.tier !== "silver" && <Link className="btn ghost" href="/session">Book a private session</Link>}
         <Link className="btn ghost" href="/fitness">{week >= 4 ? "My fitness test (Week 4 retest)" : "My fitness test"}</Link>
-        <Link className="btn ghost" href="/exercises">Exercise Library</Link>
+        <Link className="btn ghost" href="/exercises">Exercise Directory</Link>
         <InstallApp />
         <Link className="btn ghost" href="/account">My account</Link>
         <form action={setNudgeEmails}>

@@ -31,9 +31,13 @@ export default function ExerciseFinder({ items, groups, workouts }: { items: Ite
             <h3>{g}</h3>
             <ul className="exlist">
               {list.map((e) => (
-                <li key={e.slug}>
-                  <Link href={`/exercises/${e.slug}`}><strong>{e.name}</strong></Link>
-                  <span className="note">{e.benefits.split(". ")[0].replace(/\.$/, "")}.</span>
+                <li key={e.slug} style={{ display: "flex", gap: 12, alignItems: "center" }}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img className="exthumb" src={`/exercises/${e.slug}.svg`} alt="" loading="lazy" />
+                  <span>
+                    <Link href={`/exercises/${e.slug}`}><strong>{e.name}</strong></Link>
+                    <span className="note" style={{ display: "block" }}>{e.benefits.split(". ")[0].replace(/\.$/, "")}.</span>
+                  </span>
                 </li>
               ))}
             </ul>

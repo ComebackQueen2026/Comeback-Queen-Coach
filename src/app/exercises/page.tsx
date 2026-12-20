@@ -13,7 +13,7 @@ export default async function Exercises() {
   return (
     <main className="narrow">
       <p><Link href="/">← Back to my coach</Link></p>
-      <h2>Exercise Library</h2>
+      <h2>Exercise Directory</h2>
       <p>Every move in your Comeback Queen workouts: how to do it, why it helps, and easier or harder options so it fits your body today.</p>
       <ExerciseFinder items={items} groups={[...GROUPS]} workouts={WORKOUTS} />
     </main>

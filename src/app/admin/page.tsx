@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { daysAgoIso, isAdmin, programWeek, todayToronto, type Member } from "@/lib/members";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import ConfirmButton from "./confirm";
 import { sessionStatus, noteDone, resendWelcome, saveMember, setActive } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -131,10 +132,10 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
         </details>
       )}
       <div className="list">
-        {members.map((m) => (
+        {[...members].sort((a, b) => Number(b.active) - Number(a.active)).map((m) => (
           <div key={m.id} className="mem">
             <div className="memtop">
-              <strong>{[m.first_name, m.last_name].filter(Boolean).join(" ") || "No name"}</strong>
+              <strong>{[m.first_name, m.last_name].filter(Boolean).join(" ") || "No name"}{!m.active && " (removed)"}</strong>
               <span className="pill">{m.tier}</span>
             </div>
             <div className="email note">{m.email}</div>
@@ -147,7 +148,9 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
             <form action={setActive}>
               <input type="hidden" name="id" value={m.id} />
               <input type="hidden" name="active" value={String(!m.active)} />
-              <button className="ghost">{m.active ? "Active · pause" : "Paused · reactivate"}</button>
+              {m.active
+                ? <ConfirmButton label="Remove from app" question={`Remove ${m.first_name || m.email} from the app? She won't be able to sign in or get emails. Her answers and chats are kept, so you can add her back any time.`} />
+                : <button className="go">Add her back</button>}
             </form>
             <form action={resendWelcome}>
               <input type="hidden" name="id" value={m.id} />

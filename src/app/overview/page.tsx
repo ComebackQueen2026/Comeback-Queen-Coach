@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { currentMember } from "@/lib/members";
 import { SECTIONS, getOverview } from "@/lib/overview";
 import { saveOverview } from "./actions";
+import { VoiceTip } from "@/components/Voice";
 
 export const dynamic = "force-dynamic";
 
@@ -26,6 +27,7 @@ export default async function Overview({ searchParams }: { searchParams: Promise
       </div>
       {error && <p className="err" role="alert">Sorry, that didn’t save. Please try again.</p>}
       <form action={saveOverview} className="card">
+        <VoiceTip />
         {SECTIONS.map((s) => (
           <fieldset key={s.title}>
             <legend>{s.title}</legend>

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Great_Vibes, Nunito_Sans, Playfair_Display } from "next/font/google";
 import Link from "next/link";
 import "./globals.css";
+import Voice from "@/components/Voice";
 
 const serif = Playfair_Display({ subsets: ["latin"], variable: "--serif" });
 const script = Great_Vibes({ weight: "400", subsets: ["latin"], variable: "--script" });
@@ -26,6 +27,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <span>Recover · Revive · Rise</span>
         </header>
         {children}
+        <Voice />
       </body>
     </html>
   );

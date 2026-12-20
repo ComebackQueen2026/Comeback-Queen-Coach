@@ -108,3 +108,10 @@ details>summary::-webkit-details-marker{display:none}
 @media(max-width:820px){.quick{display:flex;order:-2;gap:8px;overflow-x:auto;padding:2px 0 4px;-webkit-overflow-scrolling:touch}
 .quick a{flex:none;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-weight:700;font-size:14px;text-decoration:none;color:var(--berry)}
 .chat{height:calc(100dvh - 140px)}}
+/* Talk instead of type */
+.mic{display:inline-block;margin:6px 0 0;padding:6px 12px;font-size:14px;border-radius:999px;border:1px solid var(--berry);background:#fff;color:var(--berry);cursor:pointer;white-space:nowrap}
+.mic.on{background:var(--berry);color:#fff;animation:micpulse 1.2s ease-in-out infinite}
+@keyframes micpulse{50%{box-shadow:0 0 0 6px rgba(217,89,138,.25)}}
+.composer .mic{margin:0;align-self:center}
+.voicetip{font-size:14px;color:var(--mute);margin:6px 0 12px}
+.chat .voicetip{margin:0;padding:0 12px 10px}

@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { currentMember } from "@/lib/members";
 import { KINDS, LEVELS, getGoals, levelName, type Goal } from "@/lib/goals";
 import { addGoal, checkIn, setGoalStatus } from "./actions";
+import { VoiceTip } from "@/components/Voice";
 
 export const dynamic = "force-dynamic";
 
@@ -67,6 +68,7 @@ export default async function Goals({ searchParams }: { searchParams: Promise<{ 
       {saved && SAVED[saved] && <p className="card" role="status">{SAVED[saved]}</p>}
       {e && <p className="err" role="alert">Please fill in the goal and pick an answer.</p>}
       <p>A comeback is more than one number. Set a goal or two in each area, check in once a week, and your coach will cheer you on and help when you get stuck.</p>
+      <VoiceTip />
 
       {KINDS.map((k) => {
         const list = goals.filter((g) => g.kind === k.key && g.status !== "done");

@@ -1,6 +1,7 @@
 "use client";
 import { useRef, useState, useTransition } from "react";
 import { saveDay } from "./actions";
+import { VoiceTip } from "@/components/Voice";
 
 type Habit = { id: number; title: string; detail: string };
 type Day = { done: number[]; energy: number | null; mood: number | null; note: string };
@@ -41,6 +42,7 @@ export default function Tracker({ day, habits, initial, energy, mood }: { day: s
         <p className="qlabel">Mood today</p>
         <div className="opts">{mood.map((e, i) => <button key={e} type="button" className={`chip ${d.mood === i + 1 ? "on" : ""}`} aria-pressed={d.mood === i + 1} onClick={() => update({ ...d, mood: d.mood === i + 1 ? null : i + 1 })}>{e}</button>)}</div>
         <label htmlFor="note">A win, a struggle, anything</label>
+        <VoiceTip />
         <textarea id="note" rows={3} value={d.note} onChange={(e) => update({ ...d, note: e.target.value }, 900)} />
         <p className="note" role="status">{saved}</p>
       </div>

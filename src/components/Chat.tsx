@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { VoiceTip } from "@/components/Voice";
 
 type Msg = { role: "user" | "assistant"; content: string };
 
@@ -71,6 +72,7 @@ export default function Chat({ name, initial }: { name: string; initial: Msg[] }
         />
         <button className="go" disabled={busy || !text.trim()}>Send</button>
       </form>
+      <VoiceTip />
     </section>
   );
 }

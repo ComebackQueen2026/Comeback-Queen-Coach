@@ -59,7 +59,7 @@ export default function Chat({ name, initial }: { name: string; initial: Msg[] }
         {msgs.map((m, i) => (
           <div key={i} className={`msg ${m.role === "user" ? "me" : "coach"}`}>
             <div className="who">{m.role === "user" ? name || "You" : "Your Comeback Coach"}</div>
-            <div className="tx">{m.content || "…"}</div>
+            <div className="tx">{m.content ? (m.role === "assistant" ? withLinks(m.content) : m.content) : "…"}</div>
           </div>
         ))}
       </div>
@@ -73,4 +73,18 @@ export default function Chat({ name, initial }: { name: string; initial: Msg[] }
       </form>
     </section>
   );
+}
+
+/** Turns the coach's [Page name](/path) links into big tap-able buttons. Only pages inside this app. */
+function withLinks(text: string) {
+  const parts: React.ReactNode[] = [];
+  const re = /\[([^\]]{1,60})\]\((\/[a-z0-9/?=&#_-]*)\)/gi;
+  let last = 0;
+  for (const m of text.matchAll(re)) {
+    if (m.index! > last) parts.push(text.slice(last, m.index));
+    parts.push(<a key={m.index} className="golink" href={m[2]}>{m[1]} →</a>);
+    last = m.index! + m[0].length;
+  }
+  parts.push(text.slice(last));
+  return parts;
 }

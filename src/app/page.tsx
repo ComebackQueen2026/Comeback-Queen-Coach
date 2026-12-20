@@ -84,7 +84,17 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
 
   return (
     <main className="app">
-      <aside className="side">
+      <nav className="quick" aria-label="My pages">
+        <Link href="/habits">Tiny Habits</Link>
+        <Link href="/goals">My goals</Link>
+        <Link href="/fitness">Fitness test</Link>
+        <Link href="/overview">Lifestyle Overview</Link>
+        <Link href="/exercises">Exercises</Link>
+        {member.tier !== "silver" && <Link href="/program">My program</Link>}
+        {member.tier !== "silver" && <Link href="/session">Book a session</Link>}
+        <a href="#more">More ↓</a>
+      </nav>
+      <aside className="side" id="more">
         <h2>Hi {member.first_name || "Queen"}</h2>
         <p className="pill">{TIER[member.tier]} member</p>
         <p>{week === 0 ? "Your program starts soon." : week >= 5 ? "You've finished your 4 weeks. Keep going with your Comeback Plan." : `You're in Week ${week} of 4.`}</p>

@@ -37,12 +37,12 @@ export function memberContext(m: Member, lastSeen: Date | null, fitness: { start
       : "",
     goals
       ? `Her goals (set on her "My goals" page; see "Her goals" in your instructions):\n${goals}`
-      : `She hasn't set any goals in the app yet. When it fits, help her shape one physical, one consistency and one personal goal, then suggest she adds them on the "My goals" page.`,
+      : `She hasn't set any goals in the app yet. When it fits, help her shape one physical, one consistency and one personal goal, then suggest she adds them with the link [Set my goals](/goals).`,
     program,
-    m.tier !== "silver" && !program ? `She hasn't asked for her custom program yet. When it fits, mention she can ask Andrea for one on the "My custom program" page, once she has filled in her Lifestyle Overview (with the Health history) and set her goals. The page shows her what is still missing.` : "",
+    m.tier !== "silver" && !program ? `She hasn't asked for her custom program yet. When it fits, mention she can ask Andrea for one with the link [My custom program](/program), once she has filled in her Lifestyle Overview (with the Health history) and set her goals. The page shows her what is still missing.` : "",
     `Today is ${today}.`,
     "",
-    "Reply only with what the coach says to her: plain text in short paragraphs, no headings, no bullet lists unless she asks for steps.",
+    "Reply only with what the coach says to her: plain text in short paragraphs, no headings, no bullet lists unless she asks for steps. Whenever you suggest a page in the app, include its link exactly as listed in \"Guiding her around the app\" so she can tap straight to it.",
   ].filter(Boolean).join("\n");
 }
 
@@ -53,8 +53,8 @@ export const OPENING_PROMPT =
 function fitnessLine(week: number, f: { start?: Results; retest?: Results }): string {
   const lines: string[] = [];
   if (f.start) lines.push(`Her starting Self-Fitness Assessment (saved in the app): ${summarize(f.start)}.${f.start.reflection ? ` She wrote: "${f.start.reflection.slice(0, 300)}"` : ""}`);
-  else if (week >= 1) lines.push(`She hasn't saved her starting Self-Fitness Assessment yet. When it fits, gently remind her she can do it and record it on the "My fitness test" page in this app.`);
+  else if (week >= 1) lines.push(`She hasn't saved her starting Self-Fitness Assessment yet. When it fits, gently invite her to do it, with the link [Take my fitness test](/fitness/test?kind=start) and one simple first step.`);
   if (f.retest) lines.push(`Her Week 4 retest: ${summarize(f.retest)}. Celebrate real progress specifically, and treat any dip with compassion (sleep, stress and life matter).`);
-  else if (week >= 4 && f.start) lines.push(`Her Week 4 retest is due. Encourage her to retake it on the "My fitness test" page so she can see how far she's come.`);
+  else if (week >= 4 && f.start) lines.push(`Her Week 4 retest is due. Encourage her to retake it with the link [Take my Week 4 retest](/fitness/test?kind=retest) so she can see how far she's come.`);
   return lines.join("\n");
 }

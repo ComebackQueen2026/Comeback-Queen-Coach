@@ -103,3 +103,8 @@ details>summary::-webkit-details-marker{display:none}
 .chip{min-height:38px;padding:0 14px;background:transparent;border:1px solid var(--line);color:var(--ink);font-weight:600;font-size:14px}
 .chip.on{background:var(--berry);border-color:var(--berry);color:#fff}
 .week td{text-align:center;color:var(--berry);font-weight:700}
+.golink{display:inline-block;margin:6px 0;background:var(--berry);color:#fff;font-weight:700;text-decoration:none;border-radius:999px;padding:8px 16px;white-space:normal}
+.quick{display:none}
+@media(max-width:820px){.quick{display:flex;order:-2;gap:8px;overflow-x:auto;padding:2px 0 4px;-webkit-overflow-scrolling:touch}
+.quick a{flex:none;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-weight:700;font-size:14px;text-decoration:none;color:var(--berry)}
+.chat{height:calc(100dvh - 140px)}}

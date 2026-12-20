@@ -26,12 +26,15 @@ export const MOOD = ["Heavy", "Flat", "Steady", "Hopeful", "Proud"];
 /** Her active habits; gives her Andrea's four starters the first time. */
 export async function getHabits(memberId: string, seed = true): Promise<Habit[]> {
   const db = supabaseAdmin();
-  const { data, count } = await db.from("habits").select("id, title, detail, active, remind_times", { count: "exact" }).eq("member_id", memberId).order("sort").order("id");
-  if (!count && seed) {
+  let res = await db.from("habits").select("id, title, detail, active, remind_times", { count: "exact" }).eq("member_id", memberId).order("sort").order("id");
+  // Before the reminders column exists, read the habits without it.
+  if (res.error) res = await db.from("habits").select("id, title, detail, active", { count: "exact" }).eq("member_id", memberId).order("sort").order("id") as typeof res;
+  if (res.error) return [];
+  if (res.count === 0 && seed) {
     await db.from("habits").insert(STARTERS.map((s, i) => ({ member_id: memberId, ...s, sort: i })));
     return getHabits(memberId, false);
   }
-  return (data ?? []).filter((h) => h.active).map(({ id, title, detail, remind_times }) => ({ id, title, detail, remind_times: remind_times ?? [] }));
+  return (res.data ?? []).filter((h) => h.active).map((h) => ({ id: h.id, title: h.title, detail: h.detail, remind_times: h.remind_times ?? [] }));
 }
 
 export async function getDays(memberId: string, from: string, to: string): Promise<HabitDay[]> {

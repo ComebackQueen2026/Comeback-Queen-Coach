@@ -225,3 +225,18 @@ create table if not exists public.weekly_plans (
 alter table public.weekly_plans enable row level security;
 grant all on public.weekly_plans to service_role;
 alter table public.members add column if not exists sunday_emails boolean not null default true;
+
+-- Vision board (photos live in the private Storage bucket "vision", created by the app on first upload)
+create table if not exists public.vision_items (
+  id bigint generated always as identity primary key,
+  member_id uuid not null references public.members(id) on delete cascade,
+  kind text not null check (kind in ('photo', 'words')),
+  text text not null default '',
+  path text,
+  sort int not null default 0,
+  created_at timestamptz not null default now()
+);
+create index if not exists vision_items_member on public.vision_items(member_id, sort, id);
+alter table public.vision_items enable row level security;
+grant all on public.vision_items to service_role;
+grant usage, select on all sequences in schema public to service_role;

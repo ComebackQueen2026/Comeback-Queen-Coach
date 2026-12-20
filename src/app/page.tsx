@@ -89,6 +89,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
         <Link href="/plan">Plan my week</Link>
         <Link href="/habits">Tiny Habits</Link>
         <Link href="/goals">My goals</Link>
+        <Link href="/vision">Vision board</Link>
         <Link href="/fitness">Fitness test</Link>
         <Link href="/overview">Lifestyle Overview</Link>
         <Link href="/exercises">Exercises</Link>
@@ -115,6 +116,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
         <Link className="btn ghost" href="/plan">Plan my week</Link>
         <Link className="btn ghost" href="/habits">Tiny Habits</Link>
         <Link className="btn ghost" href="/goals">My goals</Link>
+        <Link className="btn ghost" href="/vision">My vision board</Link>
         {member.tier !== "silver" && <Link className="btn ghost" href="/program">My custom program</Link>}
         {member.tier !== "silver" && <Link className="btn ghost" href="/session">Book a private session</Link>}
         <Link className="btn ghost" href="/fitness">{week >= 4 ? "My fitness test (Week 4 retest)" : "My fitness test"}</Link>

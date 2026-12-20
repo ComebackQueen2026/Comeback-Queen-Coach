@@ -190,8 +190,9 @@ async function maybeSunday(m: Member, now: Date): Promise<boolean> {
   if (t.dow !== 0 || (t.hour !== 16 && t.hour !== 20) || m.sunday_emails === false) return false;
   const db = supabaseAdmin();
   // Only once the Plan my week table exists, so the email never points to a page that can't save.
-  const { error: noTable } = await db.from("weekly_plans").select("member_id", { head: true, count: "exact" }).limit(1);
-  if (noTable) return false;
+  // (A plain select, not a HEAD request: a HEAD request to a missing table doesn't report the error.)
+  const { error: noTable, status } = await db.from("weekly_plans").select("member_id").limit(1);
+  if (noTable || status >= 400) return false;
   const followUp = t.hour === 20;
   const since = new Date(now.getTime() - 12 * 3_600_000).toISOString();
   const { data: done } = await db.from("nudges").select("days_away").eq("member_id", m.id).in("days_away", [-10, -11]).gt("sent_at", since);

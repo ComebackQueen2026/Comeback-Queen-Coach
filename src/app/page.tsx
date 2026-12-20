@@ -7,7 +7,7 @@ import { currentEmail, currentMember, hoursSince, isAdmin, programWeek } from "@
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { signOut } from "./actions";
 import { sendNoteToAndrea } from "./notes";
-import { getOverview } from "@/lib/overview";
+import { getOverview, overviewProgress } from "@/lib/overview";
 
 export const dynamic = "force-dynamic";
 
@@ -83,8 +83,12 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
     );
   }
 
+  const prog = overview ? overviewProgress(overview.answers) : null;
   return (
     <main className="app">
+      {prog && prog.next !== null && (
+        <p className="resume"><Link href={`/overview#s${prog.next}`}>👑 You’ve done {prog.done} of {prog.total} sections of your Lifestyle Overview. <b>Pick up where you left off →</b></Link></p>
+      )}
       <nav className="quick" aria-label="My pages">
         <Link href="/plan">Plan my week</Link>
         <Link href="/habits">Tiny Habits</Link>
@@ -112,7 +116,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
           </form>
         )}
         {ov === "saved" && <p className="note" role="status">Thank you for sharing. Your Lifestyle Overview is saved.</p>}
-        <Link className="btn ghost" href="/overview">{overview ? "My Lifestyle Overview" : "Start my Lifestyle Overview"}</Link>
+        <Link className="btn ghost" href={prog && prog.next !== null ? `/overview#s${prog.next}` : "/overview"}>{!overview ? "Start my Lifestyle Overview" : prog && prog.next !== null ? "Finish my Lifestyle Overview" : "My Lifestyle Overview"}</Link>
         <Link className="btn ghost" href="/plan">Plan my week</Link>
         <Link className="btn ghost" href="/habits">Tiny Habits</Link>
         <Link className="btn ghost" href="/goals">My goals</Link>

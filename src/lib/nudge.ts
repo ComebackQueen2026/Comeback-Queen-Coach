@@ -6,7 +6,8 @@ import { programWeek, type Member } from "./members";
 import { COACH_INSTRUCTIONS } from "./coach/instructions.generated";
 import { memberContext } from "./coach/context";
 import { fitnessTests } from "./fitness";
-import { getOverview } from "./overview";
+import { getOverview, overviewProgress } from "./overview";
+import { SECTIONS } from "./overview";
 import { getGoals, goalsText } from "./goals";
 import { getProgram, programForCoach } from "./program";
 import { appUrl, notifyAndrea } from "./welcome";
@@ -208,6 +209,50 @@ async function maybeSunday(m: Member, now: Date): Promise<boolean> {
   return emailed;
 }
 
+/** Days after her last save before each "pick up where you left off" reminder for an unfinished Lifestyle Overview. */
+const OVERVIEW_AFTER_DAYS = [2, 5, 10];
+
+/** She started her Lifestyle Overview but hasn't finished: gentle reminders at 10 am, then stop. Logged in nudges as -20, -21, -22. */
+async function maybeOverviewReminder(m: Member, now: Date): Promise<boolean> {
+  if (m.nudge_emails === false || !process.env.RESEND_API_KEY) return false;
+  const ov = await getOverview(m.id);
+  if (!ov) return false;
+  const p = overviewProgress(ov.answers);
+  if (p.next === null) return false;
+  const since = new Date(ov.updated_at);
+  const days = Math.floor((now.getTime() - since.getTime()) / DAY);
+  const db = supabaseAdmin();
+  const { data: sent } = await db.from("nudges").select("days_away").eq("member_id", m.id).in("days_away", [-20, -21, -22]).gt("sent_at", since.toISOString());
+  const n = (sent?.length ?? 0) + 1;
+  if (n > OVERVIEW_AFTER_DAYS.length || days < OVERVIEW_AFTER_DAYS[n - 1]) return false;
+  const esc = (x: string) => x.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+  const name = m.first_name ? esc(m.first_name) : "Queen";
+  const url = `${appUrl()}/overview#s${p.next}`;
+  const nextTitle = esc(SECTIONS[p.next].title);
+  const paras = [
+    `Hi ${name}, you've already done ${p.done} of ${p.total} sections of your Lifestyle Overview. That's real progress.`,
+    `Next up: <strong>${nextTitle}</strong>. Just 5 minutes is perfect. Tap the button and you'll pick up right where you left off.`,
+    "Every answer helps your coach support you in a way that fits your life.",
+  ];
+  const { error } = await new Resend(process.env.RESEND_API_KEY).emails.send({
+    from: process.env.EMAIL_FROM || "Comeback Queen <coach@comebackqueen.ca>",
+    replyTo: process.env.EMAIL_REPLY_TO || process.env.CONTACT_EMAIL || "info@comebackqueen.ca",
+    to: m.email,
+    subject: "Pick up where you left off 👑",
+    html: `<div style="background:#fbeef3;padding:32px 16px;font-family:Helvetica,Arial,sans-serif;color:#3a1626"><div style="max-width:520px;margin:0 auto;background:#fff;border-radius:16px;padding:28px;border-top:6px solid #d9598a">
+<p style="margin:0 0 14px;font-size:13px;letter-spacing:3px;color:#b83060;text-align:center">YOUR LIFESTYLE OVERVIEW</p>
+${paras.map((x) => `<p style="font-size:16px;line-height:1.55">${x}</p>`).join("")}
+<p style="text-align:center;margin:24px 0"><a href="${url}" style="background:#b83060;color:#fff;text-decoration:none;font-weight:bold;padding:14px 26px;border-radius:999px;display:inline-block">Pick up where I left off</a></p>
+<p style="font-size:16px;line-height:1.55">Coach Andrea</p>
+<p style="font-size:12px;color:#7d5a69">You can turn off these reminders beside your coach chat in the app.</p>
+<p style="font-size:13px;color:#f28c38;letter-spacing:2px;text-align:center;margin-top:18px">RECOVER · REVIVE · RISE</p></div></div>`,
+    text: `${paras.map((x) => x.replace(/<[^>]+>/g, "")).join("\n\n")}\n\nPick up where you left off: ${url}\n\nCoach Andrea`,
+  });
+  if (error) console.error("overview reminder error", error.message);
+  await db.from("nudges").insert({ member_id: m.id, days_away: -20 - (n - 1), emailed: !error });
+  return !error;
+}
+
 export type NudgeResult = { member: string; daysAway: number; n: number; emailed: boolean };
 
 /** Runs once a day: sends a check-in to each active member who has gone quiet. */
@@ -228,6 +273,10 @@ export async function runNudges(now = new Date()): Promise<NudgeResult[]> {
       const emailed = await sendGetStarted(m, n === 2);
       await db.from("nudges").insert({ member_id: m.id, days_away: -n, emailed });
       out.push({ member: m.first_name || "member", daysAway: Math.floor(hours / 24), n: -n, emailed });
+      continue;
+    }
+    if (hourToronto === 10) {
+      try { if (await maybeOverviewReminder(m, now)) out.push({ member: m.first_name || "member", daysAway: 0, n: -20, emailed: true }); } catch (err) { console.error("overview reminder", m.id, err); }
       continue;
     }
     if (hourToronto !== 9) continue; // coach check-ins go out once a day, at 9 am

@@ -150,3 +150,11 @@ export function healthHistoryDone(a: Answers | null | undefined): boolean {
   if (!a) return false;
   return ["h_heart", "h_chest", "h_dizzy", "h_chronic", "h_meds", "h_joint", "h_supervised"].every((id) => !blank(a[id]));
 }
+
+/** How far she's got: a section counts as done once she has answered anything in it. `next` is the first section still empty. */
+export function overviewProgress(a: Answers | null | undefined): { done: number; total: number; next: number | null } {
+  const filled = (v: unknown) => (Array.isArray(v) ? v.length > 0 : typeof v === "string" && v.trim() !== "");
+  const flags = SECTIONS.map((s) => s.questions.some((q) => filled(a?.[q.id])));
+  const next = flags.indexOf(false);
+  return { done: flags.filter(Boolean).length, total: SECTIONS.length, next: next === -1 ? null : next };
+}

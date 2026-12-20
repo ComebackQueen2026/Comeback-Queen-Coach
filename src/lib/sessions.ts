@@ -1,2 +1,3 @@
 export const TIMES = ["Weekday mornings", "Weekday afternoons", "Weekday evenings", "Saturday", "Sunday"];
-export const HOW = ["Online (video)", "In person", "Either"];
+/** Private sessions with Andrea are online (video) only. */
+export const HOW = ["Online (video)"];

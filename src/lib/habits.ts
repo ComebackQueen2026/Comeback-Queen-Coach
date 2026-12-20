@@ -6,10 +6,10 @@ export type HabitDay = { day: string; done: number[]; energy: number | null; moo
 
 /** Andrea's favourite tiny habits: new members start with the first four. */
 export const STARTERS = [
-  { title: "Morning protein", detail: "Protein at breakfast, within an hour of waking" },
-  { title: "Walk after meals", detail: "5–10 minutes after any meal" },
-  { title: "Hydration", detail: "A full glass of water before coffee" },
-  { title: "Breathing", detail: "5 slow breaths, longer exhale" },
+  { title: "Morning protein", detail: "Protein at breakfast, within an hour of waking", remind_times: ["08:30"] },
+  { title: "Walk after meals", detail: "5–10 minutes after any meal", remind_times: ["18:30"] },
+  { title: "Hydration", detail: "A full glass of water before coffee", remind_times: [] as string[] },
+  { title: "Breathing", detail: "5 slow breaths, longer exhale", remind_times: [] as string[] },
 ];
 export const IDEAS = [
   ...STARTERS,

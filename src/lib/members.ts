@@ -12,6 +12,7 @@ export type Member = {
   program_start: string;
   active: boolean;
   notes: string;
+  sunday_emails?: boolean;
   nudge_emails?: boolean;
 };
 

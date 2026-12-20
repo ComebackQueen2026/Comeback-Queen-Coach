@@ -85,6 +85,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
   return (
     <main className="app">
       <nav className="quick" aria-label="My pages">
+        <Link href="/plan">Plan my week</Link>
         <Link href="/habits">Tiny Habits</Link>
         <Link href="/goals">My goals</Link>
         <Link href="/fitness">Fitness test</Link>
@@ -110,6 +111,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
         )}
         {ov === "saved" && <p className="note" role="status">Thank you for sharing. Your Lifestyle Overview is saved.</p>}
         <Link className="btn ghost" href="/overview">{overview ? "My Lifestyle Overview" : "Start my Lifestyle Overview"}</Link>
+        <Link className="btn ghost" href="/plan">Plan my week</Link>
         <Link className="btn ghost" href="/habits">Tiny Habits</Link>
         <Link className="btn ghost" href="/goals">My goals</Link>
         {member.tier !== "silver" && <Link className="btn ghost" href="/program">My custom program</Link>}

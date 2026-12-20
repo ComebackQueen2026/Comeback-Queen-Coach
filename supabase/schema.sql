@@ -208,3 +208,20 @@ alter table public.push_subscriptions enable row level security;
 alter table public.reminder_log enable row level security;
 alter table public.app_settings enable row level security;
 grant all on table public.push_subscriptions, public.reminder_log, public.app_settings to service_role;
+
+-- Plan my week (Sunday check-in, weekly steps, micro schedule) + Sunday emails
+create table if not exists public.weekly_plans (
+  member_id uuid not null references public.members(id) on delete cascade,
+  week_start date not null,
+  feeling int,
+  wins text not null default '',
+  struggles text not null default '',
+  help text not null default '',
+  steps jsonb not null default '[]',
+  schedule jsonb not null default '[]',
+  updated_at timestamptz not null default now(),
+  primary key (member_id, week_start)
+);
+alter table public.weekly_plans enable row level security;
+grant all on public.weekly_plans to service_role;
+alter table public.members add column if not exists sunday_emails boolean not null default true;

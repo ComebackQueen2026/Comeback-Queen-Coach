@@ -10,6 +10,7 @@ import { getOverview } from "./overview";
 import { getGoals, goalsText } from "./goals";
 import { getProgram, programForCoach } from "./program";
 import { appUrl, notifyAndrea } from "./welcome";
+import { planWeekStart, plannedSince, torontoToday } from "./weekplan";
 
 const anthropic = new Anthropic();
 const MODEL = process.env.COACH_MODEL || "claude-opus-5-5";
@@ -21,13 +22,14 @@ export const NUDGE_AFTER_DAYS = [2, 5, 10];
 /** When she last did something: a message to her coach or a goal check-in. */
 async function lastActive(m: Member & { created_at?: string }): Promise<Date> {
   const db = supabaseAdmin();
-  const [{ data: msg }, { data: chk }, { data: hab }] = await Promise.all([
+  const [{ data: msg }, { data: chk }, { data: hab }, { data: wk }] = await Promise.all([
     db.from("messages").select("created_at").eq("member_id", m.id).eq("role", "user").eq("hidden", false).order("created_at", { ascending: false }).limit(1).maybeSingle(),
     db.from("goal_checkins").select("created_at").eq("member_id", m.id).order("created_at", { ascending: false }).limit(1).maybeSingle(),
     db.from("habit_days").select("updated_at").eq("member_id", m.id).order("updated_at", { ascending: false }).limit(1).maybeSingle(),
+    db.from("weekly_plans").select("updated_at").eq("member_id", m.id).order("updated_at", { ascending: false }).limit(1).maybeSingle(),
   ]);
   const start = new Date(m.program_start + "T09:00:00-05:00");
-  const times = [msg?.created_at, chk?.created_at, hab?.updated_at, m.created_at].filter(Boolean).map((t) => new Date(t as string).getTime());
+  const times = [msg?.created_at, chk?.created_at, hab?.updated_at, wk?.updated_at, m.created_at].filter(Boolean).map((t) => new Date(t as string).getTime());
   return new Date(Math.max(start.getTime(), ...times));
 }
 
@@ -125,6 +127,62 @@ ${paras.map((p) => `<p style="font-size:16px;line-height:1.55">${p}</p>`).join("
   return !error;
 }
 
+/** Sunday check-in email (about 4 pm Toronto) and a follow-up (about 8 pm) if she hasn't planned her week. */
+async function sendSunday(m: Member, followUp: boolean): Promise<boolean> {
+  const key = process.env.RESEND_API_KEY;
+  if (!key) return false;
+  const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+  const name = m.first_name ? esc(m.first_name) : "Queen";
+  const url = `${appUrl()}/plan`;
+  const vip = m.tier !== "silver";
+  const paras = followUp
+    ? [`Hi ${name}, there's still time tonight.`,
+       "Even 5 minutes to check in and choose one goal for this week counts. You deserve a week that has you in it."]
+    : [`It's Sunday, ${name}. Time for your weekly check-in.`,
+       "<strong>How are you doing, really?</strong>",
+       vip ? "Need to send Andrea a message? Need help with anything? Your coach is there, and so is Andrea." : "Need help with anything? Your coach is there for you.",
+       "<strong>What are your goals for this week?</strong>",
+       "Planning how you'll take care of yourself, and how you'll put yourself first this week, is everything. Ten minutes now makes the whole week easier."];
+  const { error } = await new Resend(key).emails.send({
+    from: process.env.EMAIL_FROM || "Comeback Queen <coach@comebackqueen.ca>",
+    replyTo: process.env.EMAIL_REPLY_TO || process.env.CONTACT_EMAIL || "info@comebackqueen.ca",
+    to: m.email,
+    subject: followUp ? "There's still time to plan your week" : "It's Sunday, Queen. Time for your check-in 👑",
+    html: `<div style="background:#fbeef3;padding:32px 16px;font-family:Helvetica,Arial,sans-serif;color:#3a1626"><div style="max-width:520px;margin:0 auto;background:#fff;border-radius:16px;padding:28px;border-top:6px solid #d9598a">
+<p style="margin:0 0 14px;font-size:13px;letter-spacing:3px;color:#b83060;text-align:center">SUNDAY CHECK-IN</p>
+${paras.map((p) => `<p style="font-size:16px;line-height:1.55">${p}</p>`).join("")}
+<p style="text-align:center;margin:24px 0"><a href="${url}" style="background:#b83060;color:#fff;text-decoration:none;font-weight:bold;padding:14px 26px;border-radius:999px;display:inline-block">Plan my week</a></p>
+<p style="font-size:16px;line-height:1.55">${followUp ? "" : "With love,<br>"}Coach Andrea</p>
+<p style="font-size:12px;color:#7d5a69">Don't want Sunday emails? Turn them off on the Plan my week page in the app.</p>
+<p style="font-size:13px;color:#f28c38;letter-spacing:2px;text-align:center;margin-top:18px">RECOVER · REVIVE · RISE</p></div></div>`,
+    text: `${paras.map((p) => p.replace(/<[^>]+>/g, "")).join("\n\n")}\n\nPlan my week: ${url}\n\nCoach Andrea\n\nDon't want Sunday emails? Turn them off on the Plan my week page in the app.`,
+  });
+  if (error) console.error("sunday email error", error.message);
+  return !error;
+}
+
+/** Sunday at 4 pm (check-in) and 8 pm (follow-up if not planned yet), Toronto time. Logged in nudges as -10 / -11. */
+async function maybeSunday(m: Member, now: Date): Promise<boolean> {
+  const t = torontoToday(now);
+  if (t.dow !== 0 || (t.hour !== 16 && t.hour !== 20) || m.sunday_emails === false) return false;
+  const db = supabaseAdmin();
+  // Only once the Plan my week table exists, so the email never points to a page that can't save.
+  const { error: noTable } = await db.from("weekly_plans").select("member_id", { head: true, count: "exact" }).limit(1);
+  if (noTable) return false;
+  const followUp = t.hour === 20;
+  const since = new Date(now.getTime() - 12 * 3_600_000).toISOString();
+  const { data: done } = await db.from("nudges").select("days_away").eq("member_id", m.id).in("days_away", [-10, -11]).gt("sent_at", since);
+  const codes = (done ?? []).map((d) => d.days_away);
+  if (codes.includes(followUp ? -11 : -10)) return false; // already sent this one
+  if (followUp) {
+    if (!codes.includes(-10)) return false; // she didn't get the first one (e.g. turned it on late)
+    try { if (await plannedSince(m.id, planWeekStart(now), new Date(now.getTime() - 5 * 3_600_000))) return false; } catch {}
+  }
+  const emailed = await sendSunday(m, followUp);
+  await db.from("nudges").insert({ member_id: m.id, days_away: followUp ? -11 : -10, emailed });
+  return emailed;
+}
+
 export type NudgeResult = { member: string; daysAway: number; n: number; emailed: boolean };
 
 /** Runs once a day: sends a check-in to each active member who has gone quiet. */
@@ -134,11 +192,12 @@ export async function runNudges(now = new Date()): Promise<NudgeResult[]> {
   const out: NudgeResult[] = [];
   const hourToronto = Number(new Intl.DateTimeFormat("en-CA", { timeZone: "America/Toronto", hour: "2-digit", hourCycle: "h23" }).format(now));
   for (const m of (data ?? []) as (Member & { created_at: string })[]) {
+    try { if (await maybeSunday(m, now)) { out.push({ member: m.first_name || "member", daysAway: 0, n: -10, emailed: true }); continue; } } catch (err) { console.error("sunday error", m.id, err); }
     // Never opened the app: "you matter" email 1 day after being added, once more at 4 days, then stop.
     if (!(await everEngaged(m.id))) {
       if (hourToronto < 8 || hourToronto > 20) continue; // only send in the daytime
       const hours = (now.getTime() - new Date(m.created_at).getTime()) / 3_600_000;
-      const { data: prior } = await db.from("nudges").select("days_away").eq("member_id", m.id).lt("days_away", 0);
+      const { data: prior } = await db.from("nudges").select("days_away").eq("member_id", m.id).in("days_away", [-1, -2]);
       const n = (prior?.length ?? 0) + 1;
       if (n > 2 || hours < (n === 1 ? 24 : 96)) continue;
       const emailed = await sendGetStarted(m, n === 2);

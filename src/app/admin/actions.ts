@@ -6,6 +6,9 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import { sendWelcome } from "@/lib/welcome";
 import { redirect } from "next/navigation";
 
+/** After any change, refresh every page so she sees it right away (no sign-out needed). */
+const fresh = () => revalidatePath("/", "layout");
+
 const TIERS = ["silver", "gold", "premium"];
 
 async function guard() {
@@ -13,6 +16,7 @@ async function guard() {
 }
 
 export async function saveMember(form: FormData) {
+  fresh();
   await guard();
   const email = String(form.get("email") ?? "").trim().toLowerCase();
   const tier = String(form.get("tier") ?? "silver");
@@ -39,6 +43,7 @@ export async function saveMember(form: FormData) {
 }
 
 export async function resendWelcome(form: FormData) {
+  fresh();
   await guard();
   const id = String(form.get("id"));
   const { data } = await supabaseAdmin().from("members").select("email, first_name, tier").eq("id", id).maybeSingle();
@@ -48,6 +53,7 @@ export async function resendWelcome(form: FormData) {
 }
 
 export async function setActive(form: FormData) {
+  fresh();
   await guard();
   const id = String(form.get("id"));
   const active = form.get("active") === "true";
@@ -56,12 +62,14 @@ export async function setActive(form: FormData) {
 }
 
 export async function noteDone(form: FormData) {
+  fresh();
   await guard();
   await supabaseAdmin().from("andrea_notes").update({ done: true }).eq("id", Number(form.get("id")));
   revalidatePath("/admin");
 }
 
 export async function sessionStatus(form: FormData) {
+  fresh();
   await guard();
   const status = String(form.get("status"));
   if (!["booked", "done", "cancelled"].includes(status)) return;

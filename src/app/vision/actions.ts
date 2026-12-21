@@ -6,6 +6,9 @@ import { currentMember } from "@/lib/members";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { BUCKET, MAX_ITEMS, ensureBucket } from "@/lib/vision";
 
+/** After any change, refresh every page so she sees it right away (no sign-out needed). */
+const fresh = () => revalidatePath("/", "layout");
+
 async function me() {
   const m = await currentMember();
   if (!m) redirect("/");
@@ -19,6 +22,7 @@ async function count(memberId: string) {
 
 /** One photo per call (the browser shrinks it first). Returns an error message or "". */
 export async function uploadPhoto(form: FormData): Promise<string> {
+  fresh();
   const m = await me();
   const file = form.get("photo");
   if (!(file instanceof File) || !file.size) return "That photo didn't come through. Please try again.";
@@ -39,6 +43,7 @@ export async function uploadPhoto(form: FormData): Promise<string> {
 }
 
 export async function addWords(form: FormData) {
+  fresh();
   const m = await me();
   const text = String(form.get("text") ?? "").trim().slice(0, 80);
   if (text && (await count(m.id)) < MAX_ITEMS) {
@@ -48,6 +53,7 @@ export async function addWords(form: FormData) {
 }
 
 export async function removeItem(form: FormData) {
+  fresh();
   const m = await me();
   const id = Number(form.get("id"));
   const db = supabaseAdmin();

@@ -1,9 +1,14 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
+
 import { redirect } from "next/navigation";
 import { currentMember } from "@/lib/members";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { LEVELS, type GoalKind } from "@/lib/goals";
+
+/** After any change, refresh every page so she sees it right away (no sign-out needed). */
+const fresh = () => revalidatePath("/", "layout");
 
 const KINDS: GoalKind[] = ["physical", "consistency", "personal"];
 const s = (f: FormData, k: string, max = 500) => String(f.get(k) ?? "").trim().slice(0, max);
@@ -15,6 +20,7 @@ async function me() {
 }
 
 export async function addGoal(form: FormData) {
+  fresh();
   const m = await me();
   const kind = s(form, "kind") as GoalKind;
   const title = s(form, "title", 200);
@@ -28,6 +34,7 @@ export async function addGoal(form: FormData) {
 }
 
 export async function checkIn(form: FormData) {
+  fresh();
   const m = await me();
   const id = Number(form.get("id"));
   const progress = Number(form.get("progress"));
@@ -43,6 +50,7 @@ export async function checkIn(form: FormData) {
 }
 
 export async function setGoalStatus(form: FormData) {
+  fresh();
   const m = await me();
   const id = Number(form.get("id"));
   const status = s(form, "status");

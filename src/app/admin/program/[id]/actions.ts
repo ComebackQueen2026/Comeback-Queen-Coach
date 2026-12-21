@@ -1,10 +1,15 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
+
 import { redirect } from "next/navigation";
 import { isAdmin, type Member } from "@/lib/members";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { draftProgram, getProgram } from "@/lib/program";
 import { sendProgramReady } from "@/lib/welcome";
+
+/** After any change, refresh every page so she sees it right away (no sign-out needed). */
+const fresh = () => revalidatePath("/", "layout");
 
 async function member(id: string): Promise<Member> {
   if (!(await isAdmin())) redirect("/");
@@ -22,6 +27,7 @@ async function save(memberId: string, fields: Record<string, unknown>) {
 }
 
 export async function makeDraft(form: FormData) {
+  fresh();
   const m = await member(String(form.get("id")));
   const draft = await draftProgram(m, await getProgram(m.id));
   if (!draft) redirect(`/admin/program/${m.id}?done=nodraft`);
@@ -30,6 +36,7 @@ export async function makeDraft(form: FormData) {
 }
 
 export async function saveDraft(form: FormData) {
+  fresh();
   const m = await member(String(form.get("id")));
   const draft = String(form.get("draft") ?? "").slice(0, 30000);
   if (form.get("send") !== "yes") {

@@ -1,5 +1,7 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
+
 import { redirect } from "next/navigation";
 import { currentMember } from "@/lib/members";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -8,7 +10,11 @@ import { getOverview, healthHistoryDone } from "@/lib/overview";
 import { getGoals } from "@/lib/goals";
 import { EQUIPMENT, LIKES, requestText, type ProgramRequest } from "@/lib/program";
 
+/** After any change, refresh every page so she sees it right away (no sign-out needed). */
+const fresh = () => revalidatePath("/", "layout");
+
 export async function requestProgram(form: FormData) {
+  fresh();
   const m = await currentMember();
   if (!m || m.tier === "silver") redirect("/");
   const [overview, goals] = await Promise.all([getOverview(m.id), getGoals(m.id)]);

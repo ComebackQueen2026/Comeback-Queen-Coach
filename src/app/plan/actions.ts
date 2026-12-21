@@ -1,13 +1,19 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
+
 import { redirect } from "next/navigation";
 import { currentMember } from "@/lib/members";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { DAYS, planWeekStart, type Block, type Step } from "@/lib/weekplan";
 
+/** After any change, refresh every page so she sees it right away (no sign-out needed). */
+const fresh = () => revalidatePath("/", "layout");
+
 const s = (f: FormData, k: string, max = 1000) => String(f.get(k) ?? "").trim().slice(0, max);
 
 export async function savePlan(form: FormData) {
+  fresh();
   const m = await currentMember();
   if (!m) redirect("/");
   const week = planWeekStart();
@@ -39,6 +45,7 @@ export async function savePlan(form: FormData) {
 }
 
 export async function setSundayEmails(form: FormData) {
+  fresh();
   const m = await currentMember();
   if (!m) redirect("/");
   await supabaseAdmin().from("members").update({ sunday_emails: form.get("on") === "1" }).eq("id", m.id);

@@ -132,3 +132,8 @@ details>summary::-webkit-details-marker{display:none}
 .resume{grid-column:1/-1;margin:0 0 8px;padding:10px 14px;border-radius:12px;background:#fff3ea;border:1px solid #f9c9a6;font-size:15px}
 .resume a{color:var(--ink);text-decoration:none}
 @media(max-width:820px){.resume{order:-2}}
+.pulse{margin:.5rem 0 1rem;padding:.6rem .8rem;border:1px solid #f3c6d6;border-radius:12px;background:#fff7fa}
+.pulse summary{cursor:pointer;font-weight:600;color:#b83060}
+.pulse ol{margin:.5rem 0 .5rem 1.2rem;padding:0}
+.pulse li{margin:.3rem 0}
+.timer{font-size:1.2rem}

@@ -1,3 +1,4 @@
+import PulseHelp from "./pulse";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { currentMember } from "@/lib/members";
@@ -35,7 +36,8 @@ export default async function FitnessTest({ searchParams }: { searchParams: Prom
         <p className="note">You can save part of it now and come back to add the rest. Times can be typed like 1:30 or 1.30.</p>
 
         <h3>Resting heart rate</h3>
-        <p className="note">Take your pulse for 60 seconds before you warm up, and again first thing tomorrow morning before you get out of bed.</p>
+        <p className="note">This is how many times your heart beats in one minute. Take it twice: once now, before you warm up, and once first thing tomorrow morning while you’re still in bed. Leave the morning box empty for now and come back to fill it in.</p>
+        <PulseHelp targets={["rhr_pre", "rhr_true"]} seconds={30} />
         <div className="grid">
           <div><label htmlFor="rhr_pre">Before workout (bpm)</label><input id="rhr_pre" name="rhr_pre" inputMode="numeric" defaultValue={r.rhr_pre ?? ""} /></div>
           <div><label htmlFor="rhr_true">On waking (bpm)</label><input id="rhr_true" name="rhr_true" inputMode="numeric" defaultValue={r.rhr_true ?? ""} /></div>
@@ -60,7 +62,7 @@ export default async function FitnessTest({ searchParams }: { searchParams: Prom
                 <p className="note"><strong>Want to add it later?</strong> A doorway pull-up bar costs about $25 to $40 at stores like Canadian Tire, Walmart or Amazon. Look for one that fits your door frame with no screws. Playground monkey bars work too, for free!</p>
               </div>
             )}
-            {t.key === "burpees" && (<><p className="note">Heart rate right after each trial (bpm):</p>{trio("burpee_hr", "reps", r.burpee_hr)}</>)}
+            {t.key === "burpees" && (<><p className="note">Heart rate right after each trial (bpm). Find your pulse as soon as you stop, then use the 15-second timer.</p><PulseHelp targets={["burpee_hr_1", "burpee_hr_2", "burpee_hr_3"]} seconds={15} after />{trio("burpee_hr", "reps", r.burpee_hr)}</>)}
             <input name={`note_${t.key}`} placeholder="Notes (how it felt)" defaultValue={r.notes?.[t.key] ?? ""} />
           </fieldset>
         ))}

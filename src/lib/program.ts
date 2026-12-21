@@ -6,6 +6,7 @@ import { getGoals, goalsText } from "./goals";
 import { getOverview, healthFlags, overviewText } from "./overview";
 import { fitnessTests, summarize } from "./fitness";
 import { EXERCISES, WORKOUTS } from "./exercises";
+import { getLogs } from "./workoutlog";
 
 export type ProgramRequest = {
   focus?: string;
@@ -49,7 +50,7 @@ const MODEL = process.env.COACH_MODEL || "claude-opus-5-5";
 
 /** A first draft of a custom program for Andrea to edit before she sends it. */
 export async function draftProgram(m: Member, p: CustomProgram | null): Promise<string> {
-  const [goals, overview, tests] = await Promise.all([getGoals(m.id), getOverview(m.id), fitnessTests(m.id)]);
+  const [goals, overview, tests, logs] = await Promise.all([getGoals(m.id), getOverview(m.id), fitnessTests(m.id), getLogs(m.id)]);
   const flags = healthFlags(overview?.answers);
   const library = EXERCISES.map((e) => `${e.name} [${e.group}${e.place === "gym" ? ", gym" : ""}]`).join("; ");
   const workouts = Object.entries(WORKOUTS).map(([n, w]) => `Workout ${n}: ${w}`).join("; ");
@@ -62,6 +63,7 @@ export async function draftProgram(m: Member, p: CustomProgram | null): Promise<
     tests.retest && `Week 4 retest: ${summarize(tests.retest.results)}`,
     flags.length && `HEALTH SCREENING FLAGS: ${flags.join("; ")}`,
     overview && `Lifestyle Overview:\n${overviewText(overview.answers)}`,
+    logs?.length && `Her workout log with Andrea (newest first; build on what she has already done):\n${logs.slice(0, 6).map((l) => `${l.session_date}${l.title ? ` · ${l.title}` : ""}\n${l.content.slice(0, 2000)}`).join("\n\n")}`,
   ].filter(Boolean).join("\n\n");
 
   const res = await anthropic.beta.messages.create({

@@ -159,6 +159,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
             </div>
             <Link className="btn ghost" href={`/admin/summary/${m.id}`}>{m.tier === "silver" ? "Overview, goals + fitness" : "Weekly summary, overview, goals + fitness"}</Link>
             {m.tier !== "silver" && <Link className="btn ghost" href={`/admin/program/${m.id}`}>Custom program</Link>}
+            {m.tier !== "silver" && <Link className="btn ghost" href={`/admin/log/${m.id}`}>Workout log</Link>}
             <form action={setActive}>
               <input type="hidden" name="id" value={m.id} />
               <input type="hidden" name="active" value={String(!m.active)} />

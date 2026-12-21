@@ -255,3 +255,19 @@ create index if not exists member_exercises_member on public.member_exercises(me
 alter table public.member_exercises enable row level security;
 grant all on public.member_exercises to service_role;
 grant usage, select on all sequences in schema public to service_role;
+
+-- Workout log: Andrea records each client's session (typed or by voice); the client sees shared ones
+create table if not exists public.workout_logs (
+  id bigint generated always as identity primary key,
+  member_id uuid not null references public.members(id) on delete cascade,
+  session_date date not null default current_date,
+  title text not null default '',
+  content text not null default '',
+  shared boolean not null default true,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create index if not exists workout_logs_member on public.workout_logs(member_id, session_date desc);
+alter table public.workout_logs enable row level security;
+grant all on public.workout_logs to service_role;
+grant usage, select on all sequences in schema public to service_role;

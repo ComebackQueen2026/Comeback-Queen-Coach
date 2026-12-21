@@ -110,6 +110,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
         <Link href="/exercises">Exercises</Link>
         {member.tier !== "silver" && <Link href="/program">My program</Link>}
         {member.tier !== "silver" && <Link href="/session">Book a session</Link>}
+        {member.tier !== "silver" && <Link href="/workouts">My workouts</Link>}
         <a href="#more">More ↓</a>
       </nav>
       <aside className="side" id="more">
@@ -134,6 +135,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
         <Link className="btn ghost" href="/vision">My vision board</Link>
         {member.tier !== "silver" && <Link className="btn ghost" href="/program">My custom program</Link>}
         {member.tier !== "silver" && <Link className="btn ghost" href="/session">Book a private session</Link>}
+        {member.tier !== "silver" && <Link className="btn ghost" href="/workouts">My workouts with Andrea</Link>}
         <Link className="btn ghost" href="/fitness">{week >= 4 ? "My fitness test (Week 4 retest)" : "My fitness test"}</Link>
         <Link className="btn ghost" href="/exercises">Exercise Directory</Link>
         <InstallApp />

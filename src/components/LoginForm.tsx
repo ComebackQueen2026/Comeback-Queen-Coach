@@ -31,9 +31,11 @@ export default function LoginForm({ expired }: { expired: boolean }) {
       {expired && <p className="err">That link has expired or was already used. Send yourself a new one.</p>}
       <label htmlFor="email">Your email</label>
       <input id="email" name="email" type="email" autoComplete="email" required placeholder="you@example.com" defaultValue={state.email} data-novoice />
-      <button className="go" disabled={pending}>{pending ? "Sending…" : "Email me a sign-in code"}</button>
-      {state.error && <p className="err">{state.error}</p>}
-      <p className="note">No password needed. Use the email you bought the program with.</p>
+      <label htmlFor="password">Your password <span className="note">(only if you made one)</span></label>
+      <input id="password" name="password" type="password" autoComplete="current-password" data-novoice />
+      <button className="go" disabled={pending}>{pending ? "One moment…" : "Sign in"}</button>
+      {state.error && <p className="err" role="alert">{state.error}</p>}
+      <p className="note">No password yet? Leave it empty and we’ll email you a sign-in code. Use the email you bought the program with. Once you’re in, you can make a password under My account so you don’t need the email next time.</p>
     </form>
   );
 }

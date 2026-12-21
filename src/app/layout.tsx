@@ -3,6 +3,8 @@ import { Great_Vibes, Nunito_Sans, Playfair_Display } from "next/font/google";
 import Link from "next/link";
 import "./globals.css";
 import Voice from "@/components/Voice";
+import AppLock from "@/components/AppLock";
+import { cookies } from "next/headers";
 
 const serif = Playfair_Display({ subsets: ["latin"], variable: "--serif" });
 const script = Great_Vibes({ weight: "400", subsets: ["latin"], variable: "--script" });
@@ -18,7 +20,9 @@ export const metadata: Metadata = {
 };
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#d9598a" };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  // Only a quick look for the sign-in cookie: the lock screen is for signed-in members.
+  const signedIn = (await cookies()).getAll().some((c) => c.name.startsWith("sb-") && c.name.includes("auth-token"));
   return (
     <html lang="en" className={`${serif.variable} ${sans.variable} ${script.variable}`}>
       <body>
@@ -28,6 +32,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </header>
         {children}
         <Voice />
+        <AppLock signedIn={signedIn} />
       </body>
     </html>
   );

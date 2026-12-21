@@ -2,11 +2,13 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { currentMember } from "@/lib/members";
 import { deleteMyAccount } from "./actions";
+import { setPassword } from "./security";
+import LockSettings from "./lock";
 
 export const dynamic = "force-dynamic";
 
-export default async function Account({ searchParams }: { searchParams: Promise<{ e?: string }> }) {
-  const { e } = await searchParams;
+export default async function Account({ searchParams }: { searchParams: Promise<{ e?: string; pw?: string }> }) {
+  const { e, pw } = await searchParams;
   const member = await currentMember();
   if (!member) redirect("/");
   const contact = process.env.CONTACT_EMAIL || "info@comebackqueen.ca";
@@ -14,6 +16,26 @@ export default async function Account({ searchParams }: { searchParams: Promise<
     <main className="narrow">
       <p><Link href="/">← Back to my coach</Link></p>
       <h2>My account</h2>
+
+      <form action={setPassword} className="card" id="password">
+        <h3>My password</h3>
+        <p className="note">Make a password so you can sign in without waiting for an email code. You’ll stay signed in on this device anyway, so you’ll only need it if you sign out or use a new phone or computer.</p>
+        {pw === "saved" && <p className="ok" role="status">✅ Saved! Next time, type your email and this password to sign in.</p>}
+        {pw === "short" && <p className="err" role="alert">Please use at least 8 characters.</p>}
+        {pw === "match" && <p className="err" role="alert">The two passwords didn’t match. Please try again.</p>}
+        {pw === "failed" && <p className="err" role="alert">That didn’t save. Please try a different password.</p>}
+        <div className="grid">
+          <div><label htmlFor="pw1">New password (8 or more characters)</label><input id="pw1" name="password" type="password" autoComplete="new-password" minLength={8} required data-novoice /></div>
+          <div><label htmlFor="pw2">Type it again</label><input id="pw2" name="again" type="password" autoComplete="new-password" minLength={8} required data-novoice /></div>
+        </div>
+        <button className="go small">Save my password</button>
+      </form>
+
+      <section className="card" id="lock">
+        <h3>Lock the app with a PIN</h3>
+        <p className="note">For privacy on a shared phone or computer. When you open the app after 5 minutes away, it asks for your 4-digit PIN. This is set separately on each device.</p>
+        <LockSettings />
+      </section>
 
       <section className="card">
         <h3>Taking a break?</h3>

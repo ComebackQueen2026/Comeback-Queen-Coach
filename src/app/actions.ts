@@ -16,6 +16,18 @@ export async function sendLoginLink(_: LoginState, form: FormData): Promise<Logi
 
   const m = await memberByEmail(email);
   const allowed = (m && m.active) || adminEmails().includes(email);
+
+  // Password typed: sign straight in, no email needed.
+  const password = String(form.get("password") ?? "");
+  if (password) {
+    if (allowed) {
+      const sb = await supabaseServer();
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (!error) redirect("/");
+    }
+    return { email, error: "That password didn't work. Check it, or leave the password box empty and we'll email you a code instead." };
+  }
+
   // Same answer either way, so the form never reveals who is a member.
   if (!allowed) return { sent: true, email };
 

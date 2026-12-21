@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { markSeen } from "@/lib/adminseen";
 import { isAdmin } from "@/lib/members";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { sendWelcome } from "@/lib/welcome";
@@ -75,4 +76,13 @@ export async function sessionStatus(form: FormData) {
   if (!["booked", "done", "cancelled"].includes(status)) return;
   await supabaseAdmin().from("session_requests").update({ status }).eq("id", Number(form.get("id")));
   revalidatePath("/admin");
+}
+
+/** "Seen" on a member's card (or "Mark all as seen"): clears her "new" flags. */
+export async function markSeenAction(form: FormData) {
+  fresh();
+  if (!(await isAdmin())) redirect("/");
+  const ids = String(form.get("ids") ?? "").split(",").filter(Boolean);
+  if (ids.length) await markSeen(ids);
+  redirect("/admin#members");
 }

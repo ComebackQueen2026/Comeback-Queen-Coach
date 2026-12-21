@@ -3,7 +3,8 @@ import Link from "next/link";
 import { daysAgoIso, isAdmin, programWeek, todayToronto, type Member } from "@/lib/members";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import ConfirmButton from "./confirm";
-import { sessionStatus, noteDone, resendWelcome, saveMember, setActive } from "./actions";
+import { sessionStatus, noteDone, resendWelcome, saveMember, setActive, markSeenAction } from "./actions";
+import { getSeen, newSince } from "@/lib/adminseen";
 
 export const dynamic = "force-dynamic";
 
@@ -43,6 +44,8 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
   const sessions = sessRows ?? [];
   const { data: orderRows } = await db.from("store_orders").select("order_number, email, tier, result, created_at").order("created_at", { ascending: false }).limit(8);
   const orders = orderRows ?? [];
+  const news = await newSince(members.filter((m) => m.active).map((m) => m.id), await getSeen());
+  const withNews = members.filter((m) => news.has(m.id)).map((m) => m.id);
 
   return (
     <main className="wide">
@@ -131,14 +134,25 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
           ))}
         </details>
       )}
+      <div className="memhead" id="members">
+        <h3>{withNews.length ? `💗 ${withNews.length} ${withNews.length === 1 ? "member has" : "members have"} something new` : "Everyone’s up to date"}</h3>
+        {withNews.length > 1 && <form action={markSeenAction}><input type="hidden" name="ids" value={withNews.join(",")} /><button className="ghost small">Mark all as seen</button></form>}
+      </div>
       <div className="list">
-        {[...members].sort((a, b) => Number(b.active) - Number(a.active)).map((m) => (
-          <div key={m.id} className="mem">
+        {[...members].sort((a, b) => Number(b.active) - Number(a.active) || Number(news.has(b.id)) - Number(news.has(a.id))).map((m) => (
+          <div key={m.id} className={`mem${news.has(m.id) ? " hasnew" : ""}`}>
             <div className="memtop">
               <strong>{[m.first_name, m.last_name].filter(Boolean).join(" ") || "No name"}{!m.active && " (removed)"}</strong>
               <span className="pill">{m.tier}</span>
             </div>
             <div className="email note">{m.email}</div>
+            {news.has(m.id) && (
+              <div className="newbox">
+                <strong>New since you last looked</strong>
+                <ul>{news.get(m.id)!.map((line) => <li key={line}>{line}</li>)}</ul>
+                <form action={markSeenAction}><input type="hidden" name="ids" value={m.id} /><button className="ghost small">Seen ✓</button></form>
+              </div>
+            )}
             <div className="note">
               {programWeek(m.program_start) ? `Week ${Math.min(programWeek(m.program_start), 4)}${programWeek(m.program_start) > 4 ? " (finished)" : ""}` : "Not started"}
               {" · "}{activeWeek.get(m.id) ?? 0} messages this week

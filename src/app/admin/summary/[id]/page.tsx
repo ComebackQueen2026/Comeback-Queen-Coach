@@ -1,3 +1,4 @@
+import { markSeen } from "@/lib/adminseen";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { isAdmin, todayToronto, type Member } from "@/lib/members";
@@ -18,6 +19,7 @@ export default async function Summary({ params }: { params: Promise<{ id: string
   const { data } = await supabaseAdmin().from("members").select("*").eq("id", id).maybeSingle();
   const m = data as Member | null;
   if (!m) redirect("/admin");
+  await markSeen([m.id]);
   const [text, tests, overview, goals, habits, plan] = await Promise.all([m.tier === "silver" ? Promise.resolve("") : weeklySummary(m), fitnessTests(m.id), getOverview(m.id), getGoals(m.id), habitsText(m.id, todayToronto()), getPlan(m.id)]);
   const s = tests.start?.results;
   const r = tests.retest?.results;

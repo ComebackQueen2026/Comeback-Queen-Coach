@@ -3,6 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import { VoiceTip } from "@/components/Voice";
 
+/** Same text as ANDREA_NOTE in lib/welcome (a server file). */
+const ANDREA = "💌 A note from Andrea:";
+
 type Msg = { role: "user" | "assistant"; content: string };
 
 export default function Chat({ name, initial }: { name: string; initial: Msg[] }) {
@@ -58,9 +61,9 @@ export default function Chat({ name, initial }: { name: string; initial: Msg[] }
     <section className="chat" aria-label="Chat with your coach">
       <div className="log" ref={log} aria-live="polite">
         {msgs.map((m, i) => (
-          <div key={i} className={`msg ${m.role === "user" ? "me" : "coach"}`}>
-            <div className="who">{m.role === "user" ? name || "You" : "Your Comeback Coach"}</div>
-            <div className="tx">{m.content ? (m.role === "assistant" ? withLinks(m.content) : m.content) : "…"}</div>
+          <div key={i} className={`msg ${m.role === "user" ? "me" : m.content.startsWith(ANDREA) ? "coach andrea" : "coach"}`}>
+            <div className="who">{m.role === "user" ? name || "You" : m.content.startsWith(ANDREA) ? "💌 A note from Andrea" : "Your Comeback Coach"}</div>
+            <div className="tx">{m.content ? (m.role === "assistant" ? withLinks(m.content.startsWith(ANDREA) ? m.content.slice(ANDREA.length).trim() : m.content) : m.content) : "…"}</div>
           </div>
         ))}
       </div>

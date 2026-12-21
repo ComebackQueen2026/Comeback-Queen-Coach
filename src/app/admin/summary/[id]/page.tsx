@@ -1,4 +1,5 @@
 import { markSeen } from "@/lib/adminseen";
+import { sendPersonalNote } from "./actions";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { isAdmin, todayToronto, type Member } from "@/lib/members";
@@ -14,9 +15,10 @@ import { getMyExercises, myExercisesText } from "@/lib/myexercises";
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
-export default async function Summary({ params }: { params: Promise<{ id: string }> }) {
+export default async function Summary({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ note?: string }> }) {
   if (!(await isAdmin())) redirect("/");
   const { id } = await params;
+  const { note } = await searchParams;
   const { data } = await supabaseAdmin().from("members").select("*").eq("id", id).maybeSingle();
   const m = data as Member | null;
   if (!m) redirect("/admin");
@@ -37,6 +39,18 @@ export default async function Summary({ params }: { params: Promise<{ id: string
           <div className="summary">{text}</div>
         </div>
       )}
+      <form action={sendPersonalNote} className="card" id="andrea-note">
+        <h3>💌 Send {m.first_name || "her"} a personal note</h3>
+        <p className="note">A few words from you mean the world. It appears in {m.first_name || "her"}’s coach chat as “A note from Andrea”, and the coach will see it too. Type it, or tap 🎤 Talk.</p>
+        {note === "sent" && <p className="ok" role="status">✅ Sent. It’s in her coach chat now.</p>}
+        {note === "sent-emailed" && <p className="ok" role="status">✅ Sent to her coach chat and her email.</p>}
+        {note === "empty" && <p className="err" role="alert">Please write your note first.</p>}
+        {note === "error" && <p className="err" role="alert">That didn’t send. Please try again.</p>}
+        <input type="hidden" name="id" value={m.id} />
+        <textarea name="note" rows={4} maxLength={4000} placeholder={`e.g. ${m.first_name || "Julia"}, I’m so grateful you’ve taken this step. I saw how hard you worked this week…`} />
+        <label className="check"><input type="checkbox" name="email" defaultChecked /> Also email it to her</label>
+        <button className="go small">Send my note</button>
+      </form>
       <div className="card">
         <h3>Goals</h3>
         {goals.length ? <div className="summary">{goalsText(goals)}</div> : <p className="note">No goals set yet.</p>}

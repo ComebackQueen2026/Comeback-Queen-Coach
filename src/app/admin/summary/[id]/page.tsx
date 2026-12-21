@@ -29,7 +29,7 @@ export default async function Summary({ params }: { params: Promise<{ id: string
     <main className="narrow">
       <p><Link href="/admin">← Members</Link></p>
       <h2>{m.first_name || m.email}</h2>
-      <p className="pill">{m.tier}</p>
+      <p className={`pill tier-${m.tier}`} style={{ textTransform: "capitalize" }}>{m.tier}</p>
       {m.tier !== "silver" && (
         <div className="card">
           <h3>This week with the coach</h3>

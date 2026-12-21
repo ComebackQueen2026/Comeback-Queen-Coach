@@ -115,7 +115,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
       </nav>
       <aside className="side" id="more">
         <h2>Hi {member.first_name || royal(member)}</h2>
-        <p className="pill">{TIER[member.tier]} member</p>
+        <p className={`pill tier-${member.tier}`}>{TIER[member.tier]} member</p>
         <p>{week === 0 ? "Your program starts soon." : week >= 5 ? "You've finished your 4 weeks. Keep going with your Comeback Plan." : `You're in Week ${week} of 4.`}</p>
         {member.tier !== "silver" && (
           <form action={sendNoteToAndrea} className="card notecard">

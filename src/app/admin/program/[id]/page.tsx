@@ -37,7 +37,7 @@ export default async function AdminProgram({ params, searchParams }: { params: P
     <main className="narrow">
       <p><Link href="/admin">← Members</Link> · <Link href={`/admin/summary/${m.id}`}>Her overview, goals + fitness</Link></p>
       <h2>Custom program: {m.first_name || m.email}</h2>
-      <p className="pill">{m.tier}</p>
+      <p className={`pill tier-${m.tier}`} style={{ textTransform: "capitalize" }}>{m.tier}</p>
       {m.tier === "premium" && <p className="card">Premium: you design this with her personally. Use the draft only as a starting point and shape it together in your sessions.</p>}
       {done && DONE[done] && <p className="card" role="status">{DONE[done]}</p>}
       {missing.length > 0 && (

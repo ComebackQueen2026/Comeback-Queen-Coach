@@ -36,7 +36,7 @@ export default async function WorkoutLog({ params, searchParams }: { params: Pro
     <main className="narrow">
       <p><Link href="/admin">← Members</Link> · <Link href={`/admin/summary/${m.id}`}>Her overview, goals + fitness</Link></p>
       <h2>Workout log: {m.first_name || m.email}</h2>
-      <p className="pill">{m.tier}</p>
+      <p className={`pill tier-${m.tier}`} style={{ textTransform: "capitalize" }}>{m.tier}</p>
       {logs === null && <p className="card warn">The workout log needs a one-time setup in Supabase before it can save. Ask Claude for the steps.</p>}
       {done && DONE[done] && <p className="card" role="status">{DONE[done]}</p>}
 

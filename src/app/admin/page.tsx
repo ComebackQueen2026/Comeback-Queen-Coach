@@ -8,6 +8,17 @@ import { getSeen, newSince } from "@/lib/adminseen";
 
 export const dynamic = "force-dynamic";
 
+const SORTS = [
+  { key: "new", label: "Something new first" },
+  { key: "signin", label: "Last signed in" },
+  { key: "active", label: "Most active this week" },
+  { key: "tier", label: "Tier (Premium first)" },
+  { key: "name", label: "Name A to Z" },
+  { key: "added", label: "Newest members" },
+  { key: "week", label: "Program week" },
+];
+const TIER_RANK: Record<string, number> = { premium: 0, gold: 1, bronze: 2, silver: 3 };
+
 const DONE: Record<string, string> = {
   added: "Member added.",
   updated: "Member updated.",
@@ -16,8 +27,9 @@ const DONE: Record<string, string> = {
   "no-email": "The welcome email couldn’t be sent (the email sender isn’t set up yet).",
 };
 
-export default async function Admin({ searchParams }: { searchParams: Promise<{ done?: string }> }) {
-  const { done } = await searchParams;
+export default async function Admin({ searchParams }: { searchParams: Promise<{ done?: string; sort?: string }> }) {
+  const { done, sort: sortParam } = await searchParams;
+  const sort = SORTS.some((s) => s.key === sortParam) ? sortParam! : "new";
   if (!(await isAdmin())) redirect("/");
   const db = supabaseAdmin();
   const { data } = await db.from("members").select("*").order("created_at", { ascending: false });
@@ -46,6 +58,27 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
   const orders = orderRows ?? [];
   const news = await newSince(members.filter((m) => m.active).map((m) => m.id), await getSeen());
   const kings = await kingIds();
+  // Last sign-in time per email, from Supabase Auth.
+  const lastIn = new Map<string, string>();
+  if (sort === "signin") {
+    for (let page = 1; page <= 10; page++) {
+      const { data: u } = await db.auth.admin.listUsers({ page, perPage: 1000 });
+      (u?.users ?? []).forEach((x) => x.email && x.last_sign_in_at && lastIn.set(x.email.toLowerCase(), x.last_sign_in_at));
+      if ((u?.users?.length ?? 0) < 1000) break;
+    }
+  }
+  const fullName = (m: Member) => [m.first_name, m.last_name].filter(Boolean).join(" ").toLowerCase() || m.email;
+  const byChoice = (a: Member & { created_at: string }, b: Member & { created_at: string }) => {
+    switch (sort) {
+      case "signin": return (lastIn.get(b.email) ?? "").localeCompare(lastIn.get(a.email) ?? "");
+      case "active": return (activeWeek.get(b.id) ?? 0) - (activeWeek.get(a.id) ?? 0);
+      case "tier": return (TIER_RANK[a.tier] ?? 9) - (TIER_RANK[b.tier] ?? 9) || fullName(a).localeCompare(fullName(b));
+      case "name": return fullName(a).localeCompare(fullName(b));
+      case "added": return b.created_at.localeCompare(a.created_at);
+      case "week": return b.program_start.localeCompare(a.program_start) * -1;
+      default: return Number(news.has(b.id)) - Number(news.has(a.id));
+    }
+  };
   const withNews = members.filter((m) => news.has(m.id)).map((m) => m.id);
 
   return (
@@ -139,12 +172,16 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
         <h3>{withNews.length ? `💗 ${withNews.length} ${withNews.length === 1 ? "member has" : "members have"} something new` : "Everyone’s up to date"}</h3>
         {withNews.length > 1 && <form action={markSeenAction}><input type="hidden" name="ids" value={withNews.join(",")} /><button className="ghost small">Mark all as seen</button></form>}
       </div>
+      <nav className="sortbar" aria-label="Sort members">
+        <span className="note">Sort:</span>
+        {SORTS.map((s) => <Link key={s.key} href={`/admin?sort=${s.key}#members`} className={s.key === sort ? "on" : ""}>{s.label}</Link>)}
+      </nav>
       <div className="list">
-        {[...members].sort((a, b) => Number(b.active) - Number(a.active) || Number(news.has(b.id)) - Number(news.has(a.id))).map((m) => (
-          <div key={m.id} className={`mem${news.has(m.id) ? " hasnew" : ""}`}>
+        {[...members].sort((a, b) => Number(b.active) - Number(a.active) || byChoice(a, b)).map((m) => (
+          <div key={m.id} className={`mem tier-${m.tier}${news.has(m.id) ? " hasnew" : ""}`}>
             <div className="memtop">
               <strong>{[m.first_name, m.last_name].filter(Boolean).join(" ") || "No name"}{!m.active && " (removed)"}</strong>
-              <span className="pill">{m.tier}{kings.has(m.id) ? " · King 👑" : ""}</span>
+              <span className={`pill tier-${m.tier}`}>{m.tier}{kings.has(m.id) ? " · King 👑" : ""}</span>
             </div>
             <div className="email note">{m.email}</div>
             {news.has(m.id) && (
@@ -157,6 +194,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
             <div className="note">
               {programWeek(m.program_start) ? `Week ${Math.min(programWeek(m.program_start), 4)}${programWeek(m.program_start) > 4 ? " (finished)" : ""}` : "Not started"}
               {" · "}{activeWeek.get(m.id) ?? 0} messages this week
+              {sort === "signin" && <>{" · "}{lastIn.get(m.email) ? `signed in ${new Date(lastIn.get(m.email)!).toLocaleDateString("en-CA", { timeZone: "America/Toronto", month: "short", day: "numeric" })}` : "never signed in"}</>}
             </div>
             <Link className="btn ghost" href={`/admin/summary/${m.id}`}>{m.tier === "silver" ? "Overview, goals + fitness" : "Weekly summary, overview, goals + fitness"}</Link>
             {m.tier !== "silver" && <Link className="btn ghost" href={`/admin/program/${m.id}`}>Custom program</Link>}

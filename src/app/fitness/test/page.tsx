@@ -33,6 +33,12 @@ export default async function FitnessTest({ searchParams }: { searchParams: Prom
       <form action={saveFitness} className="card">
         <input type="hidden" name="kind" value={kind} />
         <p><strong>Before you start:</strong> warm up for 5 minutes (marching, arm circles, bodyweight squats). Have a timer, a mat, a sturdy wall, and something to hang from if you have it. Rest 1 to 2 minutes between trials (for the wall sit, just 1 minute). Stop any test that causes pain.</p>
+        {member.tier === "gold" && (
+          <p className="card warn">💛 <strong>Having a hard time with your fitness test?</strong> You can use one of your two private sessions this month to do it together with Andrea. <Link href="/session">Book a private session</Link></p>
+        )}
+        {member.tier === "premium" && (
+          <p className="card warn">💛 <strong>Finding the fitness test hard?</strong> No worries. Andrea does it with you in your sessions, so just bring your questions.</p>
+        )}
         <p className="note">You can save part of it now and come back to add the rest. Times can be typed like 1:30 or 1.30.</p>
 
         <h3>Resting heart rate</h3>

@@ -8,14 +8,14 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import { signOut } from "./actions";
 import { shouldAskForPassword, snoozePasswordPrompt } from "./account/security";
 import { sendNoteToAndrea } from "./notes";
-import { getOverview, overviewProgress } from "@/lib/overview";
+import { getOverview, healthHistoryDone, overviewProgress } from "@/lib/overview";
 
 export const dynamic = "force-dynamic";
 
 const TIER = { silver: "Silver", gold: "Gold", premium: "Premium" } as const;
 
-export default async function Home({ searchParams }: { searchParams: Promise<{ link?: string; note?: string; overview?: string; later?: string; left?: string }> }) {
-  const { link, note, overview: ov, later, left } = await searchParams;
+export default async function Home({ searchParams }: { searchParams: Promise<{ link?: string; note?: string; overview?: string; later?: string; left?: string; health?: string }> }) {
+  const { link, note, overview: ov, later, left, health } = await searchParams;
   const email = await currentEmail();
   const member = email ? await currentMember() : null;
   const admin = email ? await isAdmin() : false;
@@ -85,6 +85,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
   }
 
   const prog = overview ? overviewProgress(overview.answers) : null;
+  const healthDone = healthHistoryDone(overview?.answers);
   const askPassword = await shouldAskForPassword();
   return (
     <main className="app">
@@ -100,6 +101,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
       {prog && prog.next !== null && (
         <p className="resume"><Link href={`/overview#s${prog.next}`}>👑 You’ve done {prog.done} of {prog.total} sections of your Lifestyle Overview. <b>Pick up where you left off →</b></Link></p>
       )}
+      {health === "saved" && <p className="card" role="status">Thank you! Your Health history is saved.</p>}
+      {!healthDone && (
+        <p className="resume"><Link href="/health">🩺 Please answer your <b>Health history</b> (about 3 minutes). It keeps you safe before your fitness test. <b>Start →</b></Link></p>
+      )}
       <nav className="quick" aria-label="My pages">
         <Link href="/plan">Plan my week</Link>
         <Link href="/habits">Tiny Habits</Link>
@@ -107,6 +112,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
         <Link href="/vision">Vision board</Link>
         <Link href="/fitness">Fitness test</Link>
         <Link href="/overview">Lifestyle Overview</Link>
+        <Link href="/health">Health history</Link>
         <Link href="/exercises">Exercises</Link>
         {member.tier !== "silver" && <Link href="/program">My program</Link>}
         {member.tier !== "silver" && <Link href="/session">Book a session</Link>}
@@ -129,6 +135,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
         )}
         {ov === "saved" && <p className="note" role="status">Thank you for sharing. Your Lifestyle Overview is saved.</p>}
         <Link className="btn ghost" href={prog && prog.next !== null ? `/overview#s${prog.next}` : "/overview"}>{!overview ? "Start my Lifestyle Overview" : prog && prog.next !== null ? "Finish my Lifestyle Overview" : "My Lifestyle Overview"}</Link>
+        <Link className="btn ghost" href="/health">{healthDone ? "My Health history" : "Answer my Health history"}</Link>
         <Link className="btn ghost" href="/plan">Plan my week</Link>
         <Link className="btn ghost" href="/habits">Tiny Habits</Link>
         <Link className="btn ghost" href="/goals">My goals</Link>

@@ -25,7 +25,7 @@ export default async function Program({ searchParams }: { searchParams: Promise<
   const [p, overview, goals] = await Promise.all([getProgram(member.id), getOverview(member.id), getGoals(member.id)]);
   const steps = [
     { done: overviewComplete(overview?.answers).done, label: "Finish your Lifestyle Overview (every section; “Life experiences” is optional)", href: "/overview" },
-    { done: healthHistoryDone(overview?.answers), label: "Answer the Health history questions (in your Lifestyle Overview)", href: "/overview" },
+    { done: healthHistoryDone(overview?.answers), label: "Answer your Health history", href: "/health" },
     { done: goals.some((g) => g.status === "active"), label: "Set your goals (physical, consistency and personal)", href: "/goals" },
   ];
   const ready = steps.every((x) => x.done);

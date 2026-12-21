@@ -263,7 +263,7 @@ async function maybeMonday(m: Member, now: Date): Promise<boolean> {
   const [ov, goals] = await Promise.all([getOverview(m.id), getGoals(m.id)]);
   const todo: { label: string; path: string }[] = [];
   if (!overviewComplete(ov?.answers).done) todo.push({ label: "your Lifestyle Overview", path: "/overview" });
-  if (!healthHistoryDone(ov?.answers)) todo.push({ label: "your Health history (it's part of the Lifestyle Overview)", path: "/overview" });
+  if (!healthHistoryDone(ov?.answers)) todo.push({ label: "your Health history (about 3 minutes)", path: "/health" });
   if (!goals.some((g) => g.status === "active")) todo.push({ label: "your goals", path: "/goals" });
   if (!todo.length) return false;
   const esc = (x: string) => x.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);

@@ -142,3 +142,6 @@ details>summary::-webkit-details-marker{display:none}
 .applock .brand{font-size:1.3rem}
 .linkish{background:none;border:0;padding:0;color:#b83060;text-decoration:underline;font:inherit;cursor:pointer}
 .ok{color:#1d6b35;font-weight:600}
+.pwask p{margin:0 0 .5rem}
+.pwask .srow{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+.pwask form{margin:0}

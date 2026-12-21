@@ -6,6 +6,7 @@ import LoginForm from "@/components/LoginForm";
 import { currentEmail, currentMember, hoursSince, isAdmin, programWeek } from "@/lib/members";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { signOut } from "./actions";
+import { shouldAskForPassword, snoozePasswordPrompt } from "./account/security";
 import { sendNoteToAndrea } from "./notes";
 import { getOverview, overviewProgress } from "@/lib/overview";
 
@@ -84,8 +85,18 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
   }
 
   const prog = overview ? overviewProgress(overview.answers) : null;
+  const askPassword = await shouldAskForPassword();
   return (
     <main className="app">
+      {askPassword && (
+        <div className="resume pwask">
+          <p>🔑 <b>Skip the email next time.</b> Make a password so you can sign in with your email and password. It takes 30 seconds.</p>
+          <div className="srow">
+            <Link href="/account#password" className="btn go small" style={{ color: "#fff" }}>Make my password</Link>
+            <form action={snoozePasswordPrompt}><button className="ghost small">Not now</button></form>
+          </div>
+        </div>
+      )}
       {prog && prog.next !== null && (
         <p className="resume"><Link href={`/overview#s${prog.next}`}>👑 You’ve done {prog.done} of {prog.total} sections of your Lifestyle Overview. <b>Pick up where you left off →</b></Link></p>
       )}

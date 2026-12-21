@@ -3,7 +3,7 @@ import InstallApp from "./install";
 import { setNudgeEmails } from "./prefs";
 import Chat from "@/components/Chat";
 import LoginForm from "@/components/LoginForm";
-import { currentEmail, currentMember, hoursSince, isAdmin, programWeek } from "@/lib/members";
+import { currentEmail, currentMember, hoursSince, isAdmin, programWeek, royal } from "@/lib/members";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { signOut } from "./actions";
 import { shouldAskForPassword, snoozePasswordPrompt } from "./account/security";
@@ -72,7 +72,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
     return (
       <main className="narrow">
         <div className="card">
-          <h2>Welcome, {member.first_name || "Queen"}</h2>
+          <h2>Welcome, {member.first_name || royal(member)}</h2>
           <p>Before you meet your coach, Andrea would love you to start with her <strong>Lifestyle Overview and health history</strong>. It helps your coach understand your life, so the support fits you and not a one-size-fits-all plan. <strong>No need to do it all at once:</strong> 5 minutes here, 5 minutes there. Tap “Save my progress” after any section and pick up where you left off.</p>
           <p className="note">Skip anything you’d rather not answer, and save and come back any time.</p>
           <div className="row">
@@ -114,7 +114,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
         <a href="#more">More ↓</a>
       </nav>
       <aside className="side" id="more">
-        <h2>Hi {member.first_name || "Queen"}</h2>
+        <h2>Hi {member.first_name || royal(member)}</h2>
         <p className="pill">{TIER[member.tier]} member</p>
         <p>{week === 0 ? "Your program starts soon." : week >= 5 ? "You've finished your 4 weeks. Keep going with your Comeback Plan." : `You're in Week ${week} of 4.`}</p>
         {member.tier !== "silver" && (

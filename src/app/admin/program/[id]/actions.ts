@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 
 import { redirect } from "next/navigation";
-import { isAdmin, type Member } from "@/lib/members";
+import { isAdmin, kingIds, type Member } from "@/lib/members";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { draftProgram, getProgram } from "@/lib/program";
 import { sendProgramReady } from "@/lib/welcome";
@@ -47,6 +47,6 @@ export async function saveDraft(form: FormData) {
   const content = draft.split(/\n-{3,}\s*\n/)[0].trim();
   if (!content) redirect(`/admin/program/${m.id}?done=empty`);
   await save(m.id, { draft, content, status: "sent", sent_at: new Date().toISOString() });
-  const emailed = await sendProgramReady(m.email, m.first_name);
+  const emailed = await sendProgramReady(m.email, m.first_name, (await kingIds()).has(m.id));
   redirect(`/admin/program/${m.id}?done=${emailed ? "sent" : "sent-noemail"}`);
 }

@@ -10,6 +10,9 @@ const TIER_NOTE: Record<Member["tier"], string> = {
 };
 
 /** Per-member facts the coach needs on every turn. Kept out of the cached instructions. */
+/** Andrea's male clients ("Kings"): same program and support, men's wording. */
+const KING_NOTE = "IMPORTANT: This member is a man, one of Andrea's \"Comeback Kings\". Everything in your instructions still applies (same program, voice, safety, accountability), but adapt it for him: use he/him wherever these notes say she/her; call him King, never Queen, and say Comeback King instead of Comeback Queen (Andrea's program is still the Comeback Queen Project and her principles still apply). Don't assume motherhood, menopause, perimenopause, pregnancy or postpartum; talk about family, work, health and life the way he describes them. Pelvic floor notes apply only if he raises symptoms. Keep the same warmth, compassion and trauma-informed care, in plain, direct language that fits him.";
+
 export function memberContext(m: Member, lastSeen: Date | null, fitness: { start?: Results; retest?: Results } = {}, overview: Answers | null = null, goals = "", program = ""): string {
   const week = programWeek(m.program_start);
   const today = new Date().toLocaleDateString("en-CA", {
@@ -24,6 +27,7 @@ export function memberContext(m: Member, lastSeen: Date | null, fitness: { start
     : "This is her first conversation with you.";
   return [
     "## This member",
+    m.king ? KING_NOTE : "",
     `Name: ${m.first_name || "(not given)"}. Tier: ${TIER_NOTE[m.tier]}.`,
     where,
     gap,

@@ -14,7 +14,25 @@ export type Member = {
   notes: string;
   sunday_emails?: boolean;
   nudge_emails?: boolean;
+  /** A "King": a male client. Same support, men's wording. Set by Andrea on the admin page. */
+  king?: boolean;
 };
+
+/** "King" or "Queen" for friendly greetings. */
+export const royal = (m: { king?: boolean } | null | undefined) => (m?.king ? "King" : "Queen");
+/** "Comeback King" or "Comeback Queen". */
+export const comeback = (m: { king?: boolean } | null | undefined) => `Comeback ${royal(m)}`;
+
+/** Member ids Andrea has marked as Kings (kept in app_settings, so no new table is needed). */
+export async function kingIds(): Promise<Set<string>> {
+  const { data } = await supabaseAdmin().from("app_settings").select("value").eq("key", "kings").maybeSingle();
+  try { return new Set<string>(data ? JSON.parse(data.value) : []); } catch { return new Set(); }
+}
+export async function setKing(id: string, on: boolean) {
+  const ids = await kingIds();
+  if (on) ids.add(id); else ids.delete(id);
+  await supabaseAdmin().from("app_settings").upsert({ key: "kings", value: JSON.stringify([...ids]) }, { onConflict: "key" });
+}
 
 export function adminEmails(): string[] {
   return (process.env.ADMIN_EMAILS ?? "")
@@ -36,7 +54,8 @@ export async function memberByEmail(email: string): Promise<Member | null> {
     .select("*")
     .eq("email", email.toLowerCase())
     .maybeSingle();
-  return (data as Member) ?? null;
+  if (!data) return null;
+  return { ...(data as Member), king: (await kingIds()).has(data.id) };
 }
 
 /** The signed-in, active member, or null. */

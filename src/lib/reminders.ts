@@ -1,4 +1,5 @@
 import "server-only";
+import { kingIds } from "./members";
 import { supabaseAdmin } from "./supabase/admin";
 import { pushTo } from "./push";
 
@@ -20,6 +21,7 @@ export async function runReminders(now = new Date()): Promise<number> {
   const tzOf = new Map<string, string>();
   (subs ?? []).forEach((s) => { if (!tzOf.has(s.member_id)) tzOf.set(s.member_id, s.tz); });
 
+  const kings = await kingIds();
   let sent = 0;
   for (const h of habits) {
     if (!activeIds.has(h.member_id) || !tzOf.has(h.member_id)) continue;
@@ -30,7 +32,7 @@ export async function runReminders(now = new Date()): Promise<number> {
       if (done?.done?.includes(h.id)) continue;
       const { error } = await db.from("reminder_log").insert({ habit_id: h.id, day, at });
       if (error) continue; // already reminded for this time today
-      sent += await pushTo(h.member_id, `Tiny habit: ${h.title}`, h.detail || "One tiny step for you, Queen. Tap to tick it off.");
+      sent += await pushTo(h.member_id, `Tiny habit: ${h.title}`, h.detail || `One tiny step for you, ${kings.has(h.member_id) ? "King" : "Queen"}. Tap to tick it off.`);
     }
   }
   return sent;

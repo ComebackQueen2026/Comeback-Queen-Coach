@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { markSeen } from "@/lib/adminseen";
-import { isAdmin } from "@/lib/members";
+import { isAdmin, kingIds, setKing } from "@/lib/members";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { sendWelcome } from "@/lib/welcome";
 import { redirect } from "next/navigation";
@@ -49,7 +49,7 @@ export async function resendWelcome(form: FormData) {
   const id = String(form.get("id"));
   const { data } = await supabaseAdmin().from("members").select("email, first_name, tier").eq("id", id).maybeSingle();
   if (!data) return;
-  const ok = await sendWelcome(data.email, data.first_name, data.tier);
+  const ok = await sendWelcome(data.email, data.first_name, data.tier, (await kingIds()).has(id));
   redirect(`/admin?done=${ok ? "welcomed" : "no-email"}`);
 }
 
@@ -84,5 +84,13 @@ export async function markSeenAction(form: FormData) {
   if (!(await isAdmin())) redirect("/");
   const ids = String(form.get("ids") ?? "").split(",").filter(Boolean);
   if (ids.length) await markSeen(ids);
+  redirect("/admin#members");
+}
+
+/** Mark a member as a King (men's wording) or back to Queen. */
+export async function setKingAction(form: FormData) {
+  fresh();
+  if (!(await isAdmin())) redirect("/");
+  await setKing(String(form.get("id")), form.get("king") === "true");
   redirect("/admin#members");
 }

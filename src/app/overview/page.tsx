@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { currentMember } from "@/lib/members";
+import { comeback, currentMember } from "@/lib/members";
 import { SECTIONS, getOverview } from "@/lib/overview";
 import { saveOverview } from "./actions";
 import { VoiceTip } from "@/components/Voice";
@@ -21,7 +21,7 @@ export default async function Overview({ searchParams }: { searchParams: Promise
       <p><Link href="/">← Back to my coach</Link></p>
       <h2>Your Lifestyle Overview</h2>
       <div className="card">
-        <p>Welcome, Comeback Queen. This step is huge. Reflecting on where you are right now gives us the information for the path forward.</p>
+        <p>Welcome, {comeback(member)}. This step is huge. Reflecting on where you are right now gives us the information for the path forward.</p>
         <p>There are no right or wrong answers, and this is a judgment-free space. The more honest you can be, the better your coach and Andrea can support you. <strong>Skip anything you’d rather not answer.</strong> </p>
         <p><strong>No need to do it all at once.</strong> 5 minutes here, 5 minutes there is perfect. Tap <strong>Save my progress</strong> at the end of any section, and next time you’ll pick up right where you left off.</p>
         <p className="note">Your answers are private: only you, Andrea and your coach can see them. Your coach uses them to understand your life, and won’t bring up personal details unless you do.</p>
@@ -34,7 +34,7 @@ export default async function Overview({ searchParams }: { searchParams: Promise
           <fieldset key={s.title} id={`s${si}`}>
             <legend>{s.title}</legend>
             {s.intro && <p className="note">{s.intro}</p>}
-            {s.questions.map((q) => (
+            {s.questions.filter((q) => !(member.king && q.id === "h_pregnant")).map((q) => (
               <div key={q.id} className="q">
                 {q.kind === "short" || q.kind === "long" ? (
                   <>

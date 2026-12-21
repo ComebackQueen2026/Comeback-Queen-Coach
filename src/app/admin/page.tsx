@@ -1,9 +1,9 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { daysAgoIso, isAdmin, programWeek, todayToronto, type Member } from "@/lib/members";
+import { daysAgoIso, isAdmin, kingIds, programWeek, todayToronto, type Member } from "@/lib/members";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import ConfirmButton from "./confirm";
-import { sessionStatus, noteDone, resendWelcome, saveMember, setActive, markSeenAction } from "./actions";
+import { sessionStatus, noteDone, resendWelcome, saveMember, setActive, markSeenAction, setKingAction } from "./actions";
 import { getSeen, newSince } from "@/lib/adminseen";
 
 export const dynamic = "force-dynamic";
@@ -45,6 +45,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
   const { data: orderRows } = await db.from("store_orders").select("order_number, email, tier, result, created_at").order("created_at", { ascending: false }).limit(8);
   const orders = orderRows ?? [];
   const news = await newSince(members.filter((m) => m.active).map((m) => m.id), await getSeen());
+  const kings = await kingIds();
   const withNews = members.filter((m) => news.has(m.id)).map((m) => m.id);
 
   return (
@@ -143,7 +144,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
           <div key={m.id} className={`mem${news.has(m.id) ? " hasnew" : ""}`}>
             <div className="memtop">
               <strong>{[m.first_name, m.last_name].filter(Boolean).join(" ") || "No name"}{!m.active && " (removed)"}</strong>
-              <span className="pill">{m.tier}</span>
+              <span className="pill">{m.tier}{kings.has(m.id) ? " · King 👑" : ""}</span>
             </div>
             <div className="email note">{m.email}</div>
             {news.has(m.id) && (
@@ -166,6 +167,11 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
               {m.active
                 ? <ConfirmButton label="Remove from app" question={`Remove ${m.first_name || m.email} from the app? She won't be able to sign in or get emails. Her answers and chats are kept, so you can add her back any time.`} />
                 : <button className="go">Add her back</button>}
+            </form>
+            <form action={setKingAction}>
+              <input type="hidden" name="id" value={m.id} />
+              <input type="hidden" name="king" value={String(!kings.has(m.id))} />
+              <button className="ghost small">{kings.has(m.id) ? "Switch to Queen wording" : "He's a King (men's wording)"}</button>
             </form>
             <form action={resendWelcome}>
               <input type="hidden" name="id" value={m.id} />

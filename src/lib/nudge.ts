@@ -2,7 +2,7 @@ import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
 import { Resend } from "resend";
 import { supabaseAdmin } from "./supabase/admin";
-import { programWeek, type Member } from "./members";
+import { kingIds, programWeek, royal, type Member } from "./members";
 import { COACH_INSTRUCTIONS } from "./coach/instructions.generated";
 import { memberContext } from "./coach/context";
 import { fitnessTests } from "./fitness";
@@ -101,7 +101,7 @@ async function sendGetStarted(m: Member, second: boolean): Promise<boolean> {
   const key = process.env.RESEND_API_KEY;
   if (!key || m.nudge_emails === false) return false;
   const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
-  const name = m.first_name ? esc(m.first_name) : "Queen";
+  const name = m.first_name ? esc(m.first_name) : royal(m);
   const url = appUrl();
   const paras = second
     ? [`Just a gentle nudge, ${name}. Your coach is still here, waiting to get to know you.`,
@@ -117,7 +117,7 @@ async function sendGetStarted(m: Member, second: boolean): Promise<boolean> {
     to: m.email,
     subject: second ? "Your coach is still here for you" : "Coach Andrea says: you matter",
     html: `<div style="background:#fbeef3;padding:32px 16px;font-family:Helvetica,Arial,sans-serif;color:#3a1626"><div style="max-width:520px;margin:0 auto;background:#fff;border-radius:16px;padding:28px;border-top:6px solid #d9598a">
-<p style="margin:0 0 14px;font-size:13px;letter-spacing:3px;color:#b83060;text-align:center">THE COMEBACK QUEEN PROJECT</p>
+<p style="margin:0 0 14px;font-size:13px;letter-spacing:3px;color:#b83060;text-align:center">THE COMEBACK ${royal(m).toUpperCase()} PROJECT</p>
 ${paras.map((p) => `<p style="font-size:16px;line-height:1.55">${p}</p>`).join("")}
 <p style="text-align:center;margin:24px 0"><a href="${url}" style="background:#b83060;color:#fff;text-decoration:none;font-weight:bold;padding:14px 26px;border-radius:999px;display:inline-block">Sign in to my coach</a></p>
 <p style="font-size:16px;line-height:1.55">With love,<br>Andrea</p>
@@ -145,7 +145,7 @@ async function sendSunday(m: Member, followUp: boolean, missing: "overview" | "g
   const key = process.env.RESEND_API_KEY;
   if (!key) return false;
   const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
-  const name = m.first_name ? esc(m.first_name) : "Queen";
+  const name = m.first_name ? esc(m.first_name) : royal(m);
   const url = `${appUrl()}/${missing ?? "plan"}`;
   const vip = m.tier !== "silver";
   const button = missing === "overview" ? "Start my Lifestyle Overview" : missing === "goals" ? "Set my goals" : "Plan my week";
@@ -171,7 +171,7 @@ async function sendSunday(m: Member, followUp: boolean, missing: "overview" | "g
     from: process.env.EMAIL_FROM || "Comeback Queen <coach@comebackqueen.ca>",
     replyTo: process.env.EMAIL_REPLY_TO || process.env.CONTACT_EMAIL || "info@comebackqueen.ca",
     to: m.email,
-    subject: followUp ? (missing ? "There's still time tonight" : "There's still time to plan your week") : "It's Sunday, Queen. Time for your check-in 👑",
+    subject: followUp ? (missing ? "There's still time tonight" : "There's still time to plan your week") : `It's Sunday, ${royal(m)}. Time for your check-in 👑`,
     html: `<div style="background:#fbeef3;padding:32px 16px;font-family:Helvetica,Arial,sans-serif;color:#3a1626"><div style="max-width:520px;margin:0 auto;background:#fff;border-radius:16px;padding:28px;border-top:6px solid #d9598a">
 <p style="margin:0 0 14px;font-size:13px;letter-spacing:3px;color:#b83060;text-align:center">SUNDAY CHECK-IN</p>
 ${paras.map((p) => `<p style="font-size:16px;line-height:1.55">${p}</p>`).join("")}
@@ -226,7 +226,7 @@ async function maybeOverviewReminder(m: Member, now: Date): Promise<boolean> {
   const n = (sent?.length ?? 0) + 1;
   if (n > OVERVIEW_AFTER_DAYS.length || days < OVERVIEW_AFTER_DAYS[n - 1]) return false;
   const esc = (x: string) => x.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
-  const name = m.first_name ? esc(m.first_name) : "Queen";
+  const name = m.first_name ? esc(m.first_name) : royal(m);
   const url = `${appUrl()}/overview#s${p.next}`;
   const nextTitle = esc(SECTIONS[p.next].title);
   const paras = [
@@ -267,10 +267,10 @@ async function maybeMonday(m: Member, now: Date): Promise<boolean> {
   if (!goals.some((g) => g.status === "active")) todo.push({ label: "your goals", path: "/goals" });
   if (!todo.length) return false;
   const esc = (x: string) => x.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
-  const name = m.first_name ? esc(m.first_name) : "Queen";
+  const name = m.first_name ? esc(m.first_name) : royal(m);
   const url = `${appUrl()}${todo[0].path}`;
   const paras = [
-    `Hi ${name}, welcome to The Comeback Queen and Andrea Page Coaching! 👑`,
+    `Hi ${name}, welcome to The Comeback ${royal(m)} and Andrea Page Coaching! 👑`,
     "Filling out your Lifestyle Overview, Health history and goals does not have to be done all at once. You can do it 5 minutes at a time, here and there on your breaks. Everything saves as you go.",
     "But please log in and start getting it done today, so your coach can help you.",
     `<strong>Still to do:</strong><br>${todo.map((x) => `• ${x.label}`).join("<br>")}`,
@@ -279,7 +279,7 @@ async function maybeMonday(m: Member, now: Date): Promise<boolean> {
     from: process.env.EMAIL_FROM || "Comeback Queen <coach@comebackqueen.ca>",
     replyTo: process.env.EMAIL_REPLY_TO || process.env.CONTACT_EMAIL || "info@comebackqueen.ca",
     to: m.email,
-    subject: "Welcome to The Comeback Queen 👑 5 minutes today?",
+    subject: `Welcome to The Comeback ${royal(m)} 👑 5 minutes today?`,
     html: `<div style="background:#fbeef3;padding:32px 16px;font-family:Helvetica,Arial,sans-serif;color:#3a1626"><div style="max-width:520px;margin:0 auto;background:#fff;border-radius:16px;padding:28px;border-top:6px solid #d9598a">
 <p style="margin:0 0 14px;font-size:13px;letter-spacing:3px;color:#b83060;text-align:center">MONDAY MORNING</p>
 ${paras.map((x) => `<p style="font-size:16px;line-height:1.55">${x}</p>`).join("")}
@@ -300,6 +300,8 @@ export type NudgeResult = { member: string; daysAway: number; n: number; emailed
 export async function runNudges(now = new Date()): Promise<NudgeResult[]> {
   const db = supabaseAdmin();
   const { data } = await db.from("members").select("*").eq("active", true);
+  const kings = await kingIds();
+  (data ?? []).forEach((x) => { (x as Member).king = kings.has(x.id); });
   const out: NudgeResult[] = [];
   const hourToronto = Number(new Intl.DateTimeFormat("en-CA", { timeZone: "America/Toronto", hour: "2-digit", hourCycle: "h23" }).format(now));
   for (const m of (data ?? []) as (Member & { created_at: string })[]) {

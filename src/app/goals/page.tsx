@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { currentMember } from "@/lib/members";
+import { currentMember, royal } from "@/lib/members";
 import { KINDS, LEVELS, getGoals, levelName, type Goal } from "@/lib/goals";
 import { addGoal, checkIn, setGoalStatus } from "./actions";
 import { VoiceTip } from "@/components/Voice";
@@ -65,7 +65,7 @@ export default async function Goals({ searchParams }: { searchParams: Promise<{ 
     <main className="narrow">
       <p><Link href="/">← Back to my coach</Link></p>
       <h2>My goals</h2>
-      {saved && SAVED[saved] && <p className="card" role="status">{SAVED[saved]}</p>}
+      {saved && SAVED[saved] && <p className="card" role="status">{SAVED[saved].replace(", Queen.", `, ${royal(member)}.`)}</p>}
       {e && <p className="err" role="alert">Please fill in the goal and pick an answer.</p>}
       <p>A comeback is more than one number. Set a goal or two in each area, check in once a week, and your coach will cheer you on and help when you get stuck.</p>
       <VoiceTip />

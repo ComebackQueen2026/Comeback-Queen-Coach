@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { currentMember } from "@/lib/members";
 import { EQUIPMENT, LIKES, getProgram } from "@/lib/program";
-import { getOverview, healthHistoryDone } from "@/lib/overview";
+import { getOverview, healthHistoryDone, overviewComplete } from "@/lib/overview";
 import { getGoals } from "@/lib/goals";
 import { requestProgram } from "./actions";
 import ProgramText from "./text";
@@ -24,7 +24,7 @@ export default async function Program({ searchParams }: { searchParams: Promise<
   }
   const [p, overview, goals] = await Promise.all([getProgram(member.id), getOverview(member.id), getGoals(member.id)]);
   const steps = [
-    { done: !!overview, label: "Fill in your Lifestyle Overview", href: "/overview" },
+    { done: overviewComplete(overview?.answers).done, label: "Finish your Lifestyle Overview (every section; “Life experiences” is optional)", href: "/overview" },
     { done: healthHistoryDone(overview?.answers), label: "Answer the Health history questions (in your Lifestyle Overview)", href: "/overview" },
     { done: goals.some((g) => g.status === "active"), label: "Set your goals (physical, consistency and personal)", href: "/goals" },
   ];
@@ -51,7 +51,7 @@ export default async function Program({ searchParams }: { searchParams: Promise<
       {showForm && !ready && (
         <div className="card">
           <h3>Before Andrea can build your program</h3>
-          <p>Your program is made just for you, so Andrea needs to know you first. Please finish these steps, then come back here to send your request.</p>
+          <p>Your program is made just for you, so these three steps are needed before Andrea can design it: your Lifestyle Overview, your Health history and your goals. You can do them 5 minutes at a time; everything saves as you go. Then come back here to send your request.</p>
           <ul className="exlist">
             {steps.map((x) => (
               <li key={x.label}>{x.done ? <span>✅ {x.label}</span> : <Link href={x.href}>⬜ {x.label}</Link>}</li>

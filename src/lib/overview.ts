@@ -158,3 +158,23 @@ export function overviewProgress(a: Answers | null | undefined): { done: number;
   const next = flags.indexOf(false);
   return { done: flags.filter(Boolean).length, total: SECTIONS.length, next: next === -1 ? null : next };
 }
+
+/** Sections she may leave blank (sharing there is always optional). */
+const OPTIONAL_SECTIONS = ["Life experiences"];
+
+/** The whole Lifestyle Overview is done: every section except the optional ones has an answer. */
+export function overviewComplete(a: Answers | null | undefined): { done: boolean; missing: string[] } {
+  const filled = (v: unknown) => (Array.isArray(v) ? v.length > 0 : typeof v === "string" && v.trim() !== "");
+  const missing = SECTIONS.filter((sec) => !OPTIONAL_SECTIONS.includes(sec.title) && !sec.questions.some((q) => filled(a?.[q.id]))).map((sec) => sec.title);
+  return { done: missing.length === 0, missing };
+}
+
+/** What a Gold/Premium member still needs before Andrea designs her custom program (empty = ready). */
+export function programPrereqsMissing(a: Answers | null | undefined, activeGoals: number): string[] {
+  const out: string[] = [];
+  const ov = overviewComplete(a);
+  if (!ov.done) out.push(`Lifestyle Overview (still to do: ${ov.missing.filter((t) => t !== "Health history").join(", ") || "nothing else"})`);
+  if (!healthHistoryDone(a)) out.push("Health history questions");
+  if (activeGoals < 1) out.push("Goals");
+  return out;
+}

@@ -4,7 +4,7 @@ import { isAdmin, type Member } from "@/lib/members";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { getProgram, requestText } from "@/lib/program";
 import { getGoals, goalsText } from "@/lib/goals";
-import { getOverview, healthFlags } from "@/lib/overview";
+import { getOverview, healthFlags, programPrereqsMissing } from "@/lib/overview";
 import ProgramText from "@/app/program/text";
 import Submit from "./submit";
 import { makeDraft, saveDraft } from "./actions";
@@ -30,6 +30,7 @@ export default async function AdminProgram({ params, searchParams }: { params: P
   if (!m) redirect("/admin");
   const [p, goals, overview] = await Promise.all([getProgram(m.id), getGoals(m.id), getOverview(m.id)]);
   const flags = healthFlags(overview?.answers);
+  const missing = programPrereqsMissing(overview?.answers, goals.filter((g) => g.status === "active").length);
   const text = p?.draft || p?.content || "";
 
   return (
@@ -39,6 +40,11 @@ export default async function AdminProgram({ params, searchParams }: { params: P
       <p className="pill">{m.tier}</p>
       {m.tier === "premium" && <p className="card">Premium: you design this with her personally. Use the draft only as a starting point and shape it together in your sessions.</p>}
       {done && DONE[done] && <p className="card" role="status">{DONE[done]}</p>}
+      {missing.length > 0 && (
+        <div className="card warn">
+          <strong>Not ready for program design yet.</strong> She still needs to finish: {missing.join("; ")}. Members can’t request a program until these are done. You can still draft one if you choose, but the draft will be missing that information.
+        </div>
+      )}
 
       <div className="card">
         <h3>What she asked for</h3>

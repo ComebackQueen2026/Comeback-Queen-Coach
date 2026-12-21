@@ -26,22 +26,30 @@ export default function InstallApp() {
     <div>
       <button className="btn ghost" onClick={() => setOpen(!open)} aria-expanded={open}>📲 Add the app to my phone</button>
       {open && (
-        <ol className="note steps">
-          {ios ? (
-            <>
-              <li>Open this page in Safari.</li>
-              <li>Tap the Share button (the square with an arrow pointing up).</li>
-              <li>Scroll down and tap “Add to Home Screen”, then “Add”.</li>
-            </>
-          ) : (
-            <>
-              <li>Open this page in Chrome on your phone.</li>
-              <li>Tap the three dots at the top right.</li>
-              <li>Tap “Add to Home screen” or “Install app”.</li>
-            </>
-          )}
-          <li>Your Comeback Queen icon is now on your phone. Tap it any time to see your coach.</li>
-        </ol>
+        <div className="note">
+          {ios ? [<div key="i"><p><b>🍎 iPhone or iPad</b></p><ol className="note steps">
+            <li>Open this page in <b>Safari</b> (the blue compass app).</li>
+            <li>Tap the <b>Share</b> button. It’s a little square with an arrow pointing up, at the bottom of the screen.</li>
+            <li>Slide your finger up and tap <b>“Add to Home Screen”</b>.</li>
+            <li>Tap <b>“Add”</b> at the top right.</li>
+          </ol></div>, <div key="a"><p><b>🤖 Android phone (Samsung, Google Pixel and others)</b></p><ol className="note steps">
+            <li>Open this page in <b>Chrome</b> (the round red, yellow and green app).</li>
+            <li>Tap the <b>three little dots ⋮</b> at the top right corner.</li>
+            <li>Tap <b>“Add to Home screen”</b> (it may say <b>“Install app”</b>).</li>
+            <li>Tap <b>“Add”</b> or <b>“Install”</b>.</li>
+          </ol></div>] : [<div key="a"><p><b>🤖 Android phone (Samsung, Google Pixel and others)</b></p><ol className="note steps">
+            <li>Open this page in <b>Chrome</b> (the round red, yellow and green app).</li>
+            <li>Tap the <b>three little dots ⋮</b> at the top right corner.</li>
+            <li>Tap <b>“Add to Home screen”</b> (it may say <b>“Install app”</b>).</li>
+            <li>Tap <b>“Add”</b> or <b>“Install”</b>.</li>
+          </ol></div>, <div key="i"><p><b>🍎 iPhone or iPad</b></p><ol className="note steps">
+            <li>Open this page in <b>Safari</b> (the blue compass app).</li>
+            <li>Tap the <b>Share</b> button. It’s a little square with an arrow pointing up, at the bottom of the screen.</li>
+            <li>Slide your finger up and tap <b>“Add to Home Screen”</b>.</li>
+            <li>Tap <b>“Add”</b> at the top right.</li>
+          </ol></div>]}
+          <p>Now look on your phone’s home screen for the pink crown icon. Tap it any time to see your coach. If it asks you to sign in, type your email and password (or ask for a code).</p>
+        </div>
       )}
     </div>
   );

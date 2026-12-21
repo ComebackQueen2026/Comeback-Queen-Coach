@@ -213,7 +213,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
             </form>
             <form action={resendWelcome}>
               <input type="hidden" name="id" value={m.id} />
-              <button className="ghost">Send welcome email</button>
+              <button className="ghost">Send welcome email (one-tap sign-in)</button>
             </form>
           </div>
         ))}

@@ -1,5 +1,6 @@
 import "server-only";
 import { Resend } from "resend";
+import { welcomeToken } from "@/lib/welcomelink";
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
@@ -10,10 +11,12 @@ export function appUrl(): string {
   return (process.env.APP_URL || "https://coach.comebackqueen.ca").replace(/\/$/, "");
 }
 
-export function welcomeEmail(firstName: string, tier: string, king = false) {
+export function welcomeEmail(firstName: string, tier: string, king = false, to = "") {
   const R = king ? "King" : "Queen";
   const name = firstName ? esc(firstName) : R;
-  const url = appUrl();
+  const home = appUrl();
+  const url = to && process.env.SUPABASE_SERVICE_ROLE_KEY ? `${home}/start?t=${welcomeToken(to)}` : home;
+  const oneTap = url !== home;
   const tierLine =
     tier === "silver"
       ? "Your coach is here every day to help you check in, get unstuck and keep the promises you make to yourself."
@@ -25,17 +28,20 @@ export function welcomeEmail(firstName: string, tier: string, king = false) {
     <h1 style="font-family:Georgia,serif;font-weight:normal;color:#b83060;font-size:28px;text-align:center;margin:12px 0 18px">Welcome, ${name}</h1>
     <p style="font-size:16px;line-height:1.55">Your comeback starts now, and you don't have to do it alone.</p>
     <p style="font-size:16px;line-height:1.55">${tierLine}</p>
-    <p style="font-size:16px;line-height:1.55"><strong>To meet your coach:</strong> tap the button, enter this email address, and we'll send you a sign-in link. No password needed.</p>
+    <p style="font-size:16px;line-height:1.55"><strong>To meet your coach:</strong> ${oneTap ? "tap the pink button below. That's it, you're in. No code and no password needed." : "tap the button, enter this email address, and we'll send you a sign-in code. No password needed."}</p>
     <p style="text-align:center;margin:26px 0">
       <a href="${url}" style="background:#b83060;color:#ffffff;text-decoration:none;font-weight:bold;padding:14px 26px;border-radius:999px;display:inline-block">Meet my coach</a>
     </p>
-    <p style="font-size:14px;color:#7d5a69;line-height:1.5">Tip: add it to your phone's home screen so your coach is one tap away. Open the link in Safari or Chrome, then choose Share, then Add to Home Screen.</p>
+    ${oneTap ? `<p style="font-size:14px;color:#7d5a69;line-height:1.5">Keep this email. The button works for 30 days, any time you need to get back in.</p>` : ""}
+    <p style="font-size:15px;line-height:1.5;margin-top:20px"><strong>Put your coach on your phone</strong> (so she's one tap away):</p>
+    <p style="font-size:14px;color:#7d5a69;line-height:1.55;margin:6px 0"><strong>iPhone:</strong> open the app in Safari. Tap the Share button (the little square with an arrow pointing up, at the bottom). Slide up and tap "Add to Home Screen". Tap "Add".</p>
+    <p style="font-size:14px;color:#7d5a69;line-height:1.55;margin:6px 0"><strong>Android (Samsung, Pixel and others):</strong> open the app in Chrome. Tap the three little dots at the top right. Tap "Add to Home screen" (or "Install app"). Tap "Add".</p>
     <p style="font-size:16px;line-height:1.55;margin-top:22px">I'm so glad you're here.<br>Andrea</p>
     <p style="font-size:14px;line-height:1.6;color:#7d5a69;border-top:1px solid #f0cfdc;padding-top:14px;margin-top:18px">Questions? Just reply to this email or reach me at<br><a href="mailto:${CONTACT_EMAIL}" style="color:#b83060">${CONTACT_EMAIL}</a>${CONTACT_PHONE ? ` · ${CONTACT_PHONE}` : ""}<br><a href="https://comebackqueen.ca" style="color:#b83060">comebackqueen.ca</a></p>
     <p style="font-size:13px;color:#f28c38;letter-spacing:2px;text-align:center;margin-top:24px">RECOVER · REVIVE · RISE</p>
   </div>
 </div>`;
-  const text = `Welcome, ${firstName || R}\n\nYour comeback starts now, and you don't have to do it alone.\n\n${tierLine}\n\nTo meet your coach, go to ${url}, enter this email address, and we'll send you a sign-in link. No password needed.\n\nI'm so glad you're here.\nAndrea\n\nQuestions? Reply to this email or reach me at ${CONTACT_EMAIL}${CONTACT_PHONE ? ` or ${CONTACT_PHONE}` : ""}. comebackqueen.ca`;
+  const text = `Welcome, ${firstName || R}\n\nYour comeback starts now, and you don't have to do it alone.\n\n${tierLine}\n\n${oneTap ? `To meet your coach, open this link and tap the button. No code and no password needed:\n${url}` : `To meet your coach, go to ${url}, enter this email address, and we'll send you a sign-in code. No password needed.`}\n\nI'm so glad you're here.\nAndrea\n\nQuestions? Reply to this email or reach me at ${CONTACT_EMAIL}${CONTACT_PHONE ? ` or ${CONTACT_PHONE}` : ""}. comebackqueen.ca`;
   return { subject, html, text };
 }
 
@@ -43,7 +49,7 @@ export function welcomeEmail(firstName: string, tier: string, king = false) {
 export async function sendWelcome(to: string, firstName: string, tier: string, king = false): Promise<boolean> {
   const key = process.env.RESEND_API_KEY;
   if (!key) return false;
-  const { subject, html, text } = welcomeEmail(firstName, tier, king);
+  const { subject, html, text } = welcomeEmail(firstName, tier, king, to);
   const { error } = await new Resend(key).emails.send({
     from: process.env.EMAIL_FROM || "Comeback Queen <coach@comebackqueen.ca>",
     replyTo: process.env.EMAIL_REPLY_TO || CONTACT_EMAIL,

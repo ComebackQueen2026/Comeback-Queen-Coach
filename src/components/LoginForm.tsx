@@ -1,19 +1,37 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { sendLoginLink, signInWithCode, type LoginState } from "@/app/actions";
 
 export default function LoginForm({ expired }: { expired: boolean }) {
   const [state, action, pending] = useActionState<LoginState, FormData>(sendLoginLink, {});
   const [codeState, codeAction, checking] = useActionState<LoginState, FormData>(signInWithCode, {});
   const [again, setAgain] = useState(false);
+  // Remember that a code was sent, so leaving the app to read the email and coming
+  // back still shows the code box (phones often reload the page when you switch apps).
+  const [saved, setSaved] = useState<string | null>(null);
+  useEffect(() => {
+    try {
+      const p = JSON.parse(localStorage.getItem("cq-code-sent") || "null");
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      if (p && Date.now() - p.t < 60 * 60 * 1000) setSaved(p.email);
+    } catch {}
+  }, []);
+  useEffect(() => {
+    if (state.sent && state.email) {
+      try { localStorage.setItem("cq-code-sent", JSON.stringify({ email: state.email, t: Date.now() })); } catch {}
+    }
+  }, [state.sent, state.email]);
+  const sentTo = state.sent ? state.email : saved;
+  const restart = () => { try { localStorage.removeItem("cq-code-sent"); } catch {} setSaved(null); setAgain(true); };
 
-  if (state.sent && !again) {
+  if (sentTo && !again) {
     return (
       <form action={codeAction} className="card">
         <h2>Check your email</h2>
-        <p>We just sent you an email with a <b>sign-in code</b>. It can take a minute, so check your junk folder too.</p>
-        <input type="hidden" name="email" value={state.email ?? ""} />
+        <p>We sent an email to <b>{sentTo}</b> with a <b>sign-in code</b> (6 numbers). It can take a minute, so check your junk folder too.</p>
+        <p className="note">It’s fine to leave this screen to read your email. When you come back, this box will still be here.</p>
+        <input type="hidden" name="email" value={sentTo ?? ""} />
         <label htmlFor="code">Type the code from the email here</label>
         <input id="code" name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9 ]*" maxLength={12}
           placeholder="123456" data-novoice style={{ fontSize: 24, letterSpacing: 6, textAlign: "center" }} autoFocus />
@@ -21,7 +39,7 @@ export default function LoginForm({ expired }: { expired: boolean }) {
         {codeState.codeError && <p className="err" role="alert">{codeState.codeError}</p>}
         {codeState.error && <p className="err" role="alert">{codeState.error}</p>}
         <p className="note">Using the app from your home screen? Type the code here instead of tapping the button in the email.</p>
-        <button type="button" className="ghost small" onClick={() => setAgain(true)}>Send me a new code</button>
+        <button type="button" className="ghost small" onClick={restart}>Send me a new code, or use a different email</button>
       </form>
     );
   }

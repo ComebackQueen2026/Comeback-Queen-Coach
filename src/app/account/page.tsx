@@ -7,8 +7,8 @@ import LockSettings from "./lock";
 
 export const dynamic = "force-dynamic";
 
-export default async function Account({ searchParams }: { searchParams: Promise<{ e?: string; pw?: string }> }) {
-  const { e, pw } = await searchParams;
+export default async function Account({ searchParams }: { searchParams: Promise<{ e?: string; pw?: string; first?: string }> }) {
+  const { e, pw, first } = await searchParams;
   const member = await currentMember();
   if (!member) redirect("/");
   const contact = process.env.CONTACT_EMAIL || "info@comebackqueen.ca";
@@ -16,11 +16,18 @@ export default async function Account({ searchParams }: { searchParams: Promise<
     <main className="narrow">
       <p><Link href="/">← Back to my coach</Link></p>
       <h2>My account</h2>
+      {first && (
+        <div className="card newbox">
+          <h3>🎉 You’re in!</h3>
+          <p>One quick, optional step: make a password below, so next time you just type your email and password. No more waiting for emails.</p>
+          <p><Link href="/" className="linkish">Skip for now, take me to my coach →</Link></p>
+        </div>
+      )}
 
       <form action={setPassword} className="card" id="password">
         <h3>My password</h3>
         <p className="note">Make a password so you can sign in without waiting for an email code. You’ll stay signed in on this device anyway, so you’ll only need it if you sign out or use a new phone or computer.</p>
-        {pw === "saved" && <p className="ok" role="status">✅ Saved! Next time, type your email and this password to sign in.</p>}
+        {pw === "saved" && <p className="ok" role="status">✅ Saved! Next time, type your email and this password to sign in. <Link href="/">Go to my coach →</Link></p>}
         {pw === "short" && <p className="err" role="alert">Please use at least 8 characters.</p>}
         {pw === "match" && <p className="err" role="alert">The two passwords didn’t match. Please try again.</p>}
         {pw === "failed" && <p className="err" role="alert">That didn’t save. Please try a different password.</p>}

@@ -21,7 +21,7 @@ export type Results = {
 
 /** Timed tests store seconds; counts store reps. */
 export const TESTS = [
-  { key: "wall_sit", name: "Wall sit", unit: "time", how: "Back flat on the wall, knees at about 90 degrees. Hold until you can't." },
+  { key: "wall_sit", name: "Wall sit", unit: "time", how: "Back flat on the wall, knees at about 90 degrees. Hold until you can't. Rest only 1 minute between trials (set a timer), then go again." },
   { key: "pushups", name: "Push-ups in 1 minute", unit: "reps", how: "Full, knee or wall push-ups all count. Note which version you used." },
   { key: "dead_hang", name: "Dead hang", unit: "time", how: "Hang from a pull-up bar with straight arms, feet off the floor, for as long as you can." },
   { key: "plank", name: "Plank", unit: "time", how: "Forearms or hands, body in a straight line. Stop when your hips sag or lift." },

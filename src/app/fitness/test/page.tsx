@@ -32,7 +32,7 @@ export default async function FitnessTest({ searchParams }: { searchParams: Prom
       {error && <p className="err" role="alert">Sorry, that didn’t save. Please try again.</p>}
       <form action={saveFitness} className="card">
         <input type="hidden" name="kind" value={kind} />
-        <p><strong>Before you start:</strong> warm up for 5 minutes (marching, arm circles, bodyweight squats). Have a timer, a mat, a sturdy wall, and something to hang from if you have it. Rest 1 to 2 minutes between trials. Stop any test that causes pain.</p>
+        <p><strong>Before you start:</strong> warm up for 5 minutes (marching, arm circles, bodyweight squats). Have a timer, a mat, a sturdy wall, and something to hang from if you have it. Rest 1 to 2 minutes between trials (for the wall sit, just 1 minute). Stop any test that causes pain.</p>
         <p className="note">You can save part of it now and come back to add the rest. Times can be typed like 1:30 or 1.30.</p>
 
         <h3>Resting heart rate</h3>

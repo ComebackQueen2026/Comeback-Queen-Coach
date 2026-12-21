@@ -16,11 +16,12 @@ export default function ExerciseFinder({ items, groups, workouts }: { items: Ite
       <div className="card">
         <label htmlFor="q">Search</label>
         <input id="q" type="search" placeholder="e.g. squat, glutes, plank" value={q} onChange={(e) => setQ(e.target.value)} />
+        {Object.keys(workouts).length > 0 && (<>
         <label htmlFor="w">Show moves from a workout</label>
         <select id="w" value={w} onChange={(e) => setW(e.target.value)}>
           <option value="">All workouts</option>
           {Object.entries(workouts).map(([n, name]) => <option key={n} value={n}>Workout {n}: {name}</option>)}
-        </select>
+        </select></>)}
       </div>
       {shown.length === 0 && <p className="note">No moves match that. Try another word.</p>}
       {groups.map((g) => {

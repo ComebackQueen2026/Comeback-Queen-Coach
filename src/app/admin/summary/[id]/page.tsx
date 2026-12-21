@@ -9,6 +9,7 @@ import { getOverview, overviewText } from "@/lib/overview";
 import { getGoals, goalsText } from "@/lib/goals";
 import { habitsText } from "@/lib/habits";
 import { getPlan, planText } from "@/lib/weekplan";
+import { getMyExercises, myExercisesText } from "@/lib/myexercises";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -20,7 +21,7 @@ export default async function Summary({ params }: { params: Promise<{ id: string
   const m = data as Member | null;
   if (!m) redirect("/admin");
   await markSeen([m.id]);
-  const [text, tests, overview, goals, habits, plan] = await Promise.all([m.tier === "silver" ? Promise.resolve("") : weeklySummary(m), fitnessTests(m.id), getOverview(m.id), getGoals(m.id), habitsText(m.id, todayToronto()), getPlan(m.id)]);
+  const [text, tests, overview, goals, habits, plan, myEx] = await Promise.all([m.tier === "silver" ? Promise.resolve("") : weeklySummary(m), fitnessTests(m.id), getOverview(m.id), getGoals(m.id), habitsText(m.id, todayToronto()), getPlan(m.id), getMyExercises(m.id)]);
   const s = tests.start?.results;
   const r = tests.retest?.results;
 
@@ -49,6 +50,14 @@ export default async function Summary({ params }: { params: Promise<{ id: string
         <h3>Plan my week</h3>
         {planText(plan) ? <div className="summary">{planText(plan)}</div> : <p className="note">Not planned yet.</p>}
       </div>
+      {myEx && myEx.length > 0 && (
+        <div className="card">
+          <h3>Her own exercises</h3>
+          <div className="summary">{myExercisesText(myEx)}</div>
+          {myEx.filter((e) => e.link).map((e) => <p key={e.id} className="note"><a href={e.link} target="_blank" rel="noopener noreferrer">{e.name}: video</a></p>)}
+          <p className="note">Like one enough to add to the Exercise Directory for everyone? Just ask.</p>
+        </div>
+      )}
       <div className="card">
         <h3>Lifestyle Overview</h3>
         {overview ? <div className="summary">{overviewText(overview.answers) || "Saved, but left blank."}</div> : <p className="note">Not filled in yet.</p>}

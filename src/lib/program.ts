@@ -51,7 +51,7 @@ const MODEL = process.env.COACH_MODEL || "claude-opus-5-5";
 export async function draftProgram(m: Member, p: CustomProgram | null): Promise<string> {
   const [goals, overview, tests] = await Promise.all([getGoals(m.id), getOverview(m.id), fitnessTests(m.id)]);
   const flags = healthFlags(overview?.answers);
-  const library = EXERCISES.map((e) => `${e.name} [${e.group}]`).join("; ");
+  const library = EXERCISES.map((e) => `${e.name} [${e.group}${e.place === "gym" ? ", gym" : ""}]`).join("; ");
   const workouts = Object.entries(WORKOUTS).map(([n, w]) => `Workout ${n}: ${w}`).join("; ");
   const facts = [
     `Client: ${m.first_name || "(no name)"}, tier ${m.tier}.` + (m.tier === "premium" ? " PREMIUM: Andrea designs this with the client personally in their 1:1 sessions; this draft is her starting point, so in your notes for Andrea also list questions to explore with her in session." : ""),

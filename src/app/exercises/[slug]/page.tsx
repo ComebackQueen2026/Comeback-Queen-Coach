@@ -13,9 +13,9 @@ export default async function ExercisePage({ params }: { params: Promise<{ slug:
   if (!e) notFound();
   return (
     <main className="narrow">
-      <p><Link href="/exercises">← Exercise Directory</Link></p>
+      <p><Link href={`/exercises?where=${e.place === "gym" ? "gym" : "home"}`}>← Exercise Directory{e.place === "gym" ? " (gym)" : ""}</Link></p>
       <h2>{e.name}</h2>
-      <p className="note">{e.group} · You need: {e.equipment}</p>
+      <p className="note">{e.place === "gym" ? "🏋️ Gym · " : "🏡 Home or anywhere · "}{e.group} · You need: {e.equipment}</p>
       {e.workouts.length > 0 && <p className="note">In {e.workouts.map((n) => `Workout ${n} (${WORKOUTS[n]})`).join(", ")}</p>}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img className="exart" src={`/exercises/${e.slug}.svg`} alt={`${e.name}: start and finish positions`} />

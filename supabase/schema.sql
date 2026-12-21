@@ -240,3 +240,18 @@ create index if not exists vision_items_member on public.vision_items(member_id,
 alter table public.vision_items enable row level security;
 grant all on public.vision_items to service_role;
 grant usage, select on all sequences in schema public to service_role;
+
+-- My exercises (each member's own moves; private to her, her coach and Andrea)
+create table if not exists public.member_exercises (
+  id bigint generated always as identity primary key,
+  member_id uuid not null references public.members(id) on delete cascade,
+  name text not null,
+  place text not null default 'home' check (place in ('home','gym')),
+  how text not null default '',
+  link text not null default '',
+  created_at timestamptz not null default now()
+);
+create index if not exists member_exercises_member on public.member_exercises(member_id);
+alter table public.member_exercises enable row level security;
+grant all on public.member_exercises to service_role;
+grant usage, select on all sequences in schema public to service_role;

@@ -37,7 +37,7 @@ export async function newSince(memberIds: string[], seen: Seen): Promise<Map<str
     return out;
   };
   if (!memberIds.length) return new Map();
-  const [ov, goals, checks, fit, plans, habits, vision, chats] = await Promise.all([
+  const [ov, goals, checks, fit, plans, habits, vision, chats, myex] = await Promise.all([
     q("lifestyle_overviews", "member_id, answers, updated_at", "updated_at"),
     q("goals", "member_id, created_at", "created_at"),
     q("goal_checkins", "member_id, created_at", "created_at"),
@@ -46,6 +46,7 @@ export async function newSince(memberIds: string[], seen: Seen): Promise<Map<str
     q("habit_days", "member_id, updated_at", "updated_at"),
     q("vision_items", "member_id, created_at", "created_at"),
     q("messages", "member_id, created_at", "created_at", (b) => b.eq("role", "user").eq("hidden", false)),
+    q("member_exercises", "member_id, created_at", "created_at"),
   ]);
   const out = new Map<string, string[]>();
   const add = (id: string, line: string) => out.set(id, [...(out.get(id) ?? []), line]);
@@ -61,6 +62,7 @@ export async function newSince(memberIds: string[], seen: Seen): Promise<Map<str
   fresh(plans, "updated_at").forEach((_, id) => add(id, "🗓️ Planned her week"));
   fresh(habits, "updated_at").forEach((r, id) => add(id, `🌱 Tiny Habits (${n(r.length, "1 day", "days")})`));
   fresh(vision, "created_at").forEach((r, id) => add(id, `🖼️ Vision board (${n(r.length, "1 new piece", "new pieces")})`));
+  fresh(myex, "created_at").forEach((r, id) => add(id, `🏋️ ${n(r.length, "Added her own exercise", "of her own exercises added")}`));
   fresh(chats, "created_at").forEach((r, id) => add(id, `💬 ${n(r.length, "1 message", "messages")} to the coach`));
   return out;
 }

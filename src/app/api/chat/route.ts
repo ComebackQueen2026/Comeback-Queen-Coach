@@ -9,6 +9,7 @@ import { getGoals, goalsText } from "@/lib/goals";
 import { getProgram, programForCoach } from "@/lib/program";
 import { habitsText } from "@/lib/habits";
 import { getPlan, planText } from "@/lib/weekplan";
+import { getMyExercises, myExercisesText } from "@/lib/myexercises";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -37,11 +38,12 @@ export async function POST(req: Request) {
   const history = (past ?? []).reverse();
   const lastSeen = history.length ? new Date(history[history.length - 1].created_at) : null;
 
-  const [tests, overview, goals, program, habits, weekPlan] = await Promise.all([
+  const [tests, overview, goals, program, habits, weekPlan, myEx] = await Promise.all([
     fitnessTests(member.id), getOverview(member.id), getGoals(member.id),
     member.tier === "silver" ? Promise.resolve(null) : getProgram(member.id),
     habitsText(member.id, todayToronto()),
     getPlan(member.id),
+    getMyExercises(member.id),
   ]);
   const fitness = { start: tests.start?.results, retest: tests.retest?.results };
 
@@ -63,7 +65,7 @@ export async function POST(req: Request) {
     output_config: { effort: EFFORT },
     system: [
       { type: "text", text: COACH_INSTRUCTIONS, cache_control: { type: "ephemeral", ttl: "1h" } },
-      { type: "text", text: memberContext(member, lastSeen, fitness, overview?.answers ?? null, goalsText(goals), [programForCoach(program), habits, planText(weekPlan) && `Her week plan (from the "Plan my week" page, /plan):\n${planText(weekPlan)}`].filter(Boolean).join("\n")) },
+      { type: "text", text: memberContext(member, lastSeen, fitness, overview?.answers ?? null, goalsText(goals), [programForCoach(program), habits, planText(weekPlan) && `Her week plan (from the "Plan my week" page, /plan):\n${planText(weekPlan)}`, myExercisesText(myEx) && `Her own exercises (she added these under "My exercises" in the Exercise Directory; you can suggest them, but you have no pictures for them):\n${myExercisesText(myEx)}`].filter(Boolean).join("\n")) },
     ],
     messages,
   });

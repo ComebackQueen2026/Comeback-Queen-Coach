@@ -16,6 +16,8 @@ export type Exercise = {
   easier: string;
   harder: string;
   watch: string;
+  /** "gym" = needs gym equipment. Everything else works at home or anywhere. */
+  place?: "gym";
 };
 
 export const WORKOUTS: Record<number, string> = {
@@ -270,5 +272,75 @@ export const EXERCISES: Exercise[] = [
     cues: "Back heel down.", benefits: "Keeps your calves and ankles flexible for walking and balance.",
     easier: "Smaller step back.", harder: "Bend the back knee slightly to reach the lower calf.", watch: "No bouncing." },
 ];
+
+/** Gym-based moves (machines, cables and barbells). Ask gym staff to show you how to set up a machine the first time. */
+const GYM: Exercise[] = [
+  { slug: "barbell-back-squat", name: "Barbell back squat", group: "Legs", equipment: "Barbell and squat rack", workouts: [], place: "gym",
+    how: ["Set the bar in the rack at about chest height. Step under it so it rests across your upper back, not your neck.", "Hold it a little wider than your shoulders, stand up to lift it off, and take two small steps back.", "Feet hip to shoulder width, breathe in and brace, then sit your hips back and down.", "Go as low as you can with a long spine, then push the floor away to stand."],
+    cues: "Brace, sit back, knees follow toes, drive up.", benefits: "Builds strong legs and glutes and loads your bones, which helps protect them as we age.",
+    easier: "Goblet squat with a dumbbell, or an empty bar.", harder: "Add a little weight at a time, or slow the way down (3 seconds).", watch: `Use the rack's safety bars. Stop if you feel knee or low back pain. ${PELVIC}` },
+  { slug: "barbell-deadlift", name: "Barbell deadlift", group: "Glutes", equipment: "Barbell and plates", workouts: [], place: "gym",
+    how: ["Stand with the bar over the middle of your feet.", "Hinge at your hips and bend your knees to hold the bar just outside your legs.", "Flat back, chest proud, brace your tummy.", "Push the floor away and stand tall, keeping the bar close to your legs. Lower it the same way."],
+    cues: "Flat back, bar close, push the floor away.", benefits: "Strengthens your whole back side: glutes, hamstrings and back. Great for lifting everyday things safely.",
+    easier: "Dumbbell bent-knee deadlift, or raise the bar on blocks.", harder: "Add weight slowly, in small steps.", watch: `Never round your back to reach the bar. Stop with any sharp low back pain. ${PELVIC}` },
+  { slug: "leg-press", name: "Leg press", group: "Legs", equipment: "Leg press machine", workouts: [], place: "gym",
+    how: ["Sit with your back and head against the pad and your feet hip width on the plate.", "Release the safety handles.", "Bend your knees toward your chest as far as is comfortable, keeping your low back on the pad.", "Press the plate away until your legs are almost straight, then repeat."],
+    cues: "Back flat on the pad, soft knees at the top.", benefits: "Builds leg strength with your back supported.",
+    easier: "Lighter weight and a smaller range.", harder: "More weight, or one leg at a time.", watch: "Don't lock your knees straight at the top. Lock the safety handles before you get out." },
+  { slug: "leg-extension", name: "Leg extension", group: "Legs", equipment: "Leg extension machine", workouts: [], place: "gym",
+    how: ["Sit with your back against the pad and the roller on the front of your lower shins.", "Line your knees up with the machine's pivot point.", "Straighten your legs to lift the pad, squeeze the front of your thighs for a second.", "Lower slowly."],
+    cues: "Lift, squeeze, lower slowly.", benefits: "Strengthens the front of your thighs, which supports your knees.",
+    easier: "Lighter weight, smaller range.", harder: "Slow 3-second lowering, or one leg at a time.", watch: "Stop if your kneecap hurts. Use a light weight to start." },
+  { slug: "lying-leg-curl", name: "Lying leg curl", group: "Glutes", equipment: "Leg curl machine", workouts: [], place: "gym",
+    how: ["Lie face down with the roller just above your heels and knees just off the edge of the pad.", "Hold the handles and keep your hips down.", "Curl your heels toward your bottom.", "Lower slowly."],
+    cues: "Hips down, curl, slow down.", benefits: "Strengthens your hamstrings, which helps protect your knees and back.",
+    easier: "Lighter weight.", harder: "Slow 3-second lowering, or one leg at a time.", watch: "Don't let your hips lift or your low back arch." },
+  { slug: "barbell-hip-thrust", name: "Barbell hip thrust", group: "Glutes", equipment: "Bench, barbell and a bar pad", workouts: [], place: "gym",
+    how: ["Sit on the floor with your upper back against a bench and a padded bar across your hips.", "Feet flat, hip width, knees bent.", "Tuck your chin, push through your heels and lift your hips until your body is level from shoulders to knees.", "Squeeze your glutes, then lower."],
+    cues: "Chin tucked, ribs down, squeeze at the top.", benefits: "The best move for strong glutes, which support your back, hips and knees.",
+    easier: "Glute bridge on the floor, or hip thrust with no bar.", harder: "Add weight slowly, or pause 3 seconds at the top.", watch: "Always use a bar pad. Don't arch your low back at the top." },
+  { slug: "cable-kickback", name: "Cable glute kickback", group: "Glutes", equipment: "Cable machine with an ankle strap", workouts: [], place: "gym",
+    how: ["Put the ankle strap on one ankle and face the low cable.", "Hold the machine and lean forward slightly with a soft standing knee.", "Push the strapped leg straight back, squeezing your glute.", "Return slowly, then switch legs."],
+    cues: "Push back from the heel, don't swing.", benefits: "Targets your glutes for hip strength and balance.",
+    easier: "Donkey kick on the floor.", harder: "Pause at the top for 2 seconds.", watch: "Keep your low back still; the movement is from your hip." },
+  { slug: "barbell-bench-press", name: "Barbell bench press", group: "Chest, shoulders & arms (push)", equipment: "Bench press with a rack (and a spotter)", workouts: [], place: "gym",
+    how: ["Lie on the bench with your eyes under the bar, feet flat.", "Hold the bar a little wider than your shoulders and lift it out of the rack.", "Lower it slowly to your mid-chest, elbows at about 45 degrees.", "Press it back up over your chest."],
+    cues: "Shoulders down and back, lower to the chest, press up.", benefits: "Builds chest, shoulder and arm strength for pushing and lifting.",
+    easier: "Dumbbell floor press or ottoman chest press.", harder: "Add a little weight at a time.", watch: "Use a spotter or the safety bars. Stop with shoulder pain." },
+  { slug: "incline-dumbbell-press", name: "Incline dumbbell press", group: "Chest, shoulders & arms (push)", equipment: "Adjustable bench and dumbbells", workouts: [], place: "gym",
+    how: ["Set the bench to a low incline (about 30 degrees) and sit back with a dumbbell in each hand at your chest.", "Feet flat, shoulders down.", "Press the weights up over your chest.", "Lower slowly."],
+    cues: "Press up, lower slowly.", benefits: "Strengthens your upper chest and shoulders.",
+    easier: "Lighter weights, or the bench flatter.", harder: "Slow 3-second lowering.", watch: "Keep your wrists straight. Stop with shoulder pain." },
+  { slug: "machine-chest-press", name: "Machine chest press", group: "Chest, shoulders & arms (push)", equipment: "Chest press machine", workouts: [], place: "gym",
+    how: ["Set the seat so the handles are at mid-chest.", "Sit tall, back on the pad, and hold the handles.", "Press forward until your arms are almost straight.", "Return slowly."],
+    cues: "Sit tall, press, slow return.", benefits: "A safe way to build chest and arm strength with support.",
+    easier: "Lighter weight.", harder: "One arm at a time.", watch: "Don't let your shoulders roll forward." },
+  { slug: "cable-tricep-pushdown", name: "Cable tricep pushdown", group: "Chest, shoulders & arms (push)", equipment: "Cable machine with a bar or rope", workouts: [], place: "gym",
+    how: ["Stand facing the high cable and hold the bar or rope.", "Tuck your elbows at your sides.", "Push down until your arms are straight.", "Let it come back up slowly, elbows staying still."],
+    cues: "Elbows glued to your sides.", benefits: "Strengthens the back of your arms for pushing up from a chair or the floor.",
+    easier: "Lighter weight.", harder: "Pause 2 seconds at the bottom.", watch: "Don't lean over the weight; keep your body still." },
+  { slug: "lat-pulldown", name: "Lat pulldown", group: "Back & arms (pull)", equipment: "Lat pulldown machine", workouts: [], place: "gym",
+    how: ["Sit with your thighs under the pad and hold the bar a little wider than your shoulders.", "Lean back slightly, chest proud.", "Pull the bar down to your upper chest, bringing your elbows down and back.", "Let it go back up slowly."],
+    cues: "Chest up, elbows down to your back pockets.", benefits: "Builds your upper back for good posture and is a step toward a pull-up.",
+    easier: "Lighter weight.", harder: "Slow 3-second return.", watch: "Never pull the bar behind your neck." },
+  { slug: "seated-cable-row", name: "Seated cable row", group: "Back & arms (pull)", equipment: "Cable row machine", workouts: [], place: "gym",
+    how: ["Sit tall with your feet on the platform and knees soft.", "Hold the handle with straight arms.", "Pull it to your belly button, squeezing your shoulder blades together.", "Reach forward slowly without rounding your back."],
+    cues: "Sit tall, squeeze your shoulder blades.", benefits: "Strengthens your upper back for posture and lifting.",
+    easier: "Lighter weight.", harder: "Pause 2 seconds with the squeeze.", watch: "Don't rock back and forth to move the weight." },
+  { slug: "cable-face-pull", name: "Cable face pull", group: "Back & arms (pull)", equipment: "Cable machine with a rope", workouts: [], place: "gym",
+    how: ["Set the cable at about eye height and hold the rope with your thumbs toward you.", "Step back so your arms are straight.", "Pull the rope toward your face, elbows high and wide.", "Return slowly."],
+    cues: "Elbows high, pull apart at your face.", benefits: "Strengthens the back of your shoulders, great for posture and shoulder health.",
+    easier: "Band pull-apart at home.", harder: "Pause 2 seconds at your face.", watch: "Keep it light and smooth; no shrugging." },
+  { slug: "assisted-pull-up", name: "Assisted pull-up", group: "Back & arms (pull)", equipment: "Assisted pull-up machine, or a band on a bar", workouts: [], place: "gym",
+    how: ["Kneel or stand on the assist platform and hold the handles above you.", "Start with straight arms and shoulders pulled down.", "Pull yourself up until your chin is near the bar.", "Lower slowly."],
+    cues: "Shoulders down first, then pull.", benefits: "Builds real pulling strength. The more assistance, the easier it is.",
+    easier: "More assistance (more weight on the machine helps you more).", harder: "Less assistance, a little at a time.", watch: "Stop with elbow or shoulder pain." },
+  { slug: "hanging-knee-raise", name: "Hanging knee raise", group: "Core & low back", equipment: "Pull-up bar or captain's chair", workouts: [], place: "gym",
+    how: ["Hang from the bar, or rest your forearms on a captain's chair.", "Keep your shoulders pulled down.", "Lift your knees toward your chest without swinging.", "Lower slowly."],
+    cues: "No swinging, slow down.", benefits: "Strengthens your core and grip.",
+    easier: "Dead bug on the floor, or one knee at a time.", harder: "Pause with knees up.", watch: `Stop if your shoulders hurt. ${PELVIC}` },
+];
+
+EXERCISES.push(...GYM);
 
 export const GROUPS = ["Legs", "Glutes", "Chest, shoulders & arms (push)", "Back & arms (pull)", "Core & low back", "Stretches"] as const;

@@ -3,7 +3,8 @@ import Link from "next/link";
 import { daysAgoIso, isAdmin, kingIds, programWeek, todayToronto, type Member } from "@/lib/members";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import ConfirmButton from "./confirm";
-import { sessionStatus, noteDone, resendWelcome, saveMember, setActive, markSeenAction, setKingAction } from "./actions";
+import WelcomeButton from "./welcome-button";
+import { sessionStatus, noteDone, saveMember, setActive, markSeenAction, setKingAction } from "./actions";
 import { getSeen, newSince } from "@/lib/adminseen";
 
 export const dynamic = "force-dynamic";
@@ -211,10 +212,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
               <input type="hidden" name="king" value={String(!kings.has(m.id))} />
               <button className="ghost small">{kings.has(m.id) ? "Switch to Queen wording" : "He's a King (men's wording)"}</button>
             </form>
-            <form action={resendWelcome}>
-              <input type="hidden" name="id" value={m.id} />
-              <button className="ghost">Send welcome email (one-tap sign-in)</button>
-            </form>
+            <WelcomeButton id={m.id} />
           </div>
         ))}
         {members.length === 0 && <p className="note">No members yet. Add yourself first to test the coach.</p>}

@@ -43,14 +43,15 @@ export async function saveMember(form: FormData) {
   redirect(`/admin?done=${note}`);
 }
 
-export async function resendWelcome(form: FormData) {
-  fresh();
+export async function resendWelcome(_: { sent?: string; error?: string }, form: FormData): Promise<{ sent?: string; error?: string }> {
   await guard();
   const id = String(form.get("id"));
   const { data } = await supabaseAdmin().from("members").select("email, first_name, tier").eq("id", id).maybeSingle();
-  if (!data) return;
+  if (!data) return { error: "Couldn't find this member." };
   const ok = await sendWelcome(data.email, data.first_name, data.tier, (await kingIds()).has(id));
-  redirect(`/admin?done=${ok ? "welcomed" : "no-email"}`);
+  if (!ok) return { error: "That didn't send. Please try again in a minute." };
+  const t = new Date().toLocaleTimeString("en-CA", { hour: "numeric", minute: "2-digit", timeZone: "America/Toronto" });
+  return { sent: `✅ Sent to ${data.email} at ${t}` };
 }
 
 export async function setActive(form: FormData) {

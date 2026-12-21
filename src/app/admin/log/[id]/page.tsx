@@ -7,6 +7,7 @@ import ProgramText from "@/app/program/text";
 import Submit from "../../program/[id]/submit";
 import ConfirmButton from "../../confirm";
 import { deleteLog, saveLog, suggestNext } from "./actions";
+import Tidy from "./tidy";
 
 export const dynamic = "force-dynamic";
 
@@ -50,7 +51,8 @@ export default async function WorkoutLog({ params, searchParams }: { params: Pro
           </div>
           <label htmlFor="content">The workout</label>
           <textarea id="content" name="content" rows={12} defaultValue={editing?.content ?? ""} placeholder={"Type it, or tap 🎤 Talk and say it. For example:\nWarm-up: 5 min march + arm circles\nGoblet squat 3 x 10, 15 lb\nOne-arm row 3 x 12, 15 lb\nPlank 3 x 30 sec\nNotes: left knee a bit sore on lunges, swapped to split squat"} />
-          <p className="note">Tip: you can talk naturally. Lines starting with “- ” become bullet points and “## ” lines become headings.</p>
+          <p className="note">Tip: talk naturally, in any order. Then tap “Tidy it up with Claude” and it’s formatted for you, keeping every detail. You can also tell Claude what to change.</p>
+          <Tidy memberId={m.id} />
           <label className="check"><input type="checkbox" name="shared" defaultChecked={editing ? editing.shared : true} /> She can see this on her “My workouts” page</label>
           <div className="row">
             <button className="go">{editing ? "Save changes" : "Save this session"}</button>

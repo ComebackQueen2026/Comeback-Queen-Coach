@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { isAdmin, todayToronto, type Member } from "@/lib/members";
 import { supabaseAdmin } from "@/lib/supabase/admin";
-import { getLogs, suggestNextWorkout } from "@/lib/workoutlog";
+import { getLogs, suggestNextWorkout, tidyWorkout } from "@/lib/workoutlog";
 
 const fresh = () => revalidatePath("/", "layout");
 
@@ -52,4 +52,18 @@ export async function suggestNext(form: FormData) {
   if (!text) redirect(`/admin/log/${m.id}?done=nosuggest`);
   await supabaseAdmin().from("workout_logs").insert({ member_id: m.id, session_date: todayToronto(), title: "Next session (suggested draft)", content: text, shared: false });
   redirect(`/admin/log/${m.id}?done=suggested`);
+}
+
+/** "Tidy it up with Claude": returns the formatted workout for the box (nothing is saved until Andrea taps Save). */
+export async function tidyLog(memberId: string, raw: string, instruction: string): Promise<{ text?: string; error?: string }> {
+  if (!(await isAdmin())) return { error: "Please sign in again." };
+  if (!raw.trim() && !instruction.trim()) return { error: "Say or type the workout first." };
+  const { data } = await supabaseAdmin().from("members").select("first_name").eq("id", memberId).maybeSingle();
+  try {
+    const text = await tidyWorkout(raw.slice(0, 20000), instruction.slice(0, 2000), data?.first_name ?? "");
+    return text ? { text } : { error: "Claude couldn't do that one. Please try again." };
+  } catch (err) {
+    console.error("tidy log error", err);
+    return { error: "That didn't work just now. Please try again." };
+  }
 }

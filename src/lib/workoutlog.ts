@@ -57,3 +57,24 @@ export async function suggestNextWorkout(m: Member, logs: WorkoutLog[]): Promise
   if (res.stop_reason === "refusal") return "";
   return res.content.map((b) => (b.type === "text" ? b.text : "")).join("").trim();
 }
+
+/** Turns Andrea's spoken or rough notes into a tidy workout, following anything she asks. Returns "" if it can't. */
+export async function tidyWorkout(raw: string, instruction: string, name: string): Promise<string> {
+  const library = EXERCISES.map((e) => e.name).join("; ");
+  const res = await anthropic.beta.messages.create({
+    model: MODEL,
+    max_tokens: 4000,
+    betas: ["server-side-fallback-2026-07-01"],
+    fallbacks: "default",
+    output_config: { effort: "low" },
+    system:
+      "You are Andrea Page's assistant. She is a fitness coach logging a client's 1:1 workout, often by voice-to-text, so her notes may be rambling, out of order or have speech-to-text mistakes. " +
+      "Rewrite them as a clean workout log. Keep EVERY detail she gave: each exercise, sets, reps, time, weight or band, version, rest, and every note about how it felt, pain, form cues or what to try next time. Never invent exercises, numbers or notes she didn't give. " +
+      "Fix obvious speech-to-text mistakes (use exact names from her Exercise Directory when it's clearly that move), and write sets as '3 x 10, 15 lb'. " +
+      "Format: plain text only. Lines starting with '## ' for section headings (for example ## Warm-up, ## Main workout, ## Cool-down, ## Notes, only the ones that apply) and '- ' for each exercise or note. No bold, no tables, no intro or sign-off. " +
+      "If she gives an instruction, follow it (for example: add a finisher, make it harder for next time, split it into two days, change the title). If something she asks for needs information she didn't give, make a sensible coach's choice and mark it with '(check)'. Output only the workout.",
+    messages: [{ role: "user", content: `Client: ${name || "client"}\nExercise Directory: ${library}\n\nAndrea's notes:\n${raw || "(none yet)"}${instruction ? `\n\nAndrea's instruction: ${instruction}` : ""}` }],
+  });
+  if (res.stop_reason === "refusal") return "";
+  return res.content.map((b) => (b.type === "text" ? b.text : "")).join("").trim();
+}

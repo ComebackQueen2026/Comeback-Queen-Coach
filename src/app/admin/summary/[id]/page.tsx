@@ -6,7 +6,7 @@ import { isAdmin, todayToronto, type Member } from "@/lib/members";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { weeklySummary } from "@/lib/summary";
 import { MOBILITY, TESTS, best, fitnessTests, fmt } from "@/lib/fitness";
-import { getOverview, overviewText } from "@/lib/overview";
+import { getOverview, overviewText, healthText, healthFlags, healthUpdated, healthDue } from "@/lib/overview";
 import { getGoals, goalsText } from "@/lib/goals";
 import { habitsText } from "@/lib/habits";
 import { getPlan, planText } from "@/lib/weekplan";
@@ -72,6 +72,18 @@ export default async function Summary({ params, searchParams }: { params: Promis
           <p className="note">Like one enough to add to the Exercise Directory for everyone? Just ask.</p>
         </div>
       )}
+      <div className="card">
+        <h3>Health history</h3>
+        {overview && healthText(overview.answers) ? (() => {
+          const upd = healthUpdated(overview.answers, overview.updated_at);
+          const flags = healthFlags(overview.answers);
+          return (<>
+            {upd && <p className="note">Last updated {upd.toLocaleDateString("en-CA", { month: "long", day: "numeric", year: "numeric", timeZone: "America/Toronto" })}{healthDue(overview.answers, overview.updated_at) ? " · due for its 6-month update" : ""}</p>}
+            {flags.length > 0 && <p className="err">⚠️ Check with her doctor first: {flags.join("; ")}</p>}
+            <div className="summary">{healthText(overview.answers)}</div>
+          </>);
+        })() : <p className="note">Not filled in yet.</p>}
+      </div>
       <div className="card">
         <h3>Lifestyle Overview</h3>
         {overview ? <div className="summary">{overviewText(overview.answers) || "Saved, but left blank."}</div> : <p className="note">Not filled in yet.</p>}

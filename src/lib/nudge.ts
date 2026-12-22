@@ -6,7 +6,7 @@ import { kingIds, programWeek, royal, type Member } from "./members";
 import { COACH_INSTRUCTIONS } from "./coach/instructions.generated";
 import { memberContext } from "./coach/context";
 import { fitnessTests } from "./fitness";
-import { getOverview, overviewProgress, overviewComplete, healthHistoryDone } from "./overview";
+import { getOverview, overviewProgress, overviewComplete, healthHistoryDone, healthDue, healthUpdated } from "./overview";
 import { SECTIONS } from "./overview";
 import { getGoals, goalsText } from "./goals";
 import { getProgram, programForCoach } from "./program";
@@ -294,6 +294,42 @@ ${paras.map((x) => `<p style="font-size:16px;line-height:1.55">${x}</p>`).join("
   return !error;
 }
 
+/** Every 6 months: invite her to update her Health history (once per 6-month period, 10 am). Logged as -40. */
+async function maybeHealthRefresh(m: Member, now: Date): Promise<boolean> {
+  if (m.nudge_emails === false || !process.env.RESEND_API_KEY) return false;
+  const ov = await getOverview(m.id);
+  if (!ov || !healthDue(ov.answers, ov.updated_at, now)) return false;
+  const since = healthUpdated(ov.answers, ov.updated_at)!;
+  const db = supabaseAdmin();
+  const { data: sent } = await db.from("nudges").select("id").eq("member_id", m.id).eq("days_away", -40).gt("sent_at", since.toISOString());
+  if (sent?.length) return false;
+  const esc = (x: string) => x.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+  const name = m.first_name ? esc(m.first_name) : royal(m);
+  const url = `${appUrl()}/health`;
+  const paras = [
+    `Hi ${name},`,
+    "It's been 6 months since you filled in your Health history. A lot can change in 6 months, so please take 3 minutes to look it over and tap Save, even if nothing has changed.",
+    "It helps your coach and Andrea keep you safe and strong.",
+  ];
+  const { error } = await new Resend(process.env.RESEND_API_KEY).emails.send({
+    from: process.env.EMAIL_FROM || "Comeback Queen <coach@comebackqueen.ca>",
+    replyTo: process.env.EMAIL_REPLY_TO || process.env.CONTACT_EMAIL || "info@comebackqueen.ca",
+    to: m.email,
+    subject: "3 minutes to update your Health history? 🩺",
+    html: `<div style="background:#fbeef3;padding:32px 16px;font-family:Helvetica,Arial,sans-serif;color:#3a1626"><div style="max-width:520px;margin:0 auto;background:#fff;border-radius:16px;padding:28px;border-top:6px solid #d9598a">
+<p style="margin:0 0 14px;font-size:13px;letter-spacing:3px;color:#b83060;text-align:center">THE COMEBACK ${royal(m).toUpperCase()} PROJECT</p>
+${paras.map((x) => `<p style="font-size:16px;line-height:1.55">${x}</p>`).join("")}
+<p style="text-align:center;margin:24px 0"><a href="${url}" style="background:#b83060;color:#fff;text-decoration:none;font-weight:bold;padding:14px 26px;border-radius:999px;display:inline-block">Update my Health history</a></p>
+<p style="font-size:16px;line-height:1.55">With love,<br>Coach Andrea</p>
+<p style="font-size:12px;color:#7d5a69">You can turn off these reminders beside your coach chat in the app.</p>
+<p style="font-size:13px;color:#f28c38;letter-spacing:2px;text-align:center;margin-top:18px">RECOVER · REVIVE · RISE</p></div></div>`,
+    text: `${paras.join("\n\n")}\n\nUpdate my Health history: ${url}\n\nWith love,\nCoach Andrea`,
+  });
+  if (error) console.error("health refresh email error", error.message);
+  await db.from("nudges").insert({ member_id: m.id, days_away: -40, emailed: !error });
+  return !error;
+}
+
 export type NudgeResult = { member: string; daysAway: number; n: number; emailed: boolean };
 
 /** Runs once a day: sends a check-in to each active member who has gone quiet. */
@@ -325,6 +361,7 @@ export async function runNudges(now = new Date()): Promise<NudgeResult[]> {
       continue;
     }
     if (hourToronto === 10) {
+      try { if (await maybeHealthRefresh(m, now)) { out.push({ member: m.first_name || "member", daysAway: 0, n: -40, emailed: true }); continue; } } catch (err) { console.error("health refresh", m.id, err); }
       try { if (await maybeOverviewReminder(m, now)) out.push({ member: m.first_name || "member", daysAway: 0, n: -20, emailed: true }); } catch (err) { console.error("overview reminder", m.id, err); }
       continue;
     }

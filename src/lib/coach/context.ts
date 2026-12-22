@@ -1,7 +1,7 @@
 import type { Member } from "../members";
 import { programWeek } from "../members";
 import { summarize, type Results } from "../fitness";
-import { healthFlags, overviewText, type Answers } from "../overview";
+import { healthFlags, healthText, overviewText, type Answers } from "../overview";
 
 const TIER_NOTE: Record<Member["tier"], string> = {
   silver: "Silver (the coach and the program; no direct access to Andrea). If she wants more of Andrea's personal support, you can mention Gold once, lightly, when it genuinely fits, never as a sales push",
@@ -36,6 +36,7 @@ export function memberContext(m: Member, lastSeen: Date | null, fitness: { start
     overview
       ? `Her Lifestyle Overview (private; see "Her Lifestyle Overview" in your instructions for how to use it):\n${overviewText(overview) || "(saved, but she left it blank)"}`
       : "She hasn't filled in her Lifestyle Overview yet.",
+    overview && healthText(overview) ? `Her Health history (private, separate form at [My Health history](/health); she's asked to update it every 6 months):\n${healthText(overview)}` : "",
     healthFlags(overview).length
       ? `Health screening: she answered yes to: ${healthFlags(overview).join("; ")}. Before new or harder exercise and the fitness test, make sure she has checked with her doctor or provider; keep suggestions gentle and offer modifications. Don't raise this as alarming or repeat it every time.`
       : "",
@@ -43,7 +44,7 @@ export function memberContext(m: Member, lastSeen: Date | null, fitness: { start
       ? `Her goals (set on her "My goals" page; see "Her goals" in your instructions):\n${goals}`
       : `She hasn't set any goals in the app yet. When it fits, help her shape one physical, one consistency and one personal goal, then suggest she adds them with the link [Set my goals](/goals).`,
     program,
-    m.tier !== "silver" && !program ? `She hasn't asked for her custom program yet. When it fits, mention she can ask Andrea for one with the link [My custom program](/program), once she has filled in her Lifestyle Overview (with the Health history) and set her goals. The page shows her what is still missing.` : "",
+    m.tier !== "silver" && !program ? `She hasn't asked for her custom program yet. When it fits, mention she can ask Andrea for one with the link [My custom program](/program), once she has filled in her Lifestyle Overview and Health history and set her goals. The page shows her what is still missing.` : "",
     `Today is ${today}.`,
     "",
     "Reply only with what the coach says to her: plain text in short paragraphs, no headings, no bullet lists unless she asks for steps. Whenever you suggest a page in the app, include its link exactly as listed in \"Guiding her around the app\" so she can tap straight to it.",

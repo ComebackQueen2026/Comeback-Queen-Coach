@@ -4,7 +4,7 @@ import { supabaseAdmin } from "./supabase/admin";
 /** Andrea's Lifestyle Overview (from her Google Form), asked inside the app. */
 export type Q =
   | { id: string; label: string; kind: "short" | "long"; hint?: string }
-  | { id: string; label: string; kind: "one" | "many"; options: string[] }
+  | { id: string; label: string; kind: "one" | "many"; options: string[]; more?: string }
   | { id: string; label: string; kind: "scale" };
 export type Section = { title: string; intro?: string; questions: Q[] };
 
@@ -66,14 +66,14 @@ export const SECTIONS: Section[] = [
     { id: "more_time", label: "What would you like to make more time for?", kind: "long" },
   ] },
   { title: "Health history", intro: "These questions help keep you safe as you get more active. Answer as best you can. If you answer yes to any of the first seven, please check with your doctor before starting new exercise or doing the fitness test.", questions: [
-    { id: "h_heart", label: "Has a doctor ever told you that you have a heart condition or high blood pressure?", kind: "one", options: ["Yes", "No"] },
-    { id: "h_chest", label: "Do you feel pain in your chest at rest, during daily activities, or when you exercise?", kind: "one", options: ["Yes", "No"] },
-    { id: "h_dizzy", label: "In the last 12 months, have you lost your balance because of dizziness, or lost consciousness?", kind: "one", options: ["Yes", "No"] },
-    { id: "h_chronic", label: "Have you been diagnosed with any other ongoing medical condition (for example diabetes, asthma, arthritis, osteoporosis, cancer)?", kind: "one", options: ["Yes", "No"] },
-    { id: "h_meds", label: "Are you taking prescribed medication for an ongoing medical condition?", kind: "one", options: ["Yes", "No"] },
-    { id: "h_joint", label: "Do you have a bone, joint, muscle, ligament or tendon problem that could get worse if you're more active?", kind: "one", options: ["Yes", "No"] },
-    { id: "h_supervised", label: "Has a doctor ever said you should only exercise under medical supervision?", kind: "one", options: ["Yes", "No"] },
-    { id: "h_pregnant", label: "Are you pregnant, or have you had a baby in the last 12 months?", kind: "one", options: ["Yes", "No"] },
+    { id: "h_heart", label: "Has a doctor ever told you that you have a heart condition or high blood pressure?", kind: "one", options: ["Yes", "No"], more: "Please tell us more: what were you told, when, and do you take anything for it?" },
+    { id: "h_chest", label: "Do you feel pain in your chest at rest, during daily activities, or when you exercise?", kind: "one", options: ["Yes", "No"], more: "Please tell us more: when does it happen, and has a doctor looked at it?" },
+    { id: "h_dizzy", label: "In the last 12 months, have you lost your balance because of dizziness, or lost consciousness?", kind: "one", options: ["Yes", "No"], more: "Please tell us more: what happened, and how often?" },
+    { id: "h_chronic", label: "Have you been diagnosed with any other ongoing medical condition (for example diabetes, asthma, arthritis, osteoporosis, cancer)?", kind: "one", options: ["Yes", "No"], more: "Please tell us more: which condition(s), and since when?" },
+    { id: "h_meds", label: "Are you taking prescribed medication for an ongoing medical condition?", kind: "one", options: ["Yes", "No"], more: "Please tell us more: which medication(s), and what are they for?" },
+    { id: "h_joint", label: "Do you have a bone, joint, muscle, ligament or tendon problem that could get worse if you're more active?", kind: "one", options: ["Yes", "No"], more: "Please tell us more: where, what happened, and what makes it worse?" },
+    { id: "h_supervised", label: "Has a doctor ever said you should only exercise under medical supervision?", kind: "one", options: ["Yes", "No"], more: "Please tell us more: what did your doctor say?" },
+    { id: "h_pregnant", label: "Are you pregnant, or have you had a baby in the last 12 months?", kind: "one", options: ["Yes", "No"], more: "Please tell us more: how far along, or how old is your baby? Any complications?" },
     { id: "h_pelvic", label: "Do you have any pelvic floor or core symptoms? (choose any)", kind: "many", options: ["Leaking", "Heaviness or pressure", "Pelvic pain", "Ab separation (diastasis)", "None"] },
     { id: "h_injuries", label: "Past injuries or surgeries (what and when)", kind: "long" },
     { id: "h_pain", label: "Any pain right now? Where, and what makes it better or worse?", kind: "long" },
@@ -81,7 +81,7 @@ export const SECTIONS: Section[] = [
     { id: "medications", label: "Medications or supplements you take", kind: "long" },
     { id: "undiagnosed", label: "Any health concerns you're experiencing that haven't been looked at yet?", kind: "long" },
     { id: "h_family", label: "Family history of heart disease, stroke or diabetes?", kind: "long" },
-    { id: "h_smoke", label: "Do you smoke or vape?", kind: "one", options: ["Yes", "No", "I quit"] },
+    { id: "h_smoke", label: "Do you smoke or vape?", kind: "one", options: ["Yes", "No", "I quit"], more: "Please tell us more: what, and how much?" },
     { id: "h_doctor", label: "When did you last see your doctor for a check-up?", kind: "short" },
   ] },
   { title: "Life experiences", intro: "Share only what feels right. You can leave anything blank.", questions: [
@@ -112,14 +112,49 @@ export async function getOverview(memberId: string): Promise<{ answers: Answers;
 
 const blank = (v: unknown) => v == null || (Array.isArray(v) ? v.length === 0 : !String(v).trim() || /^n\/?a$/i.test(String(v).trim()));
 
-/** Her answers as plain text, by section (for Andrea and the coach). */
+export const HEALTH_TITLE = "Health history";
+export const HEALTH_INDEX = SECTIONS.findIndex((s) => s.title === HEALTH_TITLE);
+const isHealth = (s: Section) => s.title === HEALTH_TITLE;
+
+/** One answer as text, with her "tell us more" added after a Yes. */
+function answerText(a: Answers, q: Q): string {
+  const v = a[q.id];
+  const base = Array.isArray(v) ? v.join(", ") : String(v);
+  const more = "more" in q && q.more ? String(a[`${q.id}_more`] ?? "").trim() : "";
+  return more ? `${base} (${more})` : base;
+}
+
+/** Her Lifestyle Overview answers as plain text, by section (Health history is separate: see healthText). */
 export function overviewText(a: Answers): string {
-  return SECTIONS.map((s) => {
+  return SECTIONS.filter((s) => !isHealth(s)).map((s) => {
     const lines = s.questions
       .filter((q) => !blank(a[q.id]))
-      .map((q) => `- ${q.label.replace(/ \(.*\)$/, "")}: ${Array.isArray(a[q.id]) ? (a[q.id] as string[]).join(", ") : a[q.id]}`);
+      .map((q) => `- ${q.label.replace(/ \(.*\)$/, "")}: ${answerText(a, q)}`);
     return lines.length ? `${s.title}\n${lines.join("\n")}` : "";
   }).filter(Boolean).join("\n\n");
+}
+
+/** Her Health history answers as plain text. */
+export function healthText(a: Answers): string {
+  const sec = SECTIONS[HEALTH_INDEX];
+  return sec.questions
+    .filter((q) => !blank(a[q.id]))
+    .map((q) => `- ${q.label.replace(/ \(.*\)$/, "")}: ${answerText(a, q)}`)
+    .join("\n");
+}
+
+/** When she last saved her Health history (falls back to the overview's date for older saves). */
+export function healthUpdated(a: Answers | null | undefined, overviewUpdatedAt?: string): Date | null {
+  if (!healthHistoryDone(a)) return null;
+  const d = typeof a?.h_updated === "string" ? a.h_updated : overviewUpdatedAt;
+  return d ? new Date(d) : null;
+}
+
+/** Andrea asks members to update their Health history every 6 months. */
+export const HEALTH_REFRESH_DAYS = 182;
+export function healthDue(a: Answers | null | undefined, overviewUpdatedAt?: string, now = new Date()): boolean {
+  const d = healthUpdated(a, overviewUpdatedAt);
+  return !!d && now.getTime() - d.getTime() > HEALTH_REFRESH_DAYS * 86_400_000;
 }
 
 /** Did she share anything about hard life events? */
@@ -154,13 +189,14 @@ export function healthHistoryDone(a: Answers | null | undefined): boolean {
 /** How far she's got: a section counts as done once she has answered anything in it. `next` is the first section still empty. */
 export function overviewProgress(a: Answers | null | undefined): { done: number; total: number; next: number | null } {
   const filled = (v: unknown) => (Array.isArray(v) ? v.length > 0 : typeof v === "string" && v.trim() !== "");
-  const flags = SECTIONS.map((s) => s.questions.some((q) => filled(a?.[q.id])));
+  // Health history is its own form now, so it doesn't count here (it's treated as done).
+  const flags = SECTIONS.map((s) => isHealth(s) || s.questions.some((q) => filled(a?.[q.id])));
   const next = flags.indexOf(false);
-  return { done: flags.filter(Boolean).length, total: SECTIONS.length, next: next === -1 ? null : next };
+  return { done: flags.filter(Boolean).length - 1, total: SECTIONS.length - 1, next: next === -1 ? null : next };
 }
 
 /** Sections she may leave blank (sharing there is always optional). */
-const OPTIONAL_SECTIONS = ["Life experiences"];
+const OPTIONAL_SECTIONS = ["Life experiences", HEALTH_TITLE];
 
 /** The whole Lifestyle Overview is done: every section except the optional ones has an answer. */
 export function overviewComplete(a: Answers | null | undefined): { done: boolean; missing: string[] } {
@@ -173,7 +209,7 @@ export function overviewComplete(a: Answers | null | undefined): { done: boolean
 export function programPrereqsMissing(a: Answers | null | undefined, activeGoals: number): string[] {
   const out: string[] = [];
   const ov = overviewComplete(a);
-  if (!ov.done) out.push(`Lifestyle Overview (still to do: ${ov.missing.filter((t) => t !== "Health history").join(", ") || "nothing else"})`);
+  if (!ov.done) out.push(`Lifestyle Overview (still to do: ${ov.missing.join(", ")})`);
   if (!healthHistoryDone(a)) out.push("Health history questions");
   if (activeGoals < 1) out.push("Goals");
   return out;

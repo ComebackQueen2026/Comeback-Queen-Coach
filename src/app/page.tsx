@@ -8,7 +8,7 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import { signOut } from "./actions";
 import { shouldAskForPassword, snoozePasswordPrompt } from "./account/security";
 import { sendNoteToAndrea } from "./notes";
-import { getOverview, healthHistoryDone, overviewProgress } from "@/lib/overview";
+import { getOverview, healthDue, healthHistoryDone, overviewProgress } from "@/lib/overview";
 
 export const dynamic = "force-dynamic";
 
@@ -104,6 +104,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
       {health === "saved" && <p className="card" role="status">Thank you! Your Health history is saved.</p>}
       {!healthDone && (
         <p className="resume"><Link href="/health">🩺 Please answer your <b>Health history</b> (about 3 minutes). It keeps you safe before your fitness test. <b>Start →</b></Link></p>
+      )}
+      {healthDone && healthDue(overview?.answers, overview?.updated_at) && (
+        <p className="resume"><Link href="/health">🩺 It’s been 6 months! Please take 3 minutes to <b>update your Health history</b>, even if nothing has changed. <b>Update →</b></Link></p>
       )}
       <nav className="quick" aria-label="My pages">
         <Link href="/plan">Plan my week</Link>

@@ -3,7 +3,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { supabaseAdmin } from "./supabase/admin";
 import type { Member } from "./members";
 import { getGoals, goalsText } from "./goals";
-import { getOverview, healthFlags, overviewText } from "./overview";
+import { getOverview, healthFlags, healthText, overviewText } from "./overview";
 import { fitnessTests, summarize } from "./fitness";
 import { EXERCISES, WORKOUTS } from "./exercises";
 import { getLogs } from "./workoutlog";
@@ -62,6 +62,7 @@ export async function draftProgram(m: Member, p: CustomProgram | null): Promise<
     tests.start && `Starting fitness test: ${summarize(tests.start.results)}`,
     tests.retest && `Week 4 retest: ${summarize(tests.retest.results)}`,
     flags.length && `HEALTH SCREENING FLAGS: ${flags.join("; ")}`,
+    overview && `Health history:\n${healthText(overview.answers)}`,
     overview && `Lifestyle Overview:\n${overviewText(overview.answers)}`,
     logs?.length && `Her workout log with Andrea (newest first; build on what she has already done):\n${logs.slice(0, 6).map((l) => `${l.session_date}${l.title ? ` · ${l.title}` : ""}\n${l.content.slice(0, 2000)}`).join("\n\n")}`,
   ].filter(Boolean).join("\n\n");

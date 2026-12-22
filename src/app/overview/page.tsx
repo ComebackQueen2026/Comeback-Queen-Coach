@@ -1,22 +1,24 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { comeback, currentMember } from "@/lib/members";
-import { SECTIONS, getOverview } from "@/lib/overview";
+import { SECTIONS, HEALTH_INDEX, getOverview, healthDue, healthUpdated } from "@/lib/overview";
 import { saveOverview } from "./actions";
 import { VoiceTip } from "@/components/Voice";
 
 export const dynamic = "force-dynamic";
 
-const HEALTH = SECTIONS.findIndex((s) => s.title === "Health history");
+const HEALTH = HEALTH_INDEX;
 
 export default async function Overview({ searchParams }: { searchParams: Promise<{ error?: string; saved?: string; part?: string }> }) {
   const { error, saved, part } = await searchParams;
   const healthOnly = part === "health";
-  const shown = SECTIONS.map((s, i) => ({ s, i })).filter(({ i }) => !healthOnly || i === HEALTH);
+  const shown = SECTIONS.map((s, i) => ({ s, i })).filter(({ i }) => (healthOnly ? i === HEALTH : i !== HEALTH));
   const member = await currentMember();
   if (!member) redirect("/");
   const existing = await getOverview(member.id);
   const a = existing?.answers ?? {};
+  const updated = healthUpdated(a, existing?.updated_at);
+  const due = healthDue(a, existing?.updated_at);
   const val = (id: string) => (typeof a[id] === "string" ? (a[id] as string) : "");
   const has = (id: string, o: string) => (Array.isArray(a[id]) ? (a[id] as string[]).includes(o) : a[id] === o);
 
@@ -27,7 +29,10 @@ export default async function Overview({ searchParams }: { searchParams: Promise
       {healthOnly ? (
         <div className="card">
           <p>These questions keep you safe as you get more active, and every member answers them before their fitness test and custom program. It takes about 3 minutes.</p>
-          <p className="note">Your answers are private: only you, Andrea and your coach can see them. They’re also part of your <Link href="/overview">Lifestyle Overview</Link>, so you only answer them once.</p>
+          <p>If you answer <b>Yes</b> to a question, a box opens so you can tell us a little more.</p>
+          <p className="note">Your answers are private: only you, Andrea and your coach can see them. Please come back and update this every 6 months, or any time something changes. We’ll remind you.</p>
+          {updated && <p className="note">Last updated {updated.toLocaleDateString("en-CA", { month: "long", day: "numeric", year: "numeric", timeZone: "America/Toronto" })}.</p>}
+          {due && <p className="err" role="status">It’s been 6 months. Please check your answers and tap Save, even if nothing changed.</p>}
         </div>
       ) : (<>
       <div className="card">
@@ -35,7 +40,7 @@ export default async function Overview({ searchParams }: { searchParams: Promise
         <p>There are no right or wrong answers, and this is a judgment-free space. The more honest you can be, the better your coach and Andrea can support you. <strong>Skip anything you’d rather not answer.</strong> </p>
         <p><strong>No need to do it all at once.</strong> 5 minutes here, 5 minutes there is perfect. Tap <strong>Save my progress</strong> at the end of any section, and next time you’ll pick up right where you left off.</p>
         <p className="note">Your answers are private: only you, Andrea and your coach can see them. Your coach uses them to understand your life, and won’t bring up personal details unless you do.</p>
-        <p><strong>Your Health history is part of this form</strong> (section {HEALTH + 1} of {SECTIONS.length}). <Link href="/health">Jump straight to it</Link>.</p>
+        <p><strong>Your Health history is its own short form</strong> (about 3 minutes). <Link href="/health">Open my Health history</Link>.</p>
       </div></>)}
       {error && <p className="err" role="alert">Sorry, that didn’t save. Please try again.</p>}
       {saved && <p className="card" role="status">Saved! Well done. Keep going with the next section, or come back any time and pick up right here.</p>}
@@ -74,6 +79,12 @@ export default async function Overview({ searchParams }: { searchParams: Promise
                         </label>
                       ))}
                     </div>
+                    {"more" in q && q.more && (
+                      <div className="more">
+                        <label htmlFor={`${q.id}_more`}>{q.more}</label>
+                        <textarea id={`${q.id}_more`} name={`${q.id}_more`} rows={2} defaultValue={val(`${q.id}_more`)} />
+                      </div>
+                    )}
                   </div>
                 )}
               </div>

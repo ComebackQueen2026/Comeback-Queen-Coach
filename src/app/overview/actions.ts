@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { currentMember } from "@/lib/members";
 import { supabaseAdmin } from "@/lib/supabase/admin";
-import { SECTIONS, getOverview, type Answers } from "@/lib/overview";
+import { SECTIONS, HEALTH_TITLE, getOverview, type Answers } from "@/lib/overview";
 
 /** After any change, refresh every page so she sees it right away (no sign-out needed). */
 const fresh = () => revalidatePath("/", "layout");
@@ -22,7 +22,10 @@ export async function saveOverview(form: FormData) {
     for (const q of s.questions) {
       if (q.kind === "many") answers[q.id] = form.getAll(q.id).map(String).filter((v) => q.options.includes(v));
       else answers[q.id] = String(form.get(q.id) ?? "").slice(0, 3000);
+      // "Tell us more" after a Yes (kept only when the answer is Yes).
+      if ("more" in q && q.more) answers[`${q.id}_more`] = answers[q.id] === "Yes" ? String(form.get(`${q.id}_more`) ?? "").slice(0, 3000) : "";
     }
+    if (s.title === HEALTH_TITLE) answers.h_updated = new Date().toISOString();
   }
   const { error } = await supabaseAdmin()
     .from("lifestyle_overviews")
@@ -33,6 +36,10 @@ export async function saveOverview(form: FormData) {
   }
   if (form.get("then") === "health") redirect("/?health=saved");
   const then = String(form.get("then") ?? "");
-  if (/^s\d+$/.test(then)) redirect(`/overview?saved=1#s${Number(then.slice(1)) + 1}`);
+  if (/^s\d+$/.test(then)) {
+    let next = Number(then.slice(1)) + 1;
+    if (SECTIONS[next]?.title === HEALTH_TITLE) next++; // Health history is its own page
+    redirect(`/overview?saved=1#s${next}`);
+  }
   redirect(form.get("then") === "fitness" ? "/fitness?overview=1" : "/?overview=saved");
 }

@@ -163,3 +163,7 @@ details>summary::-webkit-details-marker{display:none}
 .sortbar a.on{background:var(--berry);color:#fff;border-color:var(--berry)}
 .msg.andrea{background:#fff3ea;border:2px solid #f28c38}
 .msg.andrea .who{color:#b8560f}
+
+/* Health history: "tell us more" box opens after a Yes */
+.q .more { display: none; margin-top: 8px; }
+.q:has(input[value="Yes"]:checked) .more { display: block; }

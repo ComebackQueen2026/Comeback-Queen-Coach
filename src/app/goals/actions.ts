@@ -24,8 +24,8 @@ export async function addGoal(form: FormData) {
   const m = await me();
   const kind = s(form, "kind") as GoalKind;
   const title = s(form, "title", 200);
-  if (!KINDS.includes(kind) || !title) redirect("/goals?e=missing");
   const date = s(form, "target_date", 10);
+  if (!KINDS.includes(kind) || !title || !/^\d{4}-\d{2}-\d{2}$/.test(date)) redirect("/goals?e=missing");
   await supabaseAdmin().from("goals").insert({
     member_id: m.id, kind, title, measure: s(form, "measure"), why: s(form, "why"),
     target_date: /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : null,
@@ -58,4 +58,14 @@ export async function setGoalStatus(form: FormData) {
   if (status === "remove") await db.delete().eq("id", id).eq("member_id", m.id);
   else if (["active", "done", "paused"].includes(status)) await db.update({ status, updated_at: new Date().toISOString() }).eq("id", id).eq("member_id", m.id);
   redirect("/goals");
+}
+
+export async function setGoalDate(form: FormData) {
+  fresh();
+  const m = await me();
+  const id = Number(form.get("id"));
+  const date = s(form, "target_date", 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) redirect("/goals");
+  const { data: g } = await supabaseAdmin().from("goals").update({ target_date: date, updated_at: new Date().toISOString() }).eq("id", id).eq("member_id", m.id).select("kind").maybeSingle();
+  redirect(`/goals?saved=date#${g?.kind ?? ""}`);
 }

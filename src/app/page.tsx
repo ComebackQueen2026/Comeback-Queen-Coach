@@ -10,6 +10,9 @@ import { shouldAskForPassword, snoozePasswordPrompt } from "./account/security";
 import { sendNoteToAndrea } from "./notes";
 import { getOverview, healthDue, healthHistoryDone, overviewProgress } from "@/lib/overview";
 
+/** Andrea's PunchPass (Gold and Premium only). Members sign in there with their PunchPass account. */
+const PUNCHPASS = "https://comebackqueen.punchpass.com/classes";
+
 export const dynamic = "force-dynamic";
 
 const TIER = { silver: "Silver", gold: "Gold", premium: "Premium" } as const;
@@ -120,6 +123,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
         {member.tier !== "silver" && <Link href="/program">My program</Link>}
         {member.tier !== "silver" && <Link href="/session">Book a session</Link>}
         {member.tier !== "silver" && <Link href="/workouts">My workouts</Link>}
+        {member.tier !== "silver" && <a href={PUNCHPASS} target="_blank" rel="noopener noreferrer">Workout videos</a>}
         <a href="#more">More ↓</a>
       </nav>
       <aside className="side" id="more">
@@ -146,6 +150,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
         {member.tier !== "silver" && <Link className="btn ghost" href="/program">My custom program</Link>}
         {member.tier !== "silver" && <Link className="btn ghost" href="/session">Book a private session</Link>}
         {member.tier !== "silver" && <Link className="btn ghost" href="/workouts">My workouts with Andrea</Link>}
+        {member.tier !== "silver" && <a className="btn ghost" href={PUNCHPASS} target="_blank" rel="noopener noreferrer">🎥 Workout videos (PunchPass)</a>}
         <Link className="btn ghost" href="/fitness">{week >= 4 ? "My fitness test (Week 4 retest)" : "My fitness test"}</Link>
         <Link className="btn ghost" href="/exercises">Exercise Directory</Link>
         <InstallApp />

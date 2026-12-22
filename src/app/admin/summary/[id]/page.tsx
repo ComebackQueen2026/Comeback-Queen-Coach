@@ -6,6 +6,7 @@ import { isAdmin, todayToronto, type Member } from "@/lib/members";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { weeklySummary } from "@/lib/summary";
 import { MOBILITY, TESTS, best, fitnessTests, fmt } from "@/lib/fitness";
+import { avatarUrl, avatarVersions } from "@/lib/avatar";
 import { getOverview, overviewText, healthText, healthFlags, healthUpdated, healthDue } from "@/lib/overview";
 import { getGoals, goalsText } from "@/lib/goals";
 import { habitsText } from "@/lib/habits";
@@ -27,10 +28,11 @@ export default async function Summary({ params, searchParams }: { params: Promis
   const s = tests.start?.results;
   const r = tests.retest?.results;
 
+  const photo = avatarUrl(m.id, await avatarVersions());
   return (
     <main className="narrow">
       <p><Link href="/admin">← Members</Link></p>
-      <h2>{m.first_name || m.email}</h2>
+      <h2 className="hello">{photo && <img src={photo} alt="" className="avatar big" />}{m.first_name || m.email}</h2>
       <p className={`pill tier-${m.tier}`} style={{ textTransform: "capitalize" }}>{m.tier}</p>
       {m.tier !== "silver" && (
         <div className="card">

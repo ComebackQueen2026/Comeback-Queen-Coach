@@ -9,6 +9,7 @@ import { signOut } from "./actions";
 import { shouldAskForPassword, snoozePasswordPrompt } from "./account/security";
 import { sendNoteToAndrea } from "./notes";
 import { GOLD_PASS_STEPS, getGoldPass } from "@/lib/goldpass";
+import { avatarUrl, avatarVersions } from "@/lib/avatar";
 import { getOverview, healthDue, healthHistoryDone, overviewProgress } from "@/lib/overview";
 
 /** Andrea's PunchPass (Gold and Premium only). Members sign in there with their PunchPass account. */
@@ -90,6 +91,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
 
   const prog = overview ? overviewProgress(overview.answers) : null;
   const healthDone = healthHistoryDone(overview?.answers);
+  const photo = avatarUrl(member.id, await avatarVersions().catch(() => ({})));
   const goldPass = member.tier !== "silver" ? await getGoldPass().catch(() => "") : "";
   const askPassword = await shouldAskForPassword();
   return (
@@ -130,7 +132,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
         <a href="#more">More ↓</a>
       </nav>
       <aside className="side" id="more">
-        <h2>Hi {member.first_name || royal(member)}</h2>
+        <h2 className="hello">{photo ? <Link href="/account#photo"><img src={photo} alt="My photo" className="avatar big" /></Link> : null}Hi {member.first_name || royal(member)}</h2>
+        {!photo && <p className="note"><Link href="/account#photo">📷 Add your photo</Link></p>}
         <p className={`pill tier-${member.tier}`}>{TIER[member.tier]} member</p>
         <p>{week === 0 ? "Your program starts soon." : week >= 5 ? "You've finished your 4 weeks. Keep going with your Comeback Plan." : `You're in Week ${week} of 4.`}</p>
         {member.tier !== "silver" && (

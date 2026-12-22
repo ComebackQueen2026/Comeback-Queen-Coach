@@ -5,6 +5,7 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import ConfirmButton from "./confirm";
 import WelcomeButton from "./welcome-button";
 import { getGoldPass } from "@/lib/goldpass";
+import { avatarUrl, avatarVersions } from "@/lib/avatar";
 import { saveGoldPassAction, sessionStatus, noteDone, saveMember, setActive, markSeenAction, setKingAction } from "./actions";
 import { getSeen, newSince } from "@/lib/adminseen";
 
@@ -34,6 +35,7 @@ const DONE: Record<string, string> = {
 export default async function Admin({ searchParams }: { searchParams: Promise<{ done?: string; sort?: string }> }) {
   const { done, sort: sortParam } = await searchParams;
   const goldPass = await getGoldPass();
+  const avatars = await avatarVersions();
   const sort = SORTS.some((s) => s.key === sortParam) ? sortParam! : "new";
   if (!(await isAdmin())) redirect("/");
   const db = supabaseAdmin();
@@ -192,7 +194,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
         {[...members].sort((a, b) => Number(b.active) - Number(a.active) || byChoice(a, b)).map((m) => (
           <div key={m.id} className={`mem tier-${m.tier}${news.has(m.id) ? " hasnew" : ""}`}>
             <div className="memtop">
-              <strong>{[m.first_name, m.last_name].filter(Boolean).join(" ") || "No name"}{!m.active && " (removed)"}</strong>
+              <span className="hello">{avatarUrl(m.id, avatars) && <img src={avatarUrl(m.id, avatars)} alt="" className="avatar" />}<strong>{[m.first_name, m.last_name].filter(Boolean).join(" ") || "No name"}{!m.active && " (removed)"}</strong></span>
               <span className={`pill tier-${m.tier}`}>{m.tier}{kings.has(m.id) ? " · King 👑" : ""}</span>
             </div>
             <div className="email note">{m.email}</div>

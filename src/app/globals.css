@@ -200,3 +200,10 @@ details>summary::-webkit-details-marker{display:none}
 .plancard .months li { grid-template-columns: 1fr; text-align: center; border-top: 5px solid #f28c38; }
 .plancard .months li b { font-size: 18px; }
 .plancard .steps li { background: #fbeef3; border-radius: 10px; padding: 10px 12px; margin: 6px 0; }
+
+/* Profile photo */
+.avatar { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; border: 3px solid #fff; box-shadow: 0 0 0 2px #d9598a; flex: none; }
+.avatar.big { width: 96px; height: 96px; }
+.avatar.empty { display: inline-flex; align-items: center; justify-content: center; background: #fbeef3; color: #b83060; font-weight: bold; font-size: 34px; }
+.myphoto { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+.hello { display: flex; align-items: center; gap: 12px; }

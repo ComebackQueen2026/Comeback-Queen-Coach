@@ -25,7 +25,7 @@ const DONE: Record<string, string> = {
   added: "Member added.",
   updated: "Member updated.",
   welcomed: "Done. Their welcome email is on its way.",
-  goldpass: "✅ Gold pass link saved. Gold members now get it in their welcome email and see it in their app.",
+  goldpass: "✅ Gold pass link saved. Gold and Premium members now get it in their welcome email and see it in their app.",
   "goldpass-bad": "That link didn't look right. It should start with https://comebackqueen.punchpass.com/",
   "added-no-email": "Member added. The welcome email couldn’t be sent yet (the email sender isn’t set up), so send them the link yourself for now.",
   "no-email": "The welcome email couldn’t be sent (the email sender isn’t set up yet).",
@@ -97,7 +97,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
       {done && DONE[done] && <p className="card" role="status">{DONE[done]}</p>}
       <form action={saveGoldPassAction} className="card" id="goldpass">
         <h3>🎥 Gold PunchPass pass (private link)</h3>
-        <p className="note">Paste your hidden $0 Gold pass link here once. Only Gold members see it: in their welcome email and in their app. It never goes on a public page.</p>
+        <p className="note">Paste your hidden $0 Gold pass link here once. Only Gold and Premium members see it: in their welcome email and in their app. It never goes on a public page.</p>
         <input name="url" type="url" defaultValue={goldPass} placeholder="https://comebackqueen.punchpass.com/catalogs/purchase/pass/…" data-novoice />
         <button className="go small">Save the link</button>
       </form>

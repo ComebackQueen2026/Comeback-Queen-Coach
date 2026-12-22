@@ -90,7 +90,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
 
   const prog = overview ? overviewProgress(overview.answers) : null;
   const healthDone = healthHistoryDone(overview?.answers);
-  const goldPass = member.tier === "gold" ? await getGoldPass().catch(() => "") : "";
+  const goldPass = member.tier !== "silver" ? await getGoldPass().catch(() => "") : "";
   const askPassword = await shouldAskForPassword();
   return (
     <main className="app">
@@ -153,7 +153,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
         {member.tier !== "silver" && <Link className="btn ghost" href="/session">Book a private session</Link>}
         {member.tier !== "silver" && <Link className="btn ghost" href="/workouts">My workouts with Andrea</Link>}
         {member.tier !== "silver" && <a className="btn ghost" href={PUNCHPASS} target="_blank" rel="noopener noreferrer">🎥 Workout videos (PunchPass)</a>}
-        {member.tier === "gold" && goldPass && (
+        {member.tier !== "silver" && goldPass && (
           <details className="card">
             <summary>🎥 First time? Unlock your workout videos</summary>
             <ol className="note steps">{GOLD_PASS_STEPS.map((x) => <li key={x}>{x}</li>)}</ol>

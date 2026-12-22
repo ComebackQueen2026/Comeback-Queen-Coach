@@ -37,7 +37,7 @@ export function welcomeEmail(firstName: string, tier: string, king = false, to =
     <p style="font-size:15px;line-height:1.5;margin-top:20px"><strong>Put your coach on your phone</strong> (so she's one tap away):</p>
     <p style="font-size:14px;color:#7d5a69;line-height:1.55;margin:6px 0"><strong>iPhone:</strong> open the app in Safari. Tap the Share button (the little square with an arrow pointing up, at the bottom). Slide up and tap "Add to Home Screen". Tap "Add".</p>
     <p style="font-size:14px;color:#7d5a69;line-height:1.55;margin:6px 0"><strong>Android (Samsung, Pixel and others):</strong> open the app in Chrome. Tap the three little dots at the top right. Tap "Add to Home screen" (or "Install app"). Tap "Add".</p>
-    ${tier === "gold" && goldPass ? `<div style="background:#fff6ee;border-radius:12px;padding:16px 18px;margin-top:22px">
+    ${(tier === "gold" || tier === "premium") && goldPass ? `<div style="background:#fff6ee;border-radius:12px;padding:16px 18px;margin-top:22px">
       <p style="font-size:16px;line-height:1.5;margin:0 0 8px"><strong>🎥 Unlock your workout videos (one time only)</strong></p>
       <ol style="font-size:15px;line-height:1.55;margin:0 0 12px;padding-left:20px">${GOLD_PASS_STEPS.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>
       <p style="text-align:center;margin:12px 0 4px"><a href="${esc(goldPass)}" style="background:#f28c38;color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:999px;display:inline-block">Get my Gold pass</a></p>
@@ -48,7 +48,7 @@ export function welcomeEmail(firstName: string, tier: string, king = false, to =
     <p style="font-size:13px;color:#f28c38;letter-spacing:2px;text-align:center;margin-top:24px">RECOVER · REVIVE · RISE</p>
   </div>
 </div>`;
-  const text = `Welcome, ${firstName || R}\n\nYour comeback starts now, and you don't have to do it alone.\n\n${tierLine}\n\n${tier === "gold" && goldPass ? `Unlock your workout videos (one time only):\n${GOLD_PASS_STEPS.map((x, i) => `${i + 1}. ${x}`).join("\n")}\nYour Gold pass: ${goldPass}\n\n` : ""}${oneTap ? `To meet your coach, open this link and tap the button. No code and no password needed:\n${url}` : `To meet your coach, go to ${url}, enter this email address, and we'll send you a sign-in code. No password needed.`}\n\nI'm so glad you're here.\nAndrea\n\nQuestions? Reply to this email or reach me at ${CONTACT_EMAIL}${CONTACT_PHONE ? ` or ${CONTACT_PHONE}` : ""}. comebackqueen.ca`;
+  const text = `Welcome, ${firstName || R}\n\nYour comeback starts now, and you don't have to do it alone.\n\n${tierLine}\n\n${(tier === "gold" || tier === "premium") && goldPass ? `Unlock your workout videos (one time only):\n${GOLD_PASS_STEPS.map((x, i) => `${i + 1}. ${x}`).join("\n")}\nYour Gold pass: ${goldPass}\n\n` : ""}${oneTap ? `To meet your coach, open this link and tap the button. No code and no password needed:\n${url}` : `To meet your coach, go to ${url}, enter this email address, and we'll send you a sign-in code. No password needed.`}\n\nI'm so glad you're here.\nAndrea\n\nQuestions? Reply to this email or reach me at ${CONTACT_EMAIL}${CONTACT_PHONE ? ` or ${CONTACT_PHONE}` : ""}. comebackqueen.ca`;
   return { subject, html, text };
 }
 
@@ -56,7 +56,7 @@ export function welcomeEmail(firstName: string, tier: string, king = false, to =
 export async function sendWelcome(to: string, firstName: string, tier: string, king = false): Promise<boolean> {
   const key = process.env.RESEND_API_KEY;
   if (!key) return false;
-  const { subject, html, text } = welcomeEmail(firstName, tier, king, to, tier === "gold" ? await getGoldPass().catch(() => "") : "");
+  const { subject, html, text } = welcomeEmail(firstName, tier, king, to, tier === "gold" || tier === "premium" ? await getGoldPass().catch(() => "") : "");
   const { error } = await new Resend(key).emails.send({
     from: process.env.EMAIL_FROM || "Comeback Queen <coach@comebackqueen.ca>",
     replyTo: process.env.EMAIL_REPLY_TO || CONTACT_EMAIL,

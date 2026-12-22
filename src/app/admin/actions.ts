@@ -5,6 +5,7 @@ import { markSeen } from "@/lib/adminseen";
 import { isAdmin, kingIds, setKing } from "@/lib/members";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { sendWelcome } from "@/lib/welcome";
+import { setGoldPass, validGoldPass } from "@/lib/goldpass";
 import { redirect } from "next/navigation";
 
 /** After any change, refresh every page so she sees it right away (no sign-out needed). */
@@ -94,4 +95,13 @@ export async function setKingAction(form: FormData) {
   if (!(await isAdmin())) redirect("/");
   await setKing(String(form.get("id")), form.get("king") === "true");
   redirect("/admin#members");
+}
+
+export async function saveGoldPassAction(form: FormData) {
+  fresh();
+  await guard();
+  const url = String(form.get("url") ?? "").trim();
+  if (url && !validGoldPass(url)) redirect("/admin?done=goldpass-bad#goldpass");
+  await setGoldPass(url);
+  redirect("/admin?done=goldpass#goldpass");
 }

@@ -4,7 +4,8 @@ import { daysAgoIso, isAdmin, kingIds, programWeek, todayToronto, type Member } 
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import ConfirmButton from "./confirm";
 import WelcomeButton from "./welcome-button";
-import { sessionStatus, noteDone, saveMember, setActive, markSeenAction, setKingAction } from "./actions";
+import { getGoldPass } from "@/lib/goldpass";
+import { saveGoldPassAction, sessionStatus, noteDone, saveMember, setActive, markSeenAction, setKingAction } from "./actions";
 import { getSeen, newSince } from "@/lib/adminseen";
 
 export const dynamic = "force-dynamic";
@@ -24,12 +25,15 @@ const DONE: Record<string, string> = {
   added: "Member added.",
   updated: "Member updated.",
   welcomed: "Done. Their welcome email is on its way.",
+  goldpass: "✅ Gold pass link saved. Gold members now get it in their welcome email and see it in their app.",
+  "goldpass-bad": "That link didn't look right. It should start with https://comebackqueen.punchpass.com/",
   "added-no-email": "Member added. The welcome email couldn’t be sent yet (the email sender isn’t set up), so send them the link yourself for now.",
   "no-email": "The welcome email couldn’t be sent (the email sender isn’t set up yet).",
 };
 
 export default async function Admin({ searchParams }: { searchParams: Promise<{ done?: string; sort?: string }> }) {
   const { done, sort: sortParam } = await searchParams;
+  const goldPass = await getGoldPass();
   const sort = SORTS.some((s) => s.key === sortParam) ? sortParam! : "new";
   if (!(await isAdmin())) redirect("/");
   const db = supabaseAdmin();
@@ -91,6 +95,12 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
           : "Add each buyer here so they can sign in. Adding an email that already exists updates that member."}</p>
       </div>
       {done && DONE[done] && <p className="card" role="status">{DONE[done]}</p>}
+      <form action={saveGoldPassAction} className="card" id="goldpass">
+        <h3>🎥 Gold PunchPass pass (private link)</h3>
+        <p className="note">Paste your hidden $0 Gold pass link here once. Only Gold members see it: in their welcome email and in their app. It never goes on a public page.</p>
+        <input name="url" type="url" defaultValue={goldPass} placeholder="https://comebackqueen.punchpass.com/catalogs/purchase/pass/…" data-novoice />
+        <button className="go small">Save the link</button>
+      </form>
       {notes.length > 0 && (
         <div className="card">
           <h3>Notes from your Gold and Premium members</h3>

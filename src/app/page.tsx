@@ -8,6 +8,7 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import { signOut } from "./actions";
 import { shouldAskForPassword, snoozePasswordPrompt } from "./account/security";
 import { sendNoteToAndrea } from "./notes";
+import { GOLD_PASS_STEPS, getGoldPass } from "@/lib/goldpass";
 import { getOverview, healthDue, healthHistoryDone, overviewProgress } from "@/lib/overview";
 
 /** Andrea's PunchPass (Gold and Premium only). Members sign in there with their PunchPass account. */
@@ -89,6 +90,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
 
   const prog = overview ? overviewProgress(overview.answers) : null;
   const healthDone = healthHistoryDone(overview?.answers);
+  const goldPass = member.tier === "gold" ? await getGoldPass().catch(() => "") : "";
   const askPassword = await shouldAskForPassword();
   return (
     <main className="app">
@@ -151,6 +153,13 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
         {member.tier !== "silver" && <Link className="btn ghost" href="/session">Book a private session</Link>}
         {member.tier !== "silver" && <Link className="btn ghost" href="/workouts">My workouts with Andrea</Link>}
         {member.tier !== "silver" && <a className="btn ghost" href={PUNCHPASS} target="_blank" rel="noopener noreferrer">🎥 Workout videos (PunchPass)</a>}
+        {member.tier === "gold" && goldPass && (
+          <details className="card">
+            <summary>🎥 First time? Unlock your workout videos</summary>
+            <ol className="note steps">{GOLD_PASS_STEPS.map((x) => <li key={x}>{x}</li>)}</ol>
+            <a className="btn go" href={goldPass} target="_blank" rel="noopener noreferrer">Get my Gold pass</a>
+          </details>
+        )}
         <Link className="btn ghost" href="/fitness">{week >= 4 ? "My fitness test (Week 4 retest)" : "My fitness test"}</Link>
         <Link className="btn ghost" href="/exercises">Exercise Directory</Link>
         <InstallApp />

@@ -167,3 +167,36 @@ details>summary::-webkit-details-marker{display:none}
 /* Health history: "tell us more" box opens after a Yes */
 .q .more { display: none; margin-top: 8px; }
 .q:has(input[value="Yes"]:checked) .more { display: block; }
+
+/* Comeback Plan */
+.plan { display: grid; gap: 14px; }
+.plancard { background: #fff; border-radius: 16px; padding: 18px 20px; border-left: 6px solid #f0cfdc; box-shadow: 0 1px 3px rgba(58,22,38,.08); }
+.plancard h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; color: #b83060; }
+.plancard ul, .plancard ol { margin: 6px 0 0; padding-left: 20px; }
+.plancard li { margin: 4px 0; line-height: 1.5; }
+.plancard.principle { border-left-color: #d9598a; }
+.plancard .badge { flex: none; width: 32px; height: 32px; border-radius: 50%; background: #d9598a; color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 15px; font-weight: bold; }
+.plancard.macro { border-left-color: #f28c38; background: #fff8f1; }
+.plancard .months { list-style: none; padding: 0; display: grid; gap: 8px; }
+.plancard .months li { display: grid; grid-template-columns: 90px 1fr; gap: 10px; align-items: start; padding: 10px 12px; background: #fff; border-radius: 10px; border: 1px solid #f7d9c2; }
+.plancard .months b { color: #f28c38; }
+.plancard.micro { border-left-color: #b83060; }
+.plancard .steps { list-style: none; padding: 0; }
+.plancard .steps li { display: flex; gap: 8px; }
+.plancard .steps .box { color: #b83060; }
+.plancard.support { border-left-color: #7d5a69; }
+.plancard.note { background: #fbeef3; font-style: italic; }
+.plan .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.plan .tiles .plancard { border-left: none; border-top: 6px solid #d9598a; }
+.plan .tiles > :nth-child(5n+2) .plancard { border-top-color: #f28c38; }
+.plan .tiles > :nth-child(5n+2) .badge { background: #f28c38; }
+.plan .tiles > :nth-child(5n+3) .plancard { border-top-color: #b83060; }
+.plan .tiles > :nth-child(5n+3) .badge { background: #b83060; }
+.plan .tiles > :nth-child(5n+4) .plancard { border-top-color: #e9a23b; }
+.plan .tiles > :nth-child(5n+4) .badge { background: #e9a23b; }
+.plan .tiles > :nth-child(5n+5) .plancard { border-top-color: #c46a8e; }
+.plan .tiles > :nth-child(5n+5) .badge { background: #c46a8e; }
+.plancard .months { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+.plancard .months li { grid-template-columns: 1fr; text-align: center; border-top: 5px solid #f28c38; }
+.plancard .months li b { font-size: 18px; }
+.plancard .steps li { background: #fbeef3; border-radius: 10px; padding: 10px 12px; margin: 6px 0; }

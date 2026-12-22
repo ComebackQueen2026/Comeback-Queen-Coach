@@ -122,6 +122,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
         <Link href="/overview">Lifestyle Overview</Link>
         <Link href="/health">Health history</Link>
         <Link href="/exercises">Exercises</Link>
+        {member.tier !== "silver" && <Link href="/my-plan">My Comeback Plan</Link>}
         {member.tier !== "silver" && <Link href="/program">My program</Link>}
         {member.tier !== "silver" && <Link href="/session">Book a session</Link>}
         {member.tier !== "silver" && <Link href="/workouts">My workouts</Link>}
@@ -149,6 +150,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
         <Link className="btn ghost" href="/habits">Tiny Habits</Link>
         <Link className="btn ghost" href="/goals">My goals</Link>
         <Link className="btn ghost" href="/vision">My vision board</Link>
+        {member.tier !== "silver" && <Link className="btn ghost" href="/my-plan">🗺️ My Comeback Plan</Link>}
         {member.tier !== "silver" && <Link className="btn ghost" href="/program">My custom program</Link>}
         {member.tier !== "silver" && <Link className="btn ghost" href="/session">Book a private session</Link>}
         {member.tier !== "silver" && <Link className="btn ghost" href="/workouts">My workouts with Andrea</Link>}

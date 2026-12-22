@@ -111,6 +111,32 @@ export async function sendProgramReady(to: string, firstName: string, king = fal
   return !error;
 }
 
+/**
+ * Tells her that her Comeback Plan is in the app. On purpose it says nothing personal
+ * (someone else may see her inbox), so the details stay behind her sign-in.
+ */
+export async function sendPlanReady(to: string, firstName: string, king = false): Promise<boolean> {
+  const key = process.env.RESEND_API_KEY;
+  if (!key) return false;
+  const name = firstName ? esc(firstName) : king ? "King" : "Queen";
+  const url = `${appUrl()}/my-plan`;
+  const { error } = await new Resend(key).emails.send({
+    from: process.env.EMAIL_FROM || "Comeback Queen <coach@comebackqueen.ca>",
+    replyTo: process.env.EMAIL_REPLY_TO || CONTACT_EMAIL,
+    to,
+    subject: "Something from Andrea is waiting in your app",
+    html: `<div style="background:#fbeef3;padding:32px 16px;font-family:Helvetica,Arial,sans-serif;color:#3a1626"><div style="max-width:520px;margin:0 auto;background:#fff;border-radius:16px;padding:28px;border-top:6px solid #d9598a">
+<h1 style="font-family:Georgia,serif;font-weight:normal;color:#b83060;font-size:26px;margin:0 0 14px">Hi ${name}</h1>
+<p style="font-size:16px;line-height:1.55">I've put something together just for you. It's waiting in your app.</p>
+<p style="text-align:center;margin:24px 0"><a href="${url}" style="background:#b83060;color:#fff;text-decoration:none;font-weight:bold;padding:14px 26px;border-radius:999px;display:inline-block">Open my app</a></p>
+<p style="font-size:16px;line-height:1.55">Andrea</p>
+<p style="font-size:13px;color:#f28c38;letter-spacing:2px;text-align:center;margin-top:24px">RECOVER · REVIVE · RISE</p></div></div>`,
+    text: `Hi ${firstName || (king ? "King" : "Queen")}\n\nI've put something together just for you. It's waiting in your app: ${url}\n\nAndrea`,
+  });
+  if (error) console.error("plan email error", error.message);
+  return !error;
+}
+
 /** Starts every personal note from Andrea in the chat, so the app shows it as from her. */
 export const ANDREA_NOTE = "💌 A note from Andrea:";
 

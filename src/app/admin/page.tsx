@@ -90,6 +90,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
     <main className="wide">
       <div>
         <h2>Members</h2>
+        <p><Link href="/admin/plan/sample">🗺️ Try a Comeback Plan with a made-up client</Link></p>
         <p className="note">{process.env.SQUARESPACE_API_KEY
           ? "Buyers from your Squarespace store are added automatically within 15 minutes and get their welcome email. You can also add someone by hand below."
           : "Add each buyer here so they can sign in. Adding an email that already exists updates that member."}</p>
@@ -208,6 +209,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
               {sort === "signin" && <>{" · "}{lastIn.get(m.email) ? `signed in ${new Date(lastIn.get(m.email)!).toLocaleDateString("en-CA", { timeZone: "America/Toronto", month: "short", day: "numeric" })}` : "never signed in"}</>}
             </div>
             <Link className="btn ghost" href={`/admin/summary/${m.id}`}>{m.tier === "silver" ? "Overview, goals + fitness" : "Weekly summary, overview, goals + fitness"}</Link>
+            {m.tier !== "silver" && <Link className="btn ghost" href={`/admin/plan/${m.id}`}>🗺️ Comeback Plan</Link>}
             {m.tier !== "silver" && <Link className="btn ghost" href={`/admin/program/${m.id}`}>Custom program</Link>}
             {m.tier !== "silver" && <Link className="btn ghost" href={`/admin/log/${m.id}`}>Workout log</Link>}
             <form action={setActive}>

@@ -54,6 +54,7 @@ export default async function Summary({ params, searchParams }: { params: Promis
       <div className="card">
         <h3>Goals</h3>
         {goals.length ? <div className="summary">{goalsText(goals)}</div> : <p className="note">No goals set yet.</p>}
+        {m.tier !== "silver" && <Link className="btn ghost" href={`/admin/plan/${m.id}`}>🗺️ Comeback Plan</Link>}
         {m.tier !== "silver" && <Link className="btn ghost" href={`/admin/program/${m.id}`}>Custom program</Link>}
       </div>
       <div className="card">

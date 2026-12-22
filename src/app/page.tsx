@@ -125,7 +125,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
         {member.tier !== "silver" && <Link href="/program">My program</Link>}
         {member.tier !== "silver" && <Link href="/session">Book a session</Link>}
         {member.tier !== "silver" && <Link href="/workouts">My workouts</Link>}
-        {member.tier !== "silver" && <a href={PUNCHPASS} target="_blank" rel="noopener noreferrer">Workout videos</a>}
+        {member.tier !== "silver" && <a href={PUNCHPASS} target="_blank" rel="noopener noreferrer">Workout videos &amp; live classes</a>}
         <a href="#more">More ↓</a>
       </nav>
       <aside className="side" id="more">
@@ -152,7 +152,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
         {member.tier !== "silver" && <Link className="btn ghost" href="/program">My custom program</Link>}
         {member.tier !== "silver" && <Link className="btn ghost" href="/session">Book a private session</Link>}
         {member.tier !== "silver" && <Link className="btn ghost" href="/workouts">My workouts with Andrea</Link>}
-        {member.tier !== "silver" && <a className="btn ghost" href={PUNCHPASS} target="_blank" rel="noopener noreferrer">🎥 Workout videos (PunchPass)</a>}
+        {member.tier !== "silver" && <a className="btn ghost" href={PUNCHPASS} target="_blank" rel="noopener noreferrer">🎥 Workout videos and live class access</a>}
         {member.tier !== "silver" && goldPass && (
           <details className="card">
             <summary>🎥 First time? Unlock your workout videos</summary>

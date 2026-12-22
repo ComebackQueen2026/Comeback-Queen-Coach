@@ -23,5 +23,5 @@ export const GOLD_PASS_STEPS = [
   "Tap the button to open your Gold pass on PunchPass.",
   "It will say $0. That's right! You already paid when you joined.",
   "Sign in to PunchPass, or make your free PunchPass account, then finish the $0 checkout.",
-  "That's it. From now on, tap \"Workout videos\" in your app any time.",
+  "That's it. From now on, tap \"Workout videos and live class access\" in your app any time.",
 ];

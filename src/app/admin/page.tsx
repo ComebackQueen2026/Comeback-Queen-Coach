@@ -6,6 +6,8 @@ import ConfirmButton from "./confirm";
 import WelcomeButton from "./welcome-button";
 import { getGoldPass } from "@/lib/goldpass";
 import { avatarUrl, avatarVersions } from "@/lib/avatar";
+import { PLAN_TIERS } from "@/lib/comebackplan";
+import { healthHistoryDone, overviewComplete, type Answers } from "@/lib/overview";
 import { saveGoldPassAction, sessionStatus, noteDone, saveMember, setActive, markSeenAction, setKingAction } from "./actions";
 import { getSeen, newSince } from "@/lib/adminseen";
 
@@ -65,6 +67,25 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
   const orders = orderRows ?? [];
   const news = await newSince(members.filter((m) => m.active).map((m) => m.id), await getSeen());
   const kings = await kingIds();
+  // Comeback Plan starter: Gold and Premium members, with what they've filled in so far.
+  const planMembers = members.filter((m) => m.active && PLAN_TIERS.includes(m.tier));
+  const planIds = planMembers.map((m) => m.id);
+  const [{ data: ovRows }, { data: goalRows }] = planIds.length
+    ? await Promise.all([
+        db.from("lifestyle_overviews").select("member_id, answers").in("member_id", planIds),
+        db.from("goals").select("member_id").eq("status", "active").in("member_id", planIds),
+      ])
+    : [{ data: [] }, { data: [] }];
+  const ovBy = new Map((ovRows ?? []).map((r) => [r.member_id as string, r.answers as Answers]));
+  const hasGoals = new Set((goalRows ?? []).map((r) => r.member_id as string));
+  const planReady = (id: string) => {
+    const a = ovBy.get(id);
+    const miss: string[] = [];
+    if (!overviewComplete(a).done) miss.push("Lifestyle Overview");
+    if (!healthHistoryDone(a)) miss.push("Health history");
+    if (!hasGoals.has(id)) miss.push("goals");
+    return miss;
+  };
   // Last sign-in time per email, from Supabase Auth.
   const lastIn = new Map<string, string>();
   if (sort === "signin") {
@@ -92,12 +113,29 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
     <main className="wide">
       <div>
         <h2>Members</h2>
-        <p><Link href="/admin/plan/sample">🗺️ Try a Comeback Plan with a made-up client</Link></p>
         <p className="note">{process.env.SQUARESPACE_API_KEY
           ? "Buyers from your Squarespace store are added automatically within 15 minutes and get their welcome email. You can also add someone by hand below."
           : "Add each buyer here so they can sign in. Adding an email that already exists updates that member."}</p>
       </div>
       {done && DONE[done] && <p className="card" role="status">{DONE[done]}</p>}
+      {planMembers.length > 0 && (
+        <section className="card planbox" id="plans">
+          <h3>🗺️ Comeback Plans (Gold and Premium)</h3>
+          <p>Tap a name. Claude writes the plan from her Lifestyle Overview, Health history and goals, and you edit it.</p>
+          <ul className="planpick">
+            {planMembers.map((m) => {
+              const miss = planReady(m.id);
+              return (
+                <li key={m.id}>
+                  <Link className="btn ghost small" href={`/admin/plan/${m.id}`}>{[m.first_name, m.last_name].filter(Boolean).join(" ") || m.email}</Link>
+                  {miss.length ? <span className="note"> ⚠️ Still missing: {miss.join(", ")}</span> : <span className="note"> ✅ Ready: overview, health history and goals all done</span>}
+                </li>
+              );
+            })}
+          </ul>
+          <p className="note">She sees nothing until you tap Send. Want to practise first? <Link href="/admin/plan/sample">Try a made-up client</Link>.</p>
+        </section>
+      )}
       <form action={saveGoldPassAction} className="card" id="goldpass">
         <h3>🎥 Gold PunchPass pass (private link)</h3>
         <p className="note">Paste your hidden $0 Gold pass link here once. Only Gold and Premium members see it: in their welcome email and in their app. It never goes on a public page.</p>

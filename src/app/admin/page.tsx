@@ -118,10 +118,11 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
           : "Add each buyer here so they can sign in. Adding an email that already exists updates that member."}</p>
       </div>
       {done && DONE[done] && <p className="card" role="status">{DONE[done]}</p>}
-      {planMembers.length > 0 && (
+      {(
         <section className="card planbox" id="plans">
           <h3>🗺️ Comeback Plans (Gold and Premium)</h3>
           <p>Tap a name. Claude writes the plan from her Lifestyle Overview, Health history and goals, and you edit it.</p>
+          {planMembers.length === 0 && <p className="note">No Gold or Premium members yet. Set a member’s tier to Gold or Premium below and she’ll appear here.</p>}
           <ul className="planpick">
             {planMembers.map((m) => {
               const miss = planReady(m.id);

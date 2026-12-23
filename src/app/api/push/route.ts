@@ -26,6 +26,6 @@ export async function POST(req: Request) {
   let tz = "America/Toronto";
   try { if (b.tz) { new Intl.DateTimeFormat("en", { timeZone: b.tz }); tz = b.tz; } } catch {}
   await db.upsert({ endpoint, member_id: m.id, p256dh: b.sub.keys.p256dh, auth: b.sub.keys.auth, tz }, { onConflict: "endpoint" });
-  if (b.action === "test" || b.action === "on") await pushTo(m.id, "Reminders are on 👑", "This is how your tiny habit reminders will look.");
+  if (b.action === "test" || b.action === "on") await pushTo(m.id, "Comeback Queen", "🔔 Notifications are on! This is how a ding from Andrea will look.");
   return Response.json({ ok: true });
 }

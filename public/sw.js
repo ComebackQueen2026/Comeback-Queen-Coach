@@ -1,7 +1,9 @@
-// Comeback Queen service worker: shows habit reminders and opens the app when tapped.
+// Comeback Queen service worker: shows notifications (habit reminders, messages from Andrea) and opens the app when tapped.
 self.addEventListener("push", (event) => {
   let d = {};
   try { d = event.data ? event.data.json() : {}; } catch { d = { body: event.data && event.data.text() }; }
+  // The number on the app icon (where the phone supports it).
+  if (typeof d.badge === "number" && self.navigator.setAppBadge) self.navigator.setAppBadge(d.badge).catch(() => {});
   event.waitUntil(self.registration.showNotification(d.title || "Comeback Queen", {
     body: d.body || "",
     icon: "/icon-192.png",

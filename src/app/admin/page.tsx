@@ -7,8 +7,9 @@ import WelcomeButton from "./welcome-button";
 import { getGoldPass } from "@/lib/goldpass";
 import { avatarUrl, avatarVersions } from "@/lib/avatar";
 import { PLAN_TIERS } from "@/lib/comebackplan";
+import { pushIds } from "@/lib/push";
 import { healthHistoryDone, overviewComplete, type Answers } from "@/lib/overview";
-import { saveGoldPassAction, sessionStatus, noteDone, saveMember, setActive, markSeenAction, setKingAction } from "./actions";
+import { testDingAction, saveGoldPassAction, sessionStatus, noteDone, saveMember, setActive, markSeenAction, setKingAction } from "./actions";
 import { getSeen, newSince } from "@/lib/adminseen";
 
 export const dynamic = "force-dynamic";
@@ -28,6 +29,8 @@ const DONE: Record<string, string> = {
   added: "Member added.",
   updated: "Member updated.",
   welcomed: "Done. Their welcome email is on its way.",
+  ding: "🔔 Test ding sent. Check that phone!",
+  "ding-none": "That phone didn’t get it. Ask her to turn notifications off and on again in the app (My account).",
   goldpass: "✅ Gold pass link saved. Gold and Premium members now get it in their welcome email and see it in their app.",
   "goldpass-bad": "That link didn't look right. It should start with https://comebackqueen.punchpass.com/",
   "added-no-email": "Member added. The welcome email couldn’t be sent yet (the email sender isn’t set up), so send them the link yourself for now.",
@@ -38,6 +41,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
   const { done, sort: sortParam } = await searchParams;
   const goldPass = await getGoldPass();
   const avatars = await avatarVersions();
+  const dings = await pushIds();
   const sort = SORTS.some((s) => s.key === sortParam) ? sortParam! : "new";
   if (!(await isAdmin())) redirect("/");
   const db = supabaseAdmin();
@@ -236,6 +240,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
             <div className="memtop">
               <span className="hello">{avatarUrl(m.id, avatars) && <img src={avatarUrl(m.id, avatars)} alt="" className="avatar" />}<strong>{[m.first_name, m.last_name].filter(Boolean).join(" ") || "No name"}{!m.active && " (removed)"}</strong></span>
               <span className={`pill tier-${m.tier}`}>{m.tier}{kings.has(m.id) ? " · King 👑" : ""}</span>
+              <span className="note" title={dings.has(m.id) ? "Phone notifications on" : "Phone notifications off"}>{dings.has(m.id) ? "🔔" : "🔕"}</span>
             </div>
             <div className="email note">{m.email}</div>
             {news.has(m.id) && (
@@ -267,6 +272,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
               <button className="ghost small">{kings.has(m.id) ? "Switch to Queen wording" : "He's a King (men's wording)"}</button>
             </form>
             <WelcomeButton id={m.id} />
+            {dings.has(m.id) && <form action={testDingAction}><input type="hidden" name="id" value={m.id} /><button className="ghost small">🔔 Send a test ding</button></form>}
           </div>
         ))}
         {members.length === 0 && <p className="note">No members yet. Add yourself first to test the coach.</p>}

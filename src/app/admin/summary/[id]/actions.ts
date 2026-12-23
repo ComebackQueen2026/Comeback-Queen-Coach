@@ -1,5 +1,7 @@
 "use server";
 
+import { notifyMember } from "@/lib/push";
+
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { isAdmin, kingIds, type Member } from "@/lib/members";
@@ -18,6 +20,7 @@ export async function sendPersonalNote(form: FormData) {
   if (!m) redirect("/admin");
   const { error } = await supabaseAdmin().from("messages").insert({ member_id: m.id, role: "assistant", content: `${ANDREA_NOTE}\n\n${note}` });
   if (error) { console.error("personal note error", error.message); redirect(`/admin/summary/${id}?note=error#andrea-note`); }
+  await notifyMember(m.id, "andrea");
   const emailed = form.get("email") === "on" ? await sendAndreaNote(m.email, m.first_name, note, (await kingIds()).has(m.id)) : false;
   redirect(`/admin/summary/${id}?note=${emailed ? "sent-emailed" : "sent"}#andrea-note`);
 }

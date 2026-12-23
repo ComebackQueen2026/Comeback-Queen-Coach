@@ -10,6 +10,9 @@ import { shouldAskForPassword, snoozePasswordPrompt } from "./account/security";
 import { sendNoteToAndrea } from "./notes";
 import { GOLD_PASS_STEPS, getGoldPass } from "@/lib/goldpass";
 import { avatarUrl, avatarVersions } from "@/lib/avatar";
+import { clearUnread, unreadCount } from "@/lib/push";
+import { PLAN_TIERS } from "@/lib/comebackplan";
+import NotifyToggle from "@/components/NotifyToggle";
 import { getOverview, healthDue, healthHistoryDone, overviewProgress } from "@/lib/overview";
 
 /** Andrea's PunchPass (Gold and Premium only). Members sign in there with their PunchPass account. */
@@ -92,6 +95,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
   const prog = overview ? overviewProgress(overview.answers) : null;
   const healthDone = healthHistoryDone(overview?.answers);
   const photo = avatarUrl(member.id, await avatarVersions().catch(() => ({})));
+  // New messages from Andrea or the coach since she last opened the app (the number on the icon).
+  const unread = await unreadCount(member.id).catch(() => 0);
+  if (unread) await clearUnread(member.id).catch(() => {});
   const goldPass = member.tier !== "silver" ? await getGoldPass().catch(() => "") : "";
   const askPassword = await shouldAskForPassword();
   return (
@@ -108,6 +114,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
       {prog && prog.next !== null && (
         <p className="resume"><Link href={`/overview#s${prog.next}`}>👑 You’ve done {prog.done} of {prog.total} sections of your Lifestyle Overview. <b>Pick up where you left off →</b></Link></p>
       )}
+      {unread > 0 && <p className="card newmsg" role="status">💌 You have {unread === 1 ? "something new" : `${unread} new things`} from Andrea or your coach. Look in your chat below{PLAN_TIERS.includes(member.tier) ? <> or <Link href="/my-plan">My Comeback Plan</Link></> : null}.</p>}
+      <NotifyToggle kind="messages" hideWhenOn />
       {health === "saved" && <p className="card" role="status">Thank you! Your Health history is saved.</p>}
       {!healthDone && (
         <p className="resume"><Link href="/health">🩺 Please answer your <b>Health history</b> (about 3 minutes). It keeps you safe before your fitness test. <b>Start →</b></Link></p>

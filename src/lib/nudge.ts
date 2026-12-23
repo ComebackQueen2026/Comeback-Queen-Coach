@@ -11,6 +11,7 @@ import { SECTIONS } from "./overview";
 import { getGoals, goalsText } from "./goals";
 import { getProgram, programForCoach } from "./program";
 import { appUrl, notifyAndrea } from "./welcome";
+import { notifyMember } from "./push";
 import { planWeekStart, plannedSince, torontoToday } from "./weekplan";
 
 const anthropic = new Anthropic();
@@ -379,6 +380,7 @@ export async function runNudges(now = new Date()): Promise<NudgeResult[]> {
         { member_id: m.id, role: "user", content: `(Automatic check-in: she has been away ${daysAway} days.)`, hidden: true, created_at: new Date(Date.now() - 1000).toISOString() },
         { member_id: m.id, role: "assistant", content: note, created_at: new Date().toISOString() },
       ]);
+      await notifyMember(m.id, "coach");
       const emailed = await email(m, note);
       await db.from("nudges").insert({ member_id: m.id, days_away: daysAway, emailed });
       if (n === NUDGE_AFTER_DAYS.length && m.tier !== "silver") {

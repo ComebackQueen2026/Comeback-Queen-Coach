@@ -6,6 +6,7 @@ import { isAdmin, kingIds, type Member } from "@/lib/members";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { SAMPLE, draftComebackPlan, getComebackPlan, publicPart, revisePlan, saveComebackPlan, writePlan } from "@/lib/comebackplan";
 import { sendPlanReady } from "@/lib/welcome";
+import { notifyMember } from "@/lib/push";
 
 const fresh = () => revalidatePath("/", "layout");
 
@@ -53,6 +54,7 @@ export async function savePlan(form: FormData) {
   if (!content) redirect(`/admin/plan/${id}?done=empty`);
   const old = await getComebackPlan(id);
   await saveComebackPlan(id, { draft, content, status: "sent", sent_at: old?.sent_at && old.content ? old.sent_at : new Date().toISOString() });
+  await notifyMember(m.id, "plan");
   const emailed = await sendPlanReady(m.email, m.first_name, (await kingIds()).has(m.id));
   redirect(`/admin/plan/${id}?done=${emailed ? "sent" : "sent-noemail"}`);
 }

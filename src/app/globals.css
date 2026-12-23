@@ -209,3 +209,5 @@ details>summary::-webkit-details-marker{display:none}
 .hello { display: flex; align-items: center; gap: 12px; }
 .planpick { list-style: none; padding: 0; margin: 10px 0; display: grid; gap: 8px; }
 .planbox { border-top: 6px solid #f28c38; }
+.newmsg { border-left: 6px solid #f28c38; font-weight: 600; }
+.notify.off { border-top: 6px solid #f28c38; }

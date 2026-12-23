@@ -5,6 +5,7 @@ import { deleteMyAccount } from "./actions";
 import { setPassword } from "./security";
 import LockSettings from "./lock";
 import MyPhoto from "./photo";
+import NotifyToggle from "@/components/NotifyToggle";
 import { avatarUrl, avatarVersions } from "@/lib/avatar";
 
 export const dynamic = "force-dynamic";
@@ -30,6 +31,8 @@ export default async function Account({ searchParams }: { searchParams: Promise<
         <h3>My photo</h3>
         <MyPhoto url={avatarUrl(member.id, await avatarVersions())} initial={(member.first_name || "Q").slice(0, 1).toUpperCase()} />
       </section>
+
+      <section id="notifications"><NotifyToggle kind="messages" /></section>
 
       <form action={setPassword} className="card" id="password">
         <h3>My password</h3>

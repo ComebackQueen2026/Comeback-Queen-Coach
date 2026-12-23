@@ -4,6 +4,7 @@ import Link from "next/link";
 import "./globals.css";
 import Voice from "@/components/Voice";
 import AppLock from "@/components/AppLock";
+import ClearBadge from "@/components/ClearBadge";
 import { cookies } from "next/headers";
 
 const serif = Playfair_Display({ subsets: ["latin"], variable: "--serif" });
@@ -33,6 +34,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         {children}
         <Voice />
         <AppLock signedIn={signedIn} />
+        {signedIn && <ClearBadge />}
       </body>
     </html>
   );

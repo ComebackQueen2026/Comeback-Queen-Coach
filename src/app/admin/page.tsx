@@ -9,6 +9,9 @@ import { avatarUrl, avatarVersions } from "@/lib/avatar";
 import { PLAN_TIERS } from "@/lib/comebackplan";
 import { pushIds } from "@/lib/push";
 import { PUSH_NUDGES, pushNudgesOn } from "@/lib/pushnudge";
+import { journalInfo } from "@/lib/journal";
+import { supabaseUrl } from "@/lib/supabase/url";
+import JournalUploader from "./journal/uploader";
 import { healthHistoryDone, overviewComplete, type Answers } from "@/lib/overview";
 import { togglePushNudges, testDingAction, saveGoldPassAction, sessionStatus, noteDone, saveMember, setActive, markSeenAction, setKingAction } from "./actions";
 import { getSeen, newSince } from "@/lib/adminseen";
@@ -44,6 +47,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
   const avatars = await avatarVersions();
   const dings = await pushIds();
   const nudgesOn = await pushNudgesOn();
+  const journal = await journalInfo();
   const sort = SORTS.some((s) => s.key === sortParam) ? sortParam! : "new";
   if (!(await isAdmin())) redirect("/");
   const db = supabaseAdmin();
@@ -125,6 +129,12 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
       </div>
       <p><Link className="btn ghost small" href="/admin/briefing">☀️ Monday briefing</Link></p>
       {done && DONE[done] && <p className="card" role="status">{DONE[done]}</p>}
+      <section className="card" id="journal">
+        <h3>📔 Digital Comeback Queen Journal</h3>
+        {journal ? <p className="note">Uploaded {new Date(journal.uploaded_at).toLocaleDateString("en-CA", { month: "long", day: "numeric", timeZone: "America/Toronto" })} ({Math.round(journal.size / 1048576)} MB). Every member sees “📔 Download my journal” in the app. <a href="/journal">Test the download</a></p>
+          : <p className="note">Not uploaded yet. Choose the member-copy PDF. Members get a “📔 Download my journal” button once it’s here.</p>}
+        <JournalUploader url={supabaseUrl()} anon={process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!} has={!!journal} />
+      </section>
       <details className="card" id="dings">
         <summary><b>🔔 Daily phone nudges: {nudgesOn ? "ON" : "OFF (waiting for your OK)"}</b> · {dings.size} {dings.size === 1 ? "member has" : "members have"} notifications on</summary>
         <p className="note">At most one a day, around noon in her own time, only for members who turned notifications on. Messages from you always ding right away. This is exactly what the phone shows:</p>

@@ -13,6 +13,7 @@ import { avatarUrl, avatarVersions } from "@/lib/avatar";
 import { clearUnread, unreadCount } from "@/lib/push";
 import { PLAN_TIERS } from "@/lib/comebackplan";
 import NotifyToggle from "@/components/NotifyToggle";
+import { journalInfo } from "@/lib/journal";
 import { getOverview, healthDue, healthHistoryDone, overviewProgress } from "@/lib/overview";
 
 /** Andrea's PunchPass (Gold and Premium only). Members sign in there with their PunchPass account. */
@@ -94,6 +95,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
 
   const prog = overview ? overviewProgress(overview.answers) : null;
   const healthDone = healthHistoryDone(overview?.answers);
+  const journal = await journalInfo().catch(() => null);
   const photo = avatarUrl(member.id, await avatarVersions().catch(() => ({})));
   // New messages from Andrea or the coach since she last opened the app (the number on the icon).
   const unread = await unreadCount(member.id).catch(() => 0);
@@ -133,6 +135,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
         <Link href="/health">Health history</Link>
         <Link href="/exercises">Exercises</Link>
         <a href="/eat-clean" target="_blank" rel="noopener noreferrer">Eat Clean Guide</a>
+        {journal && <a href="/journal">My journal</a>}
         {member.tier !== "silver" && <Link href="/my-plan">My Comeback Plan</Link>}
         {member.tier !== "silver" && <Link href="/program">My program</Link>}
         {member.tier !== "silver" && <Link href="/session">Book a session</Link>}
@@ -177,6 +180,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
         <Link className="btn ghost" href="/fitness">{week >= 4 ? "My fitness test (Week 4 retest)" : "My fitness test"}</Link>
         <Link className="btn ghost" href="/exercises">Exercise Directory</Link>
         <a className="btn ghost" href="/eat-clean" target="_blank" rel="noopener noreferrer">🥗 My Easy Eat Clean Guide</a>
+        {journal && <a className="btn ghost" href="/journal">📔 Download my journal</a>}
         <InstallApp />
         <Link className="btn ghost" href="/account">My account</Link>
         <form action={setNudgeEmails}>

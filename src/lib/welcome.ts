@@ -43,12 +43,18 @@ export function welcomeEmail(firstName: string, tier: string, king = false, to =
       <p style="text-align:center;margin:12px 0 4px"><a href="${esc(goldPass)}" style="background:#f28c38;color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:999px;display:inline-block">Get my Gold pass</a></p>
       <p style="font-size:13px;color:#7d5a69;margin:8px 0 0">This link is just for you, so please don't share it.</p>
     </div>` : ""}
+    <div style="background:#fbeef3;border-radius:12px;padding:14px 18px;margin-top:22px">
+      <p style="font-size:16px;line-height:1.5;margin:0 0 6px"><strong>🥗 Your Easy Eat Clean Guide</strong></p>
+      <p style="font-size:15px;line-height:1.5;margin:0 0 10px">Simple meals, snacks and a grocery list. Take a peek now. We'll go through it together in Week 2.</p>
+      <p style="text-align:center;margin:8px 0 0"><a href="${home}/eat-clean" style="background:#ffffff;color:#b83060;border:2px solid #b83060;text-decoration:none;font-weight:bold;padding:10px 20px;border-radius:999px;display:inline-block">Open my Eat Clean Guide</a></p>
+      <p style="font-size:13px;color:#7d5a69;margin:8px 0 0">Sign in to your coach first (the pink button above), then this opens.</p>
+    </div>
     <p style="font-size:16px;line-height:1.55;margin-top:22px">I'm so glad you're here.<br>Andrea</p>
     <p style="font-size:14px;line-height:1.6;color:#7d5a69;border-top:1px solid #f0cfdc;padding-top:14px;margin-top:18px">Questions? Just reply to this email or reach me at<br><a href="mailto:${CONTACT_EMAIL}" style="color:#b83060">${CONTACT_EMAIL}</a>${CONTACT_PHONE ? ` · ${CONTACT_PHONE}` : ""}<br><a href="https://comebackqueen.ca" style="color:#b83060">comebackqueen.ca</a></p>
     <p style="font-size:13px;color:#f28c38;letter-spacing:2px;text-align:center;margin-top:24px">RECOVER · REVIVE · RISE</p>
   </div>
 </div>`;
-  const text = `Welcome, ${firstName || R}\n\nYour comeback starts now, and you don't have to do it alone.\n\n${tierLine}\n\n${(tier === "gold" || tier === "premium") && goldPass ? `Unlock your workout videos (one time only):\n${GOLD_PASS_STEPS.map((x, i) => `${i + 1}. ${x}`).join("\n")}\nYour Gold pass: ${goldPass}\n\n` : ""}${oneTap ? `To meet your coach, open this link and tap the button. No code and no password needed:\n${url}` : `To meet your coach, go to ${url}, enter this email address, and we'll send you a sign-in code. No password needed.`}\n\nI'm so glad you're here.\nAndrea\n\nQuestions? Reply to this email or reach me at ${CONTACT_EMAIL}${CONTACT_PHONE ? ` or ${CONTACT_PHONE}` : ""}. comebackqueen.ca`;
+  const text = `Welcome, ${firstName || R}\n\nYour comeback starts now, and you don't have to do it alone.\n\n${tierLine}\n\n${(tier === "gold" || tier === "premium") && goldPass ? `Unlock your workout videos (one time only):\n${GOLD_PASS_STEPS.map((x, i) => `${i + 1}. ${x}`).join("\n")}\nYour Gold pass: ${goldPass}\n\n` : ""}${oneTap ? `To meet your coach, open this link and tap the button. No code and no password needed:\n${url}` : `To meet your coach, go to ${url}, enter this email address, and we'll send you a sign-in code. No password needed.`}\n\nYour Easy Eat Clean Guide (simple meals, snacks and a grocery list; we'll go through it in Week 2): ${home}/eat-clean\n\nI'm so glad you're here.\nAndrea\n\nQuestions? Reply to this email or reach me at ${CONTACT_EMAIL}${CONTACT_PHONE ? ` or ${CONTACT_PHONE}` : ""}. comebackqueen.ca`;
   return { subject, html, text };
 }
 

@@ -8,8 +8,9 @@ import { getGoldPass } from "@/lib/goldpass";
 import { avatarUrl, avatarVersions } from "@/lib/avatar";
 import { PLAN_TIERS } from "@/lib/comebackplan";
 import { pushIds } from "@/lib/push";
+import { PUSH_NUDGES, pushNudgesOn } from "@/lib/pushnudge";
 import { healthHistoryDone, overviewComplete, type Answers } from "@/lib/overview";
-import { testDingAction, saveGoldPassAction, sessionStatus, noteDone, saveMember, setActive, markSeenAction, setKingAction } from "./actions";
+import { togglePushNudges, testDingAction, saveGoldPassAction, sessionStatus, noteDone, saveMember, setActive, markSeenAction, setKingAction } from "./actions";
 import { getSeen, newSince } from "@/lib/adminseen";
 
 export const dynamic = "force-dynamic";
@@ -42,6 +43,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
   const goldPass = await getGoldPass();
   const avatars = await avatarVersions();
   const dings = await pushIds();
+  const nudgesOn = await pushNudgesOn();
   const sort = SORTS.some((s) => s.key === sortParam) ? sortParam! : "new";
   if (!(await isAdmin())) redirect("/");
   const db = supabaseAdmin();
@@ -123,6 +125,12 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
       </div>
       <p><Link className="btn ghost small" href="/admin/briefing">☀️ Monday briefing</Link></p>
       {done && DONE[done] && <p className="card" role="status">{DONE[done]}</p>}
+      <details className="card" id="dings">
+        <summary><b>🔔 Daily phone nudges: {nudgesOn ? "ON" : "OFF (waiting for your OK)"}</b> · {dings.size} {dings.size === 1 ? "member has" : "members have"} notifications on</summary>
+        <p className="note">At most one a day, around noon in her own time, only for members who turned notifications on. Messages from you always ding right away. This is exactly what the phone shows:</p>
+        <ul className="planpick">{PUSH_NUDGES.map((n) => <li key={n.key}><b>{n.body}</b><br /><span className="note">When: {n.when}</span></li>)}</ul>
+        <form action={togglePushNudges}><input type="hidden" name="on" value={nudgesOn ? "off" : "on"} /><button className={nudgesOn ? "ghost small" : "go small"}>{nudgesOn ? "Turn daily nudges off" : "Looks good: turn daily nudges on"}</button></form>
+      </details>
       {(
         <section className="card planbox" id="plans">
           <h3>🗺️ Comeback Plans (Gold and Premium)</h3>

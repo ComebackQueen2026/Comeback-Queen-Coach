@@ -7,6 +7,7 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import { sendWelcome } from "@/lib/welcome";
 import { setGoldPass, validGoldPass } from "@/lib/goldpass";
 import { pushTo } from "@/lib/push";
+import { setPushNudges } from "@/lib/pushnudge";
 import { redirect } from "next/navigation";
 
 /** After any change, refresh every page so she sees it right away (no sign-out needed). */
@@ -111,4 +112,11 @@ export async function testDingAction(form: FormData) {
   await guard();
   const n = await pushTo(String(form.get("id")), "Comeback Queen", "🔔 This is a test ding from Andrea. Notifications work!", "/").catch(() => 0);
   redirect(`/admin?done=${n ? "ding" : "ding-none"}`);
+}
+
+export async function togglePushNudges(form: FormData) {
+  fresh();
+  await guard();
+  await setPushNudges(form.get("on") === "on");
+  redirect("/admin#dings");
 }

@@ -58,7 +58,7 @@ export default function Chat({ name, initial }: { name: string; initial: Msg[] }
   }
 
   return (
-    <section className="chat" aria-label="Chat with your coach">
+    <section className="chat" id="chat" aria-label="Chat with your coach">
       <div className="log" ref={log} aria-live="polite">
         {msgs.map((m, i) => (
           <div key={i} className={`msg ${m.role === "user" ? "me" : m.content.startsWith(ANDREA) ? "coach andrea" : "coach"}`}>

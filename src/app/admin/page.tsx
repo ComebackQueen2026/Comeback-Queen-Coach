@@ -117,6 +117,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
           ? "Buyers from your Squarespace store are added automatically within 15 minutes and get their welcome email. You can also add someone by hand below."
           : "Add each buyer here so they can sign in. Adding an email that already exists updates that member."}</p>
       </div>
+      <p><Link className="btn ghost small" href="/admin/briefing">☀️ Monday briefing</Link></p>
       {done && DONE[done] && <p className="card" role="status">{DONE[done]}</p>}
       {(
         <section className="card planbox" id="plans">

@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 
-type Item = { slug: string; name: string; group: string; workouts: number[]; benefits: string };
+type Item = { slug: string; name: string; group: string; workouts: number[]; benefits: string; video?: boolean; art?: boolean };
 
 export default function ExerciseFinder({ items, groups, workouts }: { items: Item[]; groups: string[]; workouts: Record<number, string> }) {
   const [q, setQ] = useState("");
@@ -33,11 +33,13 @@ export default function ExerciseFinder({ items, groups, workouts }: { items: Ite
             <ul className="exlist">
               {list.map((e) => (
                 <li key={e.slug} style={{ display: "flex", gap: 12, alignItems: "center" }}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img className="exthumb" src={`/exercises/${e.slug}.svg`} alt="" loading="lazy" />
+                  {e.art === false
+                    ? <span className="exthumb" aria-hidden="true" style={{ display: "grid", placeItems: "center", fontSize: 28 }}>🎬</span>
+                    // eslint-disable-next-line @next/next/no-img-element
+                    : <img className="exthumb" src={`/exercises/${e.slug}.svg`} alt="" loading="lazy" />}
                   <span>
-                    <Link href={`/exercises/${e.slug}`}><strong>{e.name}</strong></Link>
-                    <span className="note" style={{ display: "block" }}>{e.benefits.split(". ")[0].replace(/\.$/, "")}.</span>
+                    <Link href={`/exercises/${e.slug}`}><strong>{e.name}</strong></Link>{e.video && <span className="pill" style={{ marginLeft: 6 }}>▶ Video</span>}
+                    {e.benefits && <span className="note" style={{ display: "block" }}>{e.benefits.split(". ")[0].replace(/\.$/, "")}.</span>}
                   </span>
                 </li>
               ))}

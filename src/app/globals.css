@@ -128,6 +128,7 @@ details>summary::-webkit-details-marker{display:none}
 .vtile form{position:absolute;top:4px;right:4px}
 .vx{min-height:28px;width:28px;padding:0;border-radius:999px;background:rgba(255,255,255,.9);color:var(--ink);border:0;font-size:13px}
 .exart{width:100%;height:auto;display:block;border-radius:18px;margin:4px 0 14px}
+.exvideo{width:auto;max-width:100%;max-height:75vh;margin:4px auto 14px;background:#111;object-fit:contain}
 .exthumb{width:96px;height:auto;border-radius:8px;flex-shrink:0}
 .resume{grid-column:1/-1;margin:0 0 8px;padding:10px 14px;border-radius:12px;background:#fff3ea;border:1px solid #f9c9a6;font-size:15px}
 .resume a{color:var(--ink);text-decoration:none}

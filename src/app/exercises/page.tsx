@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { currentMember, isAdmin } from "@/lib/members";
-import { EXERCISES, GROUPS, WORKOUTS } from "@/lib/exercises";
+import { EXERCISES, WORKOUTS } from "@/lib/exercises";
+import { SECTIONS, canSee, getVideos } from "@/lib/exvideos";
 import { getMyExercises } from "@/lib/myexercises";
 import { addMyExercise, removeMyExercise } from "./actions";
 import ExerciseFinder from "./finder";
@@ -13,8 +14,14 @@ export default async function Exercises({ searchParams }: { searchParams: Promis
   const where = w === "gym" ? "gym" : "home";
   const [member, admin] = await Promise.all([currentMember(), isAdmin()]);
   if (!member && !admin) redirect("/");
-  const items = EXERCISES.filter((e) => (e.place === "gym") === (where === "gym"))
-    .map((e) => ({ slug: e.slug, name: e.name, group: e.group, workouts: e.workouts, benefits: e.benefits }));
+  const vids = await getVideos();
+  const see = canSee(vids, admin);
+  const items = [
+    ...EXERCISES.filter((e) => (e.place === "gym") === (where === "gym"))
+      .map((e) => ({ slug: e.slug, name: e.name, group: e.group, workouts: e.workouts, benefits: e.benefits, video: see && !!vids.clips[e.slug], art: true })),
+    ...(see ? vids.moves.filter((m) => m.place === where)
+      .map((m) => ({ slug: m.slug, name: m.name, group: m.group, workouts: [], benefits: m.how.split("\n")[0].slice(0, 140), video: !!vids.clips[m.slug], art: false })) : []),
+  ];
   const mine = member ? await getMyExercises(member.id) : null;
   const myHere = (mine ?? []).filter((e) => e.place === where);
   return (
@@ -67,7 +74,8 @@ export default async function Exercises({ searchParams }: { searchParams: Promis
         </section>
       )}
 
-      <ExerciseFinder items={items} groups={[...GROUPS]} workouts={where === "home" ? WORKOUTS : {}} />
+      {admin && !vids.live && <p className="card warn">🙈 You’re seeing your hidden videos and new moves. Members don’t see them yet. <Link href="/admin/videos">Exercise videos</Link></p>}
+      <ExerciseFinder items={items} groups={[...SECTIONS]} workouts={where === "home" ? WORKOUTS : {}} />
     </main>
   );
 }

@@ -129,6 +129,11 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
       </div>
       <p><Link className="btn ghost small" href="/admin/briefing">☀️ Monday briefing</Link></p>
       {done && DONE[done] && <p className="card" role="status">{DONE[done]}</p>}
+      <section className="card" id="videos">
+        <h3>🎬 Exercise videos</h3>
+        <p className="note">Add your own short clips to the Exercise Directory, and new moves too (like combo movements). Hidden from members until you turn them on.</p>
+        <Link className="btn go small" href="/admin/videos">Open exercise videos</Link>
+      </section>
       <section className="card" id="journal">
         <h3>📔 Digital Comeback Queen Journal</h3>
         {journal ? <p className="note">Uploaded {new Date(journal.uploaded_at).toLocaleDateString("en-CA", { month: "long", day: "numeric", timeZone: "America/Toronto" })} ({Math.round(journal.size / 1048576)} MB). Every member sees “📔 Download my journal” in the app. <a href="/journal">Test the download</a></p>

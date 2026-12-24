@@ -42,7 +42,7 @@ export default async function AdminProgram({ params, searchParams }: { params: P
       {done && DONE[done] && <p className="card" role="status">{DONE[done]}</p>}
       {missing.length > 0 && (
         <div className="card warn">
-          <strong>Not ready for program design yet.</strong> She still needs to finish: {missing.join("; ")}. Members can’t request a program until these are done. You can still draft one if you choose, but the draft will be missing that information.
+          <strong>Not ready for program design yet.</strong> She still needs to finish: {missing.join("; ")}. Members can’t request a program until these are done. You can still draft one if you choose, but the draft will be missing that information. Logging her workouts doesn’t need any of this: <Link href={`/admin/log/${m.id}`}>🏋️ Log a workout</Link>.
         </div>
       )}
 

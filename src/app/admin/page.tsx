@@ -273,10 +273,10 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
               {" · "}{activeWeek.get(m.id) ?? 0} messages this week
               {sort === "signin" && <>{" · "}{lastIn.get(m.email) ? `signed in ${new Date(lastIn.get(m.email)!).toLocaleDateString("en-CA", { timeZone: "America/Toronto", month: "short", day: "numeric" })}` : "never signed in"}</>}
             </div>
+            {m.tier !== "silver" && <Link className="btn go" href={`/admin/log/${m.id}`}>🏋️ Log a workout</Link>}
             <Link className="btn ghost" href={`/admin/summary/${m.id}`}>{m.tier === "silver" ? "Overview, goals + fitness" : "Weekly summary, overview, goals + fitness"}</Link>
             {m.tier !== "silver" && <Link className="btn ghost" href={`/admin/plan/${m.id}`}>🗺️ Comeback Plan</Link>}
             {m.tier !== "silver" && <Link className="btn ghost" href={`/admin/program/${m.id}`}>Custom program</Link>}
-            {m.tier !== "silver" && <Link className="btn ghost" href={`/admin/log/${m.id}`}>Workout log</Link>}
             <form action={setActive}>
               <input type="hidden" name="id" value={m.id} />
               <input type="hidden" name="active" value={String(!m.active)} />

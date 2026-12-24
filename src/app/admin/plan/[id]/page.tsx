@@ -49,7 +49,7 @@ export default async function AdminPlan({ params, searchParams }: { params: Prom
       {m && !PLAN_TIERS.includes(m.tier) && <p className="card warn">Comeback Plans are for Gold and Premium members. {name} is {m.tier}, so she won’t see it unless she upgrades.</p>}
       {done && DONE[done] && <p className="card" role="status">{DONE[done]}</p>}
       {m && (!overviewComplete(overview?.answers).done || !goals.some((g) => g.status === "active")) && (
-        <p className="card warn">She hasn’t finished her Lifestyle Overview and goals yet, so a draft would be missing information.</p>
+        <p className="card warn">She hasn’t finished her Lifestyle Overview and goals yet, so a draft would be missing information. Logging her workouts doesn’t need any of this: <Link href={`/admin/log/${m.id}`}>🏋️ Log a workout</Link>.</p>
       )}
       {plan?.status === "sent" && review && (
         <div className="card">

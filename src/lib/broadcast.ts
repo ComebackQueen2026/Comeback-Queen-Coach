@@ -13,7 +13,7 @@ import { torontoToday } from "./weekplan";
 // and a short email with one button. Goes out by itself once APPROVED is true (Andrea's yes), at SEND_AT.
 // Each member gets it once (nudges code -60). Andrea's own admin address only ever gets tests.
 export const BROADCAST = {
-  APPROVED: false,
+  APPROVED: true, // Andrea said go, 2026-12-25
   SEND_AT: "2026-12-26T16:00:00Z", // 11 AM Toronto, Dec 26
   STOP_AFTER: "2026-12-27T05:00:00Z", // never sends late, after midnight Toronto
   CODE: -60,

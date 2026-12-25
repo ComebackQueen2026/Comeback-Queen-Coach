@@ -2,7 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { markSeen } from "@/lib/adminseen";
-import { isAdmin, kingIds, setKing } from "@/lib/members";
+import { currentEmail, isAdmin, kingIds, setKing } from "@/lib/members";
+import { sendBroadcastTest } from "@/lib/broadcast";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { sendWelcome } from "@/lib/welcome";
 import { setGoldPass, validGoldPass } from "@/lib/goldpass";
@@ -119,4 +120,13 @@ export async function togglePushNudges(form: FormData) {
   await guard();
   await setPushNudges(form.get("on") === "on");
   redirect("/admin#dings");
+}
+
+/** Andrea's Boxing Day message: a test copy to Andrea only. */
+export async function broadcastTestAction() {
+  revalidatePath("/", "layout");
+  if (!(await isAdmin())) redirect("/");
+  const email = await currentEmail();
+  const ok = email ? await sendBroadcastTest(email) : false;
+  redirect(`/admin?bc=${ok ? "sent" : "error"}#boxing`);
 }

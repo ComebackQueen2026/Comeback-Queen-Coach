@@ -12,8 +12,9 @@ import { PUSH_NUDGES, pushNudgesOn } from "@/lib/pushnudge";
 import { journalInfo } from "@/lib/journal";
 import { supabaseUrl } from "@/lib/supabase/url";
 import JournalUploader from "./journal/uploader";
+import { BROADCAST, broadcastFor, broadcastRecipients } from "@/lib/broadcast";
 import { healthHistoryDone, overviewComplete, type Answers } from "@/lib/overview";
-import { togglePushNudges, testDingAction, saveGoldPassAction, sessionStatus, noteDone, saveMember, setActive, markSeenAction, setKingAction } from "./actions";
+import { broadcastTestAction, togglePushNudges, testDingAction, saveGoldPassAction, sessionStatus, noteDone, saveMember, setActive, markSeenAction, setKingAction } from "./actions";
 import { getSeen, newSince } from "@/lib/adminseen";
 
 export const dynamic = "force-dynamic";
@@ -41,8 +42,9 @@ const DONE: Record<string, string> = {
   "no-email": "The welcome email couldn’t be sent (the email sender isn’t set up yet).",
 };
 
-export default async function Admin({ searchParams }: { searchParams: Promise<{ done?: string; sort?: string }> }) {
-  const { done, sort: sortParam } = await searchParams;
+export default async function Admin({ searchParams }: { searchParams: Promise<{ done?: string; sort?: string; bc?: string }> }) {
+  const { done, sort: sortParam, bc } = await searchParams;
+  const [bcList, bcPreview] = await Promise.all([broadcastRecipients(), broadcastFor({ id: "00000000-0000-0000-0000-000000000000", email: "", first_name: "Queen" } as Member)]);
   const goldPass = await getGoldPass();
   const avatars = await avatarVersions();
   const dings = await pushIds();
@@ -129,6 +131,16 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
       </div>
       <p><Link className="btn ghost small" href="/admin/briefing">☀️ Monday briefing</Link></p>
       {done && DONE[done] && <p className="card" role="status">{DONE[done]}</p>}
+      <section className="card" id="boxing">
+        <h3>📣 Boxing Day message to all members</h3>
+        <p className="note">{BROADCAST.APPROVED ? "✅ Approved. It goes out by itself on December 26 at 11 AM." : "⏸️ Not scheduled yet. It only goes out after you say yes."}</p>
+        <p><strong>{bcList.all.length}</strong> members will get it in their coach chat, with a phone ding if they turned dings on. {bcList.all.length - bcList.emailOff} also get it by email{bcList.emailOff ? ` (${bcList.emailOff} turned emails off)` : ""}. You aren’t included.</p>
+        <p className="note">Subject: {BROADCAST.subject}. Each member only sees the steps she still needs. This is the version for someone who hasn’t started:</p>
+        <div className="summary" style={{ whiteSpace: "pre-wrap" }}>{bcPreview.text}</div>
+        {bc === "sent" && <p className="ok" role="status">✅ Test sent to your email.</p>}
+        {bc === "error" && <p className="err" role="alert">The test didn’t send. Please try again.</p>}
+        <form action={broadcastTestAction}><button className="ghost small">Send me a test email</button></form>
+      </section>
       <section className="card" id="videos">
         <h3>🎬 Exercise videos</h3>
         <p className="note">Add your own short clips to the Exercise Directory, and new moves too (like combo movements). Hidden from members until you turn them on.</p>

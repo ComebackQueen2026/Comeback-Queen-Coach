@@ -13,6 +13,7 @@ import { getProgram, programForCoach } from "./program";
 import { appUrl, notifyAndrea } from "./welcome";
 import { notifyMember } from "./push";
 import { runPushNudges } from "./pushnudge";
+import { runBroadcast } from "./broadcast";
 import { planWeekStart, plannedSince, torontoToday } from "./weekplan";
 
 const anthropic = new Anthropic();
@@ -342,6 +343,7 @@ export async function runNudges(now = new Date()): Promise<NudgeResult[]> {
   (data ?? []).forEach((x) => { (x as Member).king = kings.has(x.id); });
   const out: NudgeResult[] = [];
   try { await runPushNudges((data ?? []) as Member[], now); } catch (err) { console.error("push nudges", err); }
+  try { await runBroadcast(now); } catch (err) { console.error("broadcast", err); }
   const hourToronto = Number(new Intl.DateTimeFormat("en-CA", { timeZone: "America/Toronto", hour: "2-digit", hourCycle: "h23" }).format(now));
   for (const m of (data ?? []) as (Member & { created_at: string })[]) {
     try { if (await maybeSunday(m, now)) { out.push({ member: m.first_name || "member", daysAway: 0, n: -10, emailed: true }); continue; } } catch (err) { console.error("sunday error", m.id, err); }

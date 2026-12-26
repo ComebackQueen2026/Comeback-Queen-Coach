@@ -135,7 +135,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
         <Link href="/health">Health history</Link>
         <Link href="/exercises">Exercises</Link>
         <a href="/eat-clean" target="_blank" rel="noopener noreferrer">Eat Clean Guide</a>
-        {journal && <a href="/journal">My journal</a>}
+        <Link href="/my-journal">My journal</Link>
         {member.tier !== "silver" && <Link href="/my-plan">My Comeback Plan</Link>}
         {member.tier !== "silver" && <Link href="/program">My program</Link>}
         {member.tier !== "silver" && <Link href="/session">Book a session</Link>}
@@ -180,7 +180,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
         <Link className="btn ghost" href="/fitness">{week >= 4 ? "My fitness test (Week 4 retest)" : "My fitness test"}</Link>
         <Link className="btn ghost" href="/exercises">Exercise Directory</Link>
         <a className="btn ghost" href="/eat-clean" target="_blank" rel="noopener noreferrer">🥗 My Easy Eat Clean Guide</a>
-        {journal && <a className="btn ghost" href="/journal">📔 Download my journal</a>}
+        <Link className="btn ghost" href="/my-journal">📔 Write in my journal</Link>
+        {journal && <a className="btn ghost" href="/journal">📔 Download the printable journal</a>}
         <InstallApp />
         <Link className="btn ghost" href="/account">My account</Link>
         <form action={setNudgeEmails}>

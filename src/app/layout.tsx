@@ -19,7 +19,7 @@ export const metadata: Metadata = {
   icons: { icon: [{ url: "/favicon-32.png", sizes: "32x32" }, { url: "/icon-192.png", sizes: "192x192" }], apple: "/apple-touch-icon.png" },
   appleWebApp: { capable: true, title: "Comeback Queen", statusBarStyle: "default" },
 };
-export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#d9598a" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#d9598a", colorScheme: "light" };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   // Only a quick look for the sign-in cookie: the lock screen is for signed-in members.

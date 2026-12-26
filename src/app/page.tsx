@@ -116,7 +116,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
       {prog && prog.next !== null && (
         <p className="resume"><Link href={`/overview#s${prog.next}`}>👑 You’ve done {prog.done} of {prog.total} sections of your Lifestyle Overview. <b>Pick up where you left off →</b></Link></p>
       )}
-      {unread > 0 && <p className="card newmsg" role="status">💌 You have {unread === 1 ? "something new" : `${unread} new things`} from Andrea or your coach. Look in your chat below{PLAN_TIERS.includes(member.tier) ? <> or <Link href="/my-plan">My Comeback Plan</Link></> : null}.</p>}
+      {unread > 0 && <p className="card newmsg" role="status"><span>💌 You have {unread === 1 ? "something new" : `${unread} new things`} from Andrea or your coach. Look in your chat below{PLAN_TIERS.includes(member.tier) ? <> or <Link href="/my-plan">My Comeback Plan</Link></> : null}.</span></p>}
       <NotifyToggle kind="messages" hideWhenOn />
       {health === "saved" && <p className="card" role="status">Thank you! Your Health history is saved.</p>}
       {!healthDone && (

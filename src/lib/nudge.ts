@@ -14,6 +14,7 @@ import { appUrl, notifyAndrea } from "./welcome";
 import { notifyMember } from "./push";
 import { runPushNudges } from "./pushnudge";
 import { runBroadcast } from "./broadcast";
+import { mdToEmailHtml, mdToText } from "./emailmd";
 import { planWeekStart, plannedSince, torontoToday } from "./weekplan";
 
 const anthropic = new Anthropic();
@@ -69,9 +70,8 @@ async function writeNote(m: Member, daysAway: number, n: number): Promise<string
 async function email(m: Member, note: string): Promise<boolean> {
   const key = process.env.RESEND_API_KEY;
   if (!key || !m.nudge_emails) return false;
-  const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
   const url = appUrl();
-  const paras = note.split(/\n+/).map((p) => `<p style="font-size:16px;line-height:1.55">${esc(p)}</p>`).join("");
+  const paras = mdToEmailHtml(note, url);
   const { error } = await new Resend(key).emails.send({
     from: process.env.EMAIL_FROM || "Comeback Queen <coach@comebackqueen.ca>",
     replyTo: process.env.EMAIL_REPLY_TO || process.env.CONTACT_EMAIL || "info@comebackqueen.ca",
@@ -82,7 +82,7 @@ async function email(m: Member, note: string): Promise<boolean> {
 <p style="text-align:center;margin:24px 0"><a href="${url}" style="background:#b83060;color:#fff;text-decoration:none;font-weight:bold;padding:14px 26px;border-radius:999px;display:inline-block">Check in with my coach</a></p>
 <p style="font-size:12px;color:#7d5a69">You get these only when you've been away for a few days. You can turn them off in the app.</p>
 <p style="font-size:13px;color:#f28c38;letter-spacing:2px;text-align:center;margin-top:18px">RECOVER · REVIVE · RISE</p></div></div>`,
-    text: `${note}\n\nCheck in with your coach: ${url}\n\nYou get these only when you've been away for a few days. You can turn them off in the app.`,
+    text: `${mdToText(note, url)}\n\nCheck in with your coach: ${url}\n\nYou get these only when you've been away for a few days. You can turn them off in the app.`,
   });
   if (error) console.error("nudge email error", error.message);
   return !error;

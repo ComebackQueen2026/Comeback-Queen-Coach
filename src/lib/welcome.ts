@@ -1,4 +1,5 @@
 import "server-only";
+import { mdToEmailHtml, mdToText } from "./emailmd";
 import { Resend } from "resend";
 import { welcomeToken } from "@/lib/welcomelink";
 import { GOLD_PASS_STEPS, getGoldPass } from "@/lib/goldpass";
@@ -156,7 +157,7 @@ export async function sendAndreaNote(to: string, firstName: string, note: string
   if (!key) return false;
   const name = firstName ? esc(firstName) : king ? "King" : "Queen";
   const url = appUrl();
-  const body = esc(note).split(/\n{2,}/).map((p) => `<p style="font-size:16px;line-height:1.55">${p.replace(/\n/g, "<br>")}</p>`).join("");
+  const body = mdToEmailHtml(note, url);
   const { error } = await new Resend(key).emails.send({
     from: process.env.EMAIL_FROM || "Comeback Queen <coach@comebackqueen.ca>",
     replyTo: process.env.EMAIL_REPLY_TO || CONTACT_EMAIL,
@@ -169,7 +170,7 @@ ${body}
 <p style="text-align:center;margin:24px 0"><a href="${url}" style="background:#b83060;color:#fff;text-decoration:none;font-weight:bold;padding:14px 26px;border-radius:999px;display:inline-block">Open my coach</a></p>
 <p style="font-size:12px;color:#7d5a69">You can reply to this email to answer Andrea directly.</p>
 <p style="font-size:13px;color:#f28c38;letter-spacing:2px;text-align:center;margin-top:24px">RECOVER · REVIVE · RISE</p></div></div>`,
-    text: `Hi ${firstName || (king ? "King" : "Queen")},\n\n${note}\n\nAndrea\n\nOpen your coach: ${url}\n(Reply to this email to answer Andrea directly.)`,
+    text: `Hi ${firstName || (king ? "King" : "Queen")},\n\n${mdToText(note, url)}\n\nAndrea\n\nOpen your coach: ${url}\n(Reply to this email to answer Andrea directly.)`,
   });
   if (error) console.error("andrea note email error", error.message);
   return !error;

@@ -7,11 +7,13 @@ import { createClient } from "@supabase/supabase-js";
 import { supabaseServer } from "@/lib/supabase/server";
 import { supabaseUrl } from "@/lib/supabase/url";
 import { sendSignInEmail } from "@/lib/signin";
+import { safeNext } from "@/lib/nextpath";
 
 export type LoginState = { sent?: boolean; error?: string; email?: string; codeError?: string };
 
 export async function sendLoginLink(_: LoginState, form: FormData): Promise<LoginState> {
   const email = String(form.get("email") ?? "").trim().toLowerCase();
+  const next = safeNext(form.get("next"));
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { error: "Please enter a valid email address." };
 
   const m = await memberByEmail(email);
@@ -23,7 +25,7 @@ export async function sendLoginLink(_: LoginState, form: FormData): Promise<Logi
     if (allowed) {
       const sb = await supabaseServer();
       const { error } = await sb.auth.signInWithPassword({ email, password });
-      if (!error) redirect("/");
+      if (!error) redirect(next);
     }
     return { email, error: "That password didn't work. Check it, or leave the password box empty and we'll email you a code instead." };
   }
@@ -32,7 +34,7 @@ export async function sendLoginLink(_: LoginState, form: FormData): Promise<Logi
   if (!allowed) return { sent: true, email };
 
   // Our own email with a code + button (works inside the home-screen app).
-  if (await sendSignInEmail(email)) return { sent: true, email };
+  if (await sendSignInEmail(email, next)) return { sent: true, email };
 
   const h = await headers();
   const origin = h.get("origin") ?? `https://${h.get("host")}`;
@@ -64,7 +66,7 @@ export async function signInWithCode(prev: LoginState, form: FormData): Promise<
     console.error("code sign-in error", error.message);
     return { ...prev, sent: true, email, codeError: "That code didn't work. Check the newest email, or go back and send a new one." };
   }
-  redirect("/");
+  redirect(safeNext(form.get("next")));
 }
 
 export async function signOut() {

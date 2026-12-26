@@ -10,7 +10,7 @@ import { appUrl } from "@/lib/welcome";
  * not the app. Typing the code inside the app signs the app itself in.
  * Returns false if this route isn't available, so the caller can fall back to Supabase's email.
  */
-export async function sendSignInEmail(email: string): Promise<boolean> {
+export async function sendSignInEmail(email: string, next = "/"): Promise<boolean> {
   const key = process.env.RESEND_API_KEY;
   if (!key || !process.env.SUPABASE_SERVICE_ROLE_KEY) return false;
   const admin = supabaseAdmin().auth.admin;
@@ -30,7 +30,7 @@ export async function sendSignInEmail(email: string): Promise<boolean> {
     return false;
   }
   const { hashed_token, email_otp } = res.data.properties;
-  const link = `${appUrl()}/auth/confirm?token_hash=${encodeURIComponent(hashed_token)}&type=email`;
+  const link = `${appUrl()}/auth/confirm?token_hash=${encodeURIComponent(hashed_token)}&type=email${next !== "/" ? `&next=${encodeURIComponent(next)}` : ""}`;
   const code = String(email_otp || "");
 
   const html = `<div style="background:#fbeef3;padding:32px 16px;font-family:Helvetica,Arial,sans-serif;color:#3a1626">

@@ -3,6 +3,7 @@ import InstallApp from "./install";
 import { setNudgeEmails } from "./prefs";
 import Chat from "@/components/Chat";
 import LoginForm from "@/components/LoginForm";
+import { safeNext } from "@/lib/nextpath";
 import { currentEmail, currentMember, hoursSince, isAdmin, programWeek, royal } from "@/lib/members";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { signOut } from "./actions";
@@ -23,8 +24,8 @@ export const dynamic = "force-dynamic";
 
 const TIER = { silver: "Silver", gold: "Gold", premium: "Premium" } as const;
 
-export default async function Home({ searchParams }: { searchParams: Promise<{ link?: string; note?: string; overview?: string; later?: string; left?: string; health?: string }> }) {
-  const { link, note, overview: ov, later, left, health } = await searchParams;
+export default async function Home({ searchParams }: { searchParams: Promise<{ link?: string; note?: string; overview?: string; later?: string; left?: string; health?: string; next?: string }> }) {
+  const { link, note, overview: ov, later, left, health, next } = await searchParams;
   const email = await currentEmail();
   const member = email ? await currentMember() : null;
   const admin = email ? await isAdmin() : false;
@@ -43,7 +44,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
       <main className="narrow">
         <p className="lead">Your coach for the days between the big moments. Check in, get unstuck, and keep the promises you make to yourself.</p>
         {left && <p className="card" role="status">Your account has been deleted. Thank you for being part of the Comeback Queen Project. You’re always welcome back.</p>}
-        <LoginForm expired={link === "expired"} />
+        <LoginForm expired={link === "expired"} next={safeNext(next)} />
         <p className="note">Not a member yet? Visit <a href="https://comebackqueen.ca">comebackqueen.ca</a>.</p>
       </main>
       </>

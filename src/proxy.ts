@@ -19,7 +19,15 @@ export async function proxy(request: NextRequest) {
       },
     },
   );
-  await supabase.auth.getUser();
+  const { data } = await supabase.auth.getUser();
+  // Signed out and opening a page from an email link? Sign in first, then go straight to that page.
+  const path = request.nextUrl.pathname;
+  if (!data.user && request.method === "GET" && path !== "/" && !/^\/(auth|start|api|photo|_next)(\/|$)/.test(path) && !/\.[a-z0-9]+$/i.test(path)) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/";
+    url.search = `?next=${encodeURIComponent(path + request.nextUrl.search)}`;
+    return NextResponse.redirect(url);
+  }
   return response;
 }
 

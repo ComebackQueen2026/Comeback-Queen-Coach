@@ -4,8 +4,8 @@ export const dynamic = "force-dynamic";
 
 // The emailed link lands here. Signing in waits for a tap, so email scanners that
 // open links automatically can't use the link up before the member does.
-export default async function Confirm({ searchParams }: { searchParams: Promise<{ token_hash?: string; type?: string }> }) {
-  const { token_hash, type } = await searchParams;
+export default async function Confirm({ searchParams }: { searchParams: Promise<{ token_hash?: string; type?: string; next?: string }> }) {
+  const { token_hash, type, next } = await searchParams;
   return (
     <main className="narrow">
       <form action={confirmSignIn} className="card">
@@ -13,6 +13,7 @@ export default async function Confirm({ searchParams }: { searchParams: Promise<
         <p>Tap below to finish signing in.</p>
         <input type="hidden" name="token_hash" value={token_hash ?? ""} />
         <input type="hidden" name="type" value={type ?? "email"} />
+        <input type="hidden" name="next" value={next ?? "/"} />
         <button className="go">Sign me in</button>
       </form>
     </main>

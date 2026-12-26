@@ -3,7 +3,7 @@
 import { useActionState, useEffect, useState } from "react";
 import { sendLoginLink, signInWithCode, type LoginState } from "@/app/actions";
 
-export default function LoginForm({ expired }: { expired: boolean }) {
+export default function LoginForm({ expired, next = "/" }: { expired: boolean; next?: string }) {
   const [state, action, pending] = useActionState<LoginState, FormData>(sendLoginLink, {});
   const [codeState, codeAction, checking] = useActionState<LoginState, FormData>(signInWithCode, {});
   const [again, setAgain] = useState(false);
@@ -32,6 +32,7 @@ export default function LoginForm({ expired }: { expired: boolean }) {
         <p>We sent an email to <b>{sentTo}</b> with a <b>sign-in code</b> (6 numbers). It can take a minute, so check your junk folder too.</p>
         <p className="note">It’s fine to leave this screen to read your email. When you come back, this box will still be here.</p>
         <input type="hidden" name="email" value={sentTo ?? ""} />
+        <input type="hidden" name="next" value={next} />
         <label htmlFor="code">Type the code from the email here</label>
         <input id="code" name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9 ]*" maxLength={12}
           placeholder="123456" data-novoice style={{ fontSize: 24, letterSpacing: 6, textAlign: "center" }} autoFocus />
@@ -46,6 +47,7 @@ export default function LoginForm({ expired }: { expired: boolean }) {
   return (
     <form action={(f) => { setAgain(false); return action(f); }} className="card">
       <h2>Sign in</h2>
+      <input type="hidden" name="next" value={next} />
       {expired && <p className="err">That link has expired or was already used. Send yourself a new one.</p>}
       <label htmlFor="email">Your email</label>
       <input id="email" name="email" type="email" autoComplete="email" required placeholder="you@example.com" defaultValue={state.email} data-novoice />

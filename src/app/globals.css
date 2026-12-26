@@ -212,3 +212,5 @@ details>summary::-webkit-details-marker{display:none}
 .planbox { border-top: 6px solid #f28c38; }
 .newmsg { border-left: 6px solid #f28c38; font-weight: 600; }
 .notify.off { border-top: 6px solid #f28c38; }
+.sidehead{font-size:.8rem;letter-spacing:2px;text-transform:uppercase;color:#b83060;margin:18px 0 4px;padding-top:10px;border-top:2px solid #f6d3e0}
+.sidebreak{border:0;border-top:2px dashed #f6d3e0;margin:18px 0 8px}

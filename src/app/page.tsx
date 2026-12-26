@@ -126,21 +126,21 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
         <p className="resume"><Link href="/health">🩺 It’s been 6 months! Please take 3 minutes to <b>update your Health history</b>, even if nothing has changed. <b>Update →</b></Link></p>
       )}
       <nav className="quick" aria-label="My pages">
-        <Link href="/plan">Plan my week</Link>
-        <Link href="/habits">Tiny Habits</Link>
-        <Link href="/goals">My goals</Link>
-        <Link href="/vision">Vision board</Link>
-        <Link href="/fitness">Fitness test</Link>
         <Link href="/overview">Lifestyle Overview</Link>
         <Link href="/health">Health history</Link>
-        <Link href="/exercises">Exercises</Link>
-        <a href="/eat-clean" target="_blank" rel="noopener noreferrer">Eat Clean Guide</a>
-        <Link href="/my-journal">My journal</Link>
+        <Link href="/fitness">Fitness test</Link>
+        <Link href="/goals">My goals</Link>
         {member.tier !== "silver" && <Link href="/my-plan">My Comeback Plan</Link>}
         {member.tier !== "silver" && <Link href="/program">My program</Link>}
-        {member.tier !== "silver" && <Link href="/session">Book a session</Link>}
-        {member.tier !== "silver" && <Link href="/workouts">My workouts</Link>}
         {member.tier !== "silver" && <a href={PUNCHPASS} target="_blank" rel="noopener noreferrer">Workout videos &amp; live classes</a>}
+        <Link href="/exercises">Exercises</Link>
+        {member.tier !== "silver" && <Link href="/workouts">My workouts</Link>}
+        {member.tier !== "silver" && <Link href="/session">Book a session</Link>}
+        <a href="/eat-clean" target="_blank" rel="noopener noreferrer">Eat Clean Guide</a>
+        <Link href="/vision">Vision board</Link>
+        <Link href="/my-journal">My journal</Link>
+        <Link href="/habits">Tiny Habits</Link>
+        <Link href="/plan">Plan my week</Link>
         <a href="#more">More ↓</a>
       </nav>
       <aside className="side" id="more">
@@ -159,16 +159,15 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
           </form>
         )}
         {ov === "saved" && <p className="note" role="status">Thank you for sharing. Your Lifestyle Overview is saved.</p>}
+        <h3 className="sidehead">Start here</h3>
         <Link className="btn ghost" href={prog && prog.next !== null ? `/overview#s${prog.next}` : "/overview"}>{!overview ? "Start my Lifestyle Overview" : prog && prog.next !== null ? "Finish my Lifestyle Overview" : "My Lifestyle Overview"}</Link>
         <Link className="btn ghost" href="/health">{healthDone ? "My Health history" : "Answer my Health history"}</Link>
-        <Link className="btn ghost" href="/plan">Plan my week</Link>
-        <Link className="btn ghost" href="/habits">Tiny Habits</Link>
+        <Link className="btn ghost" href="/fitness">{week >= 4 ? "My fitness test (Week 4 retest)" : "My fitness test"}</Link>
         <Link className="btn ghost" href="/goals">My goals</Link>
-        <Link className="btn ghost" href="/vision">My vision board</Link>
         {member.tier !== "silver" && <Link className="btn ghost" href="/my-plan">🗺️ My Comeback Plan</Link>}
+
+        <h3 className="sidehead">Programming and support</h3>
         {member.tier !== "silver" && <Link className="btn ghost" href="/program">My custom program</Link>}
-        {member.tier !== "silver" && <Link className="btn ghost" href="/session">Book a private session</Link>}
-        {member.tier !== "silver" && <Link className="btn ghost" href="/workouts">My workouts with Andrea</Link>}
         {member.tier !== "silver" && <a className="btn ghost" href={PUNCHPASS} target="_blank" rel="noopener noreferrer">🎥 Workout videos and live class access</a>}
         {member.tier !== "silver" && goldPass && (
           <details className="card">
@@ -177,11 +176,19 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
             <a className="btn go" href={goldPass} target="_blank" rel="noopener noreferrer">Get my Gold pass</a>
           </details>
         )}
-        <Link className="btn ghost" href="/fitness">{week >= 4 ? "My fitness test (Week 4 retest)" : "My fitness test"}</Link>
         <Link className="btn ghost" href="/exercises">Exercise Directory</Link>
+        {member.tier !== "silver" && <Link className="btn ghost" href="/workouts">My workouts with Andrea</Link>}
+        {member.tier !== "silver" && <Link className="btn ghost" href="/session">Book a private session</Link>}
+
+        <h3 className="sidehead">Other tools</h3>
         <a className="btn ghost" href="/eat-clean" target="_blank" rel="noopener noreferrer">🥗 My Easy Eat Clean Guide</a>
+        <Link className="btn ghost" href="/vision">My vision board</Link>
         <Link className="btn ghost" href="/my-journal">📔 Write in my journal</Link>
         {journal && <a className="btn ghost" href="/journal">📔 Download the printable journal</a>}
+        <Link className="btn ghost" href="/habits">Tiny Habits</Link>
+        <Link className="btn ghost" href="/plan">Plan my week</Link>
+
+        <hr className="sidebreak" />
         <InstallApp />
         <Link className="btn ghost" href="/account">My account</Link>
         <form action={setNudgeEmails}>

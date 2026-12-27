@@ -67,7 +67,7 @@ legend{font-weight:700;padding:0 6px}
 .results th[scope=row]{font-weight:600;white-space:normal}
 .up{color:#1e8449;font-weight:700}
 .summary{white-space:pre-wrap;margin:0}
-.notecard{padding:14px;gap:8px}.notecard textarea{min-height:70px}
+.notecard{padding:14px;gap:8px}.notecard textarea{min-height:120px}
 .q{display:flex;flex-direction:column;gap:6px;padding:6px 0}
 .qlabel{font-weight:600;margin:0}
 .opts{display:flex;flex-wrap:wrap;gap:8px}
@@ -213,3 +213,9 @@ details>summary::-webkit-details-marker{display:none}
 .sidehead{font-size:.8rem;letter-spacing:2px;text-transform:uppercase;color:#b83060;margin:18px 0 4px;padding-top:10px;border-top:2px solid #f6d3e0}
 .sidebreak{border:0;border-top:2px dashed #f6d3e0;margin:18px 0 8px}
 p.card{display:block}
+/* Small phones and big text: nothing gets squeezed or cut off */
+button,.btn{text-align:center;line-height:1.25;padding-top:6px;padding-bottom:6px;overflow-wrap:anywhere}
+.quick{min-height:46px;flex-shrink:0}
+.composer textarea{flex:1;min-height:48px}
+@media(max-width:520px){.composer{flex-wrap:wrap}.composer textarea{flex:1 1 100%;height:72px}.composer .mic{margin-right:auto}.composer button.go{flex:0 0 auto;min-width:96px}}
+textarea::placeholder{overflow-wrap:break-word}

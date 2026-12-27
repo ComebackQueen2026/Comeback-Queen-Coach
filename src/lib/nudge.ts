@@ -10,7 +10,7 @@ import { getOverview, overviewProgress, overviewComplete, healthHistoryDone, hea
 import { SECTIONS } from "./overview";
 import { getGoals, goalsText } from "./goals";
 import { getProgram, programForCoach } from "./program";
-import { appUrl, notifyAndrea } from "./welcome";
+import { ANDREA_NOTE, appUrl, notifyAndrea } from "./welcome";
 import { notifyMember } from "./push";
 import { runPushNudges } from "./pushnudge";
 import { runBroadcast } from "./broadcast";
@@ -202,6 +202,7 @@ async function maybeSunday(m: Member, now: Date): Promise<boolean> {
   const { data: done } = await db.from("nudges").select("days_away").eq("member_id", m.id).in("days_away", [-10, -11]).gt("sent_at", since);
   const codes = (done ?? []).map((d) => d.days_away);
   if (codes.includes(followUp ? -11 : -10)) return false; // already sent this one
+  if ((await basicsToday(m.id, now)).length) return false; // she's getting Andrea's "fill out the basics" reminders today
   const missing = await missingFoundation(m.id);
   if (followUp) {
     if (!codes.includes(-10)) return false; // she didn't get the first one (e.g. turned it on late)
@@ -256,45 +257,73 @@ ${paras.map((x) => `<p style="font-size:16px;line-height:1.55">${x}</p>`).join("
   return !error;
 }
 
-/** Monday morning (9 am to noon Toronto, once): for anyone who hasn't finished her Lifestyle Overview, Health history or goals. Logged in nudges as -30. */
-async function maybeMonday(m: Member, now: Date): Promise<boolean> {
+/** Sunday is planning day (Andrea 12-27): 9 am, 3 pm and 7 pm Toronto, only while she is still missing her Lifestyle Overview,
+ *  Health history or goals. Replaces the old Monday email. In the app (note + ding) and by email. Logged in nudges as -30 / -31 / -32. */
+const BASICS_SLOTS: Record<number, number> = { 9: 0, 15: 1, 19: 2 };
+const BASICS_CATCHUP_DAY = "2026-12-27"; // first Sunday: Andrea asked at 9:30 am, so the first one goes at 10 am
+
+function basicsSlot(now: Date): number | null {
   const t = torontoToday(now);
-  if (t.dow !== 1 || t.hour < 9 || t.hour > 11 || m.nudge_emails === false || !process.env.RESEND_API_KEY) return false;
-  const db = supabaseAdmin();
-  const { data: sent } = await db.from("nudges").select("id").eq("member_id", m.id).eq("days_away", -30).gt("sent_at", new Date(now.getTime() - 12 * 3_600_000).toISOString());
-  if (sent?.length) return false;
+  if (t.dow !== 0) return null;
+  if (t.ymd === BASICS_CATCHUP_DAY && t.hour === 10) return 0;
+  if (t.ymd === BASICS_CATCHUP_DAY && t.hour === 9) return null;
+  return BASICS_SLOTS[t.hour] ?? null;
+}
+
+async function basicsToday(memberId: string, now: Date): Promise<number[]> {
+  const { data } = await supabaseAdmin().from("nudges").select("days_away").eq("member_id", memberId).in("days_away", [-30, -31, -32]).gt("sent_at", new Date(now.getTime() - 14 * 3_600_000).toISOString());
+  return (data ?? []).map((d) => d.days_away);
+}
+
+async function maybeSundayBasics(m: Member, now: Date): Promise<boolean> {
+  const slot = basicsSlot(now);
+  if (slot === null) return false;
+  const code = -30 - slot;
+  if ((await basicsToday(m.id, now)).includes(code)) return false;
   const [ov, goals] = await Promise.all([getOverview(m.id), getGoals(m.id)]);
   const todo: { label: string; path: string }[] = [];
-  if (!overviewComplete(ov?.answers).done) todo.push({ label: "your Lifestyle Overview", path: "/overview" });
-  if (!healthHistoryDone(ov?.answers)) todo.push({ label: "your Health history (about 3 minutes)", path: "/health" });
-  if (!goals.some((g) => g.status === "active")) todo.push({ label: "your goals", path: "/goals" });
+  if (!overviewComplete(ov?.answers).done) todo.push({ label: "Your Lifestyle Overview", path: "/overview" });
+  if (!healthHistoryDone(ov?.answers)) todo.push({ label: "Your Health history (about 3 minutes)", path: "/health" });
+  if (!goals.some((g) => g.status === "active")) todo.push({ label: "Your goals", path: "/goals" });
   if (!todo.length) return false;
+  const db = supabaseAdmin();
+  // Mark first, so a slow or repeated run never sends twice.
+  const { data: mark, error: markErr } = await db.from("nudges").insert({ member_id: m.id, days_away: code, emailed: false }).select("id").single();
+  if (markErr) { console.error("basics mark", markErr.message); return false; }
+  const list = todo.map((x, i) => `${i + 1}. ${x.label}`).join("\n");
+  const lead = [
+    "It's Sunday, time to plan your week! In order for me to support you completely, I need you to fill out at least the basics:",
+    "Quick Sunday reminder 💛 Before your week starts, please fill out the basics, so I can support you completely:",
+    "Last little nudge for today 💛 It's still Sunday, your planning day. Please fill out the basics before tomorrow:",
+  ][slot];
+  const text = `${lead}\n\n${list}\n\nYou can do it 5 minutes at a time. Everything saves as you go.\n\nLove, Andrea`;
+  await db.from("messages").insert({ member_id: m.id, role: "assistant", content: `${ANDREA_NOTE}\n\n${text}` });
+  try { await notifyMember(m.id, "andrea"); } catch (err) { console.error("basics ding", err); }
+  if (m.nudge_emails === false || !process.env.RESEND_API_KEY) return false;
   const esc = (x: string) => x.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
   const name = m.first_name ? esc(m.first_name) : royal(m);
   const url = `${appUrl()}${todo[0].path}`;
-  const paras = [
-    `Hi ${name}, welcome to The Comeback ${royal(m)} and Andrea Page Coaching! 👑`,
-    "Filling out your Lifestyle Overview, Health history and goals does not have to be done all at once. You can do it 5 minutes at a time, here and there on your breaks. Everything saves as you go.",
-    "But please log in and start getting it done today, so your coach can help you.",
-    `<strong>Still to do:</strong><br>${todo.map((x) => `• ${x.label}`).join("<br>")}`,
-  ];
+  const p = (x: string) => `<p style="font-size:16px;line-height:1.55;margin:0 0 14px">${x}</p>`;
   const { error } = await new Resend(process.env.RESEND_API_KEY).emails.send({
     from: process.env.EMAIL_FROM || "Comeback Queen <coach@comebackqueen.ca>",
     replyTo: process.env.EMAIL_REPLY_TO || process.env.CONTACT_EMAIL || "info@comebackqueen.ca",
     to: m.email,
-    subject: `Welcome to The Comeback ${royal(m)} 👑 5 minutes today?`,
+    subject: slot === 0 ? "It's Sunday. Time to plan your week 👑" : "Your basics, before your week starts 👑",
     html: `<div style="background:#fbeef3;padding:32px 16px;font-family:Helvetica,Arial,sans-serif;color:#3a1626"><div style="max-width:520px;margin:0 auto;background:#fff;border-radius:16px;padding:28px;border-top:6px solid #d9598a">
-<p style="margin:0 0 14px;font-size:13px;letter-spacing:3px;color:#b83060;text-align:center">MONDAY MORNING</p>
-${paras.map((x) => `<p style="font-size:16px;line-height:1.55">${x}</p>`).join("")}
-<p style="text-align:center;margin:24px 0"><a href="${url}" style="background:#b83060;color:#fff;text-decoration:none;font-weight:bold;padding:14px 26px;border-radius:999px;display:inline-block">Start my 5 minutes</a></p>
-<p style="font-size:16px;line-height:1.55">With love,<br>Coach Andrea</p>
+<p style="margin:0 0 14px;font-size:13px;letter-spacing:3px;color:#b83060;text-align:center">SUNDAY · PLAN YOUR WEEK</p>
+${p(`Hi ${name},`)}${p(esc(lead))}
+<div style="background:#fff4ec;border-left:5px solid #f28c38;border-radius:12px;padding:14px 18px;margin:0 0 14px">
+${todo.map((x, i) => `<p style="margin:0 0 6px;font-size:16px;line-height:1.45"><strong style="color:#f28c38">${i + 1}.</strong> ${esc(x.label)}</p>`).join("")}</div>
+${p("You can do it 5 minutes at a time. Everything saves as you go.")}
+<p style="text-align:center;margin:24px 0"><a href="${url}" style="background:#b83060;color:#fff;text-decoration:none;font-weight:bold;padding:14px 26px;border-radius:999px;display:inline-block">Fill out my basics</a></p>
+${p("Love, Andrea")}
 <p style="font-size:12px;color:#7d5a69">You can turn off these reminders beside your coach chat in the app.</p>
 <p style="font-size:13px;color:#f28c38;letter-spacing:2px;text-align:center;margin-top:18px">RECOVER · REVIVE · RISE</p></div></div>`,
-    text: `${paras.map((x) => x.replace(/<br>/g, "\n").replace(/<[^>]+>/g, "")).join("\n\n")}\n\nStart my 5 minutes: ${url}\n\nWith love,\nCoach Andrea\n\nYou can turn off these reminders beside your coach chat in the app.`,
+    text: `Hi ${m.first_name || royal(m)},\n\n${text}\n\nFill out my basics: ${url}\n\nYou can turn off these reminders beside your coach chat in the app.`,
   });
-  if (error) console.error("monday email error", error.message);
-  await db.from("nudges").insert({ member_id: m.id, days_away: -30, emailed: !error });
-  return !error;
+  if (error) { console.error("basics email error", error.message); return false; }
+  await db.from("nudges").update({ emailed: true }).eq("id", mark.id);
+  return true;
 }
 
 /** Every 6 months: invite her to update her Health history (once per 6-month period, 10 am). Logged as -40. */
@@ -347,12 +376,15 @@ export async function runNudges(now = new Date()): Promise<NudgeResult[]> {
   const hourToronto = Number(new Intl.DateTimeFormat("en-CA", { timeZone: "America/Toronto", hour: "2-digit", hourCycle: "h23" }).format(now));
   for (const m of (data ?? []) as (Member & { created_at: string })[]) {
     try { if (await maybeSunday(m, now)) { out.push({ member: m.first_name || "member", daysAway: 0, n: -10, emailed: true }); continue; } } catch (err) { console.error("sunday error", m.id, err); }
-    // Monday morning foundation email: one email that morning is enough, so skip the others today.
-    try { if (await maybeMonday(m, now)) { out.push({ member: m.first_name || "member", daysAway: 0, n: -30, emailed: true }); continue; } } catch (err) { console.error("monday error", m.id, err); }
-    if (torontoToday(now).dow === 1 && hourToronto <= 11) {
-      const { data: mon } = await db.from("nudges").select("id").eq("member_id", m.id).eq("days_away", -30).gt("sent_at", new Date(now.getTime() - 12 * 3_600_000).toISOString());
-      if (mon?.length) continue;
-    }
+    // Sunday "fill out the basics" reminders (9 am, 3 pm, 7 pm): one message that hour is enough, so skip the others.
+    try {
+      const slot = basicsSlot(now);
+      if (slot !== null) {
+        const before = (await basicsToday(m.id, now)).includes(-30 - slot);
+        const emailed = await maybeSundayBasics(m, now);
+        if (!before && (await basicsToday(m.id, now)).includes(-30 - slot)) { out.push({ member: m.first_name || "member", daysAway: 0, n: -30 - slot, emailed }); continue; }
+      }
+    } catch (err) { console.error("sunday basics error", m.id, err); }
     // Never opened the app: "you matter" email 1 day after being added, once more at 4 days, then stop.
     if (!(await everEngaged(m.id))) {
       if (hourToronto < 8 || hourToronto > 20) continue; // only send in the daytime

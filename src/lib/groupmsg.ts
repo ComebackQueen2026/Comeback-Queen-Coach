@@ -46,7 +46,12 @@ function emailHtml(m: Pick<Member, "first_name"> & { king?: boolean }, text: str
 }
 
 async function sendEmail(to: string, m: Pick<Member, "first_name"> & { king?: boolean }, subject: string, text: string): Promise<boolean> {
-  if (!process.env.RESEND_API_KEY) return false;
+  return (await sendEmailWhy(to, m, subject, text)) === "";
+}
+
+/** "" when the email service accepted it, otherwise the reason. */
+async function sendEmailWhy(to: string, m: Pick<Member, "first_name"> & { king?: boolean }, subject: string, text: string): Promise<string> {
+  if (!process.env.RESEND_API_KEY) return "The email service isn't set up (no RESEND_API_KEY).";
   const { error } = await new Resend(process.env.RESEND_API_KEY).emails.send({
     from: process.env.EMAIL_FROM || "Comeback Queen <coach@comebackqueen.ca>",
     replyTo: process.env.EMAIL_REPLY_TO || process.env.CONTACT_EMAIL || "info@comebackqueen.ca",
@@ -54,12 +59,12 @@ async function sendEmail(to: string, m: Pick<Member, "first_name"> & { king?: bo
     text: `Hi ${m.first_name || (m.king ? "King" : "Queen")},\n\n${mdToText(text, appUrl())}\n\nOpen my coach: ${appUrl()}`,
   });
   if (error) console.error("group email error", error.message);
-  return !error;
+  return error ? error.message || "The email service refused it." : "";
 }
 
 /** A test to Andrea only. */
-export async function sendGroupTest(to: string, subject: string, text: string) {
-  return sendEmail(to, { first_name: "Andrea" }, `TEST: ${subject}`, text);
+export async function sendGroupTest(to: string, subject: string, text: string): Promise<string> {
+  return sendEmailWhy(to, { first_name: "Andrea" }, `TEST: ${subject}`, text);
 }
 
 /** Sends to everyone in the audience. The id stops a double tap from sending twice. */

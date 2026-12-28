@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { daysAgoIso, isAdmin, kingIds, programWeek, todayToronto, type Member } from "@/lib/members";
+import { currentEmail, daysAgoIso, isAdmin, kingIds, programWeek, todayToronto, type Member } from "@/lib/members";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import ConfirmButton from "./confirm";
 import WelcomeButton from "./welcome-button";
@@ -53,6 +53,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
   const [gmCounts, gmSent] = await Promise.all([audienceCounts(), sentMessages()]);
   const gmId = crypto.randomUUID();
   const pkgs = await getPackages();
+  const myEmail = await currentEmail();
   const goldPass = await getGoldPass();
   const avatars = await avatarVersions();
   const dings = await pushIds();
@@ -143,7 +144,8 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
         <h3>📣 Message my members</h3>
         <p className="note">One message to everyone, or just Silver, Gold or Premium. It arrives as a note from you in her coach chat, with a phone ding if she turned dings on, and/or by email.</p>
         {gm?.startsWith("sent-") && <p className="ok" role="status">✅ Sent to {gm.slice(5)} {gm.slice(5) === "1" ? "member" : "members"}.</p>}
-        {gm === "test" && <p className="ok" role="status">✅ Test sent to your email. Nobody else got it.</p>}
+        {gm === "test" && <p className="ok" role="status">✅ The email service accepted your test and sent it to the address in the test box. Nobody else got it. It can take a minute or two. Not there? Look in Junk, and in Outlook’s “Other” tab too.</p>}
+        {gm?.startsWith("testfail-") && <p className="err" role="alert">The test didn’t send. The email service said: {decodeURIComponent(gm.slice(9))}</p>}
         {gm === "empty" && <p className="err" role="alert">Please type your message first.</p>}
         {gm === "how" && <p className="err" role="alert">Please tick In the app, By email, or both.</p>}
         {gm === "sure" && <p className="err" role="alert">Please tick the “Yes, send it” box, then tap Send.</p>}
@@ -160,6 +162,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
           <label>Your message <textarea name="text" rows={6} placeholder="Type or talk your message. Each woman sees “Hi (her name)” in the email." /></label>
           <label className="check"><input type="checkbox" name="app" defaultChecked /> In the app, with a phone ding</label>
           <label className="check"><input type="checkbox" name="email" defaultChecked /> By email (skips women who turned emails off)</label>
+          <label>Send the test to <input type="email" name="testto" data-novoice defaultValue={myEmail ?? ""} /></label>
           <p><button className="ghost small" formAction={groupTestAction}>Send me a test email first</button></p>
           <label className="check"><input type="checkbox" name="sure" /> Yes, send it to the women I picked</label>
           <SendButton action={groupSendAction} />

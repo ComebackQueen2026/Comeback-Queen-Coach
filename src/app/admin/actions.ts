@@ -136,12 +136,13 @@ export async function broadcastTestAction() {
 export async function groupTestAction(fd: FormData) {
   revalidatePath("/", "layout");
   if (!(await isAdmin())) redirect("/");
-  const email = await currentEmail();
+  const typed = String(fd.get("testto") || "").trim().toLowerCase();
+  const email = typed.includes("@") ? typed : await currentEmail();
   const subject = String(fd.get("subject") || "").trim() || "A note from Andrea 👑";
   const text = String(fd.get("text") || "").trim();
   if (!text) redirect("/admin?gm=empty#message");
-  const ok = email ? await sendGroupTest(email, subject, text) : false;
-  redirect(`/admin?gm=${ok ? "test" : "error"}#message`);
+  const why = email ? await sendGroupTest(email, subject, text) : "No email address to send the test to.";
+  redirect(`/admin?gm=${why ? `testfail-${encodeURIComponent(why.slice(0, 160))}` : "test"}#message`);
 }
 
 export async function groupSendAction(fd: FormData) {

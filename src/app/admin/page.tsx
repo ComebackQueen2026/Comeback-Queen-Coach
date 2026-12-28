@@ -10,11 +10,12 @@ import { PLAN_TIERS } from "@/lib/comebackplan";
 import { pushIds } from "@/lib/push";
 import { PUSH_NUDGES, pushNudgesOn } from "@/lib/pushnudge";
 import { journalInfo } from "@/lib/journal";
+import { AUDIENCES, audienceCounts, sentMessages } from "@/lib/groupmsg";
+import SendButton from "./send-button";
 import { supabaseUrl } from "@/lib/supabase/url";
 import JournalUploader from "./journal/uploader";
-import { BROADCAST, broadcastFor, broadcastRecipients } from "@/lib/broadcast";
 import { healthHistoryDone, overviewComplete, type Answers } from "@/lib/overview";
-import { broadcastTestAction, togglePushNudges, testDingAction, saveGoldPassAction, sessionStatus, noteDone, saveMember, setActive, markSeenAction, setKingAction } from "./actions";
+import { groupSendAction, groupTestAction, togglePushNudges, testDingAction, saveGoldPassAction, sessionStatus, noteDone, saveMember, setActive, markSeenAction, setKingAction } from "./actions";
 import { getSeen, newSince } from "@/lib/adminseen";
 
 export const dynamic = "force-dynamic";
@@ -42,9 +43,12 @@ const DONE: Record<string, string> = {
   "no-email": "The welcome email couldn’t be sent (the email sender isn’t set up yet).",
 };
 
-export default async function Admin({ searchParams }: { searchParams: Promise<{ done?: string; sort?: string; bc?: string }> }) {
-  const { done, sort: sortParam, bc } = await searchParams;
-  const [bcList, bcPreview] = await Promise.all([broadcastRecipients(), broadcastFor({ id: "00000000-0000-0000-0000-000000000000", email: "", first_name: "Queen" } as Member)]);
+export const maxDuration = 300; // a message to every member can take a few minutes
+
+export default async function Admin({ searchParams }: { searchParams: Promise<{ done?: string; sort?: string; gm?: string }> }) {
+  const { done, sort: sortParam, gm } = await searchParams;
+  const [gmCounts, gmSent] = await Promise.all([audienceCounts(), sentMessages()]);
+  const gmId = crypto.randomUUID();
   const goldPass = await getGoldPass();
   const avatars = await avatarVersions();
   const dings = await pushIds();
@@ -131,15 +135,36 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
       </div>
       <p><Link className="btn ghost small" href="/admin/briefing">☀️ Monday briefing</Link></p>
       {done && DONE[done] && <p className="card" role="status">{DONE[done]}</p>}
-      <section className="card" id="boxing">
-        <h3>📣 Boxing Day message to all members</h3>
-        <p className="note">{BROADCAST.APPROVED ? "✅ Approved. It goes out by itself on December 26 at 11 AM." : "⏸️ Not scheduled yet. It only goes out after you say yes."}</p>
-        <p><strong>{bcList.all.length}</strong> members will get it in their coach chat, with a phone ding if they turned dings on. {bcList.all.length - bcList.emailOff} also get it by email{bcList.emailOff ? ` (${bcList.emailOff} turned emails off)` : ""}. You aren’t included.</p>
-        <p className="note">Subject: {BROADCAST.subject}. Each member only sees the steps she still needs. This is the version for someone who hasn’t started:</p>
-        <div className="summary" style={{ whiteSpace: "pre-wrap" }}>{bcPreview.text}</div>
-        {bc === "sent" && <p className="ok" role="status">✅ Test sent to your email.</p>}
-        {bc === "error" && <p className="err" role="alert">The test didn’t send. Please try again.</p>}
-        <form action={broadcastTestAction}><button className="ghost small">Send me a test email</button></form>
+      <section className="card" id="message">
+        <h3>📣 Message my members</h3>
+        <p className="note">One message to everyone, or just Silver, Gold or Premium. It arrives as a note from you in her coach chat, with a phone ding if she turned dings on, and/or by email.</p>
+        {gm?.startsWith("sent-") && <p className="ok" role="status">✅ Sent to {gm.slice(5)} {gm.slice(5) === "1" ? "member" : "members"}.</p>}
+        {gm === "test" && <p className="ok" role="status">✅ Test sent to your email. Nobody else got it.</p>}
+        {gm === "empty" && <p className="err" role="alert">Please type your message first.</p>}
+        {gm === "how" && <p className="err" role="alert">Please tick In the app, By email, or both.</p>}
+        {gm === "sure" && <p className="err" role="alert">Please tick the “Yes, send it” box, then tap Send.</p>}
+        {gm === "dup" && <p className="note" role="status">That message was already sent, so it didn’t go out twice.</p>}
+        {gm === "error" && <p className="err" role="alert">Something went wrong. Please try again.</p>}
+        <form>
+          <input type="hidden" name="id" value={gmId} />
+          <label>Who gets it?
+            <select name="to" defaultValue="all">
+              {AUDIENCES.map((a) => <option key={a.id} value={a.id}>{a.label} ({gmCounts[a.id]})</option>)}
+            </select>
+          </label>
+          <label>Email subject <input name="subject" placeholder="A note from Andrea 👑" /></label>
+          <label>Your message <textarea name="text" rows={6} placeholder="Type or talk your message. Each woman sees “Hi (her name)” in the email." /></label>
+          <label className="check"><input type="checkbox" name="app" defaultChecked /> In the app, with a phone ding</label>
+          <label className="check"><input type="checkbox" name="email" defaultChecked /> By email (skips women who turned emails off)</label>
+          <p><button className="ghost small" formAction={groupTestAction}>Send me a test email first</button></p>
+          <label className="check"><input type="checkbox" name="sure" /> Yes, send it to the women I picked</label>
+          <SendButton action={groupSendAction} />
+        </form>
+        {gmSent.length > 0 && <details><summary>Messages you’ve sent ({gmSent.length})</summary>
+          {gmSent.map((s) => <div key={s.id} className="summary" style={{ marginTop: 8 }}>
+            <p className="note">{new Date(s.at).toLocaleString("en-CA", { timeZone: "America/Toronto", dateStyle: "medium", timeStyle: "short" })} · {AUDIENCES.find((a) => a.id === s.to)?.label} · {s.count} {s.count === 1 ? "member" : "members"}{s.email ? ` · ${s.emailed} emailed` : ""}</p>
+            <div style={{ whiteSpace: "pre-wrap" }}>{s.text}</div></div>)}
+        </details>}
       </section>
       <section className="card" id="videos">
         <h3>🎬 Exercise videos</h3>

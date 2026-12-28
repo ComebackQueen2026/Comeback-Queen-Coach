@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { markSeen } from "@/lib/adminseen";
 import { currentEmail, isAdmin, kingIds, setKing } from "@/lib/members";
+import { AUDIENCES, sendGroup, sendGroupTest, type Audience } from "@/lib/groupmsg";
 import { sendBroadcastTest } from "@/lib/broadcast";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { sendWelcome } from "@/lib/welcome";
@@ -129,4 +130,30 @@ export async function broadcastTestAction() {
   const email = await currentEmail();
   const ok = email ? await sendBroadcastTest(email) : false;
   redirect(`/admin?bc=${ok ? "sent" : "error"}#boxing`);
+}
+
+export async function groupTestAction(fd: FormData) {
+  revalidatePath("/", "layout");
+  if (!(await isAdmin())) redirect("/");
+  const email = await currentEmail();
+  const subject = String(fd.get("subject") || "").trim() || "A note from Andrea 👑";
+  const text = String(fd.get("text") || "").trim();
+  if (!text) redirect("/admin?gm=empty#message");
+  const ok = email ? await sendGroupTest(email, subject, text) : false;
+  redirect(`/admin?gm=${ok ? "test" : "error"}#message`);
+}
+
+export async function groupSendAction(fd: FormData) {
+  revalidatePath("/", "layout");
+  if (!(await isAdmin())) redirect("/");
+  const to = String(fd.get("to") || "") as Audience;
+  if (!AUDIENCES.some((a) => a.id === to)) redirect("/admin?gm=error#message");
+  const subject = String(fd.get("subject") || "").trim() || "A note from Andrea 👑";
+  const text = String(fd.get("text") || "").trim();
+  const app = fd.get("app") === "on", email = fd.get("email") === "on";
+  if (!text) redirect("/admin?gm=empty#message");
+  if (!app && !email) redirect("/admin?gm=how#message");
+  if (fd.get("sure") !== "on") redirect("/admin?gm=sure#message");
+  const s = await sendGroup(String(fd.get("id") || crypto.randomUUID()), to, subject, text, app, email);
+  redirect(`/admin?gm=${s ? `sent-${s.count}` : "dup"}#message`);
 }

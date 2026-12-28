@@ -221,3 +221,4 @@ button,.btn{text-align:center;line-height:1.25;padding-top:6px;padding-bottom:6p
 textarea::placeholder{overflow-wrap:break-word}
 .mictip{flex-basis:100%;width:100%;margin:6px 0 0;padding:8px 12px;border-radius:12px;background:#fff4ec;border-left:4px solid #f28c38;font-size:14px;line-height:1.4;color:#3a1626}
 .pkgbtns{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.check.nothing{margin:10px 0 12px;padding:10px 12px;border-radius:12px;background:#fff4ec;border:2px dashed #f28c38;color:#3a1626}

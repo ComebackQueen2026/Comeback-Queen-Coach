@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { currentMember } from "@/lib/members";
 import { supabaseAdmin } from "@/lib/supabase/admin";
-import { SECTIONS, HEALTH_TITLE, getOverview, type Answers } from "@/lib/overview";
+import { SECTIONS, HEALTH_TITLE, OPTIONAL_SECTIONS, getOverview, noneKey, type Answers } from "@/lib/overview";
 
 /** After any change, refresh every page so she sees it right away (no sign-out needed). */
 const fresh = () => revalidatePath("/", "layout");
@@ -25,6 +25,7 @@ export async function saveOverview(form: FormData) {
       // "Tell us more" after a Yes (kept only when the answer is Yes).
       if ("more" in q && q.more) answers[`${q.id}_more`] = answers[q.id] === "Yes" ? String(form.get(`${q.id}_more`) ?? "").slice(0, 3000) : "";
     }
+    if (!OPTIONAL_SECTIONS.includes(s.title)) answers[noneKey(s.title)] = form.get(noneKey(s.title)) ? "Nothing to add" : "";
     if (s.title === HEALTH_TITLE) answers.h_updated = new Date().toISOString();
   }
   const { error } = await supabaseAdmin()

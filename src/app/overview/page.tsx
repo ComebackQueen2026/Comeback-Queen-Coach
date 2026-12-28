@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { comeback, currentMember } from "@/lib/members";
-import { SECTIONS, HEALTH_INDEX, getOverview, healthDue, healthUpdated } from "@/lib/overview";
+import { SECTIONS, HEALTH_INDEX, getOverview, healthDue, healthUpdated, OPTIONAL_SECTIONS, noneKey } from "@/lib/overview";
 import { saveOverview } from "./actions";
 import { VoiceTip } from "@/components/Voice";
 
@@ -37,7 +37,7 @@ export default async function Overview({ searchParams }: { searchParams: Promise
       ) : (<>
       <div className="card">
         <p>Welcome, {comeback(member)}. This step is huge. Reflecting on where you are right now gives us the information for the path forward.</p>
-        <p>There are no right or wrong answers, and this is a judgment-free space. The more honest you can be, the better your coach and Andrea can support you. <strong>Skip anything you’d rather not answer.</strong> </p>
+        <p>There are no right or wrong answers, and this is a judgment-free space. The more honest you can be, the better your coach and Andrea can support you. <strong>Skip any question you’d rather not answer.</strong> If a whole section doesn’t apply to you, just tick <strong>“Nothing to add here”</strong> at the end of it, so it counts as done.</p>
         <p><strong>No need to do it all at once.</strong> 5 minutes here, 5 minutes there is perfect. Tap <strong>Save my progress</strong> at the end of any section, and next time you’ll pick up right where you left off.</p>
         <p className="note">Your answers are private: only you, Andrea and your coach can see them. Your coach uses them to understand your life, and won’t bring up personal details unless you do.</p>
         <p><strong>Your Health history is its own short form</strong> (about 3 minutes). <Link href="/health">Open my Health history</Link>.</p>
@@ -89,6 +89,9 @@ export default async function Overview({ searchParams }: { searchParams: Promise
                 )}
               </div>
             ))}
+            {!OPTIONAL_SECTIONS.includes(s.title) && (
+              <label className="check nothing"><input type="checkbox" name={noneKey(s.title)} value="1" defaultChecked={a[noneKey(s.title)] === "Nothing to add"} /> Nothing to add here</label>
+            )}
             {!healthOnly && si < SECTIONS.length - 1 && <button className="ghost small" name="then" value={`s${si}`}>Save my progress</button>}
           </fieldset>
         ))}

@@ -190,18 +190,22 @@ export function healthHistoryDone(a: Answers | null | undefined): boolean {
 export function overviewProgress(a: Answers | null | undefined): { done: number; total: number; next: number | null } {
   const filled = (v: unknown) => (Array.isArray(v) ? v.length > 0 : typeof v === "string" && v.trim() !== "");
   // Health history is its own form now, so it doesn't count here (it's treated as done).
-  const flags = SECTIONS.map((s) => isHealth(s) || s.questions.some((q) => filled(a?.[q.id])));
+  const flags = SECTIONS.map((s) => isHealth(s) || saidNone(a, s) || s.questions.some((q) => filled(a?.[q.id])));
   const next = flags.indexOf(false);
   return { done: flags.filter(Boolean).length - 1, total: SECTIONS.length - 1, next: next === -1 ? null : next };
 }
 
 /** Sections she may leave blank (sharing there is always optional). */
-const OPTIONAL_SECTIONS = ["Life experiences", HEALTH_TITLE];
+export const OPTIONAL_SECTIONS = ["Life experiences", HEALTH_TITLE];
+
+/** Her one-tap "Nothing to add here" for a whole section (Andrea 12-28): counts as answered. */
+export const noneKey = (title: string) => `_none_${title.toLowerCase().replace(/[^a-z]+/g, "_")}`;
+const saidNone = (a: Answers | null | undefined, s: Section) => !!a && a[noneKey(s.title)] === "Nothing to add";
 
 /** The whole Lifestyle Overview is done: every section except the optional ones has an answer. */
 export function overviewComplete(a: Answers | null | undefined): { done: boolean; missing: string[] } {
   const filled = (v: unknown) => (Array.isArray(v) ? v.length > 0 : typeof v === "string" && v.trim() !== "");
-  const missing = SECTIONS.filter((sec) => !OPTIONAL_SECTIONS.includes(sec.title) && !sec.questions.some((q) => filled(a?.[q.id]))).map((sec) => sec.title);
+  const missing = SECTIONS.filter((sec) => !OPTIONAL_SECTIONS.includes(sec.title) && !saidNone(a, sec) && !sec.questions.some((q) => filled(a?.[q.id]))).map((sec) => sec.title);
   return { done: missing.length === 0, missing };
 }
 

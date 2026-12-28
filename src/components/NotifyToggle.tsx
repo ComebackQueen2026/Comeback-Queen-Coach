@@ -11,8 +11,13 @@ const b64 = (s: string) => {
 export default function PushToggle({ kind = "habits", hideWhenOn = false }: { kind?: "habits" | "messages"; hideWhenOn?: boolean }) {
   const [state, setState] = useState<"loading" | "unsupported" | "ios-install" | "off" | "on" | "blocked">("loading");
   const [busy, setBusy] = useState(false);
+  const [android, setAndroid] = useState(false);
+  const [snoozed, setSnoozed] = useState(false);
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
+    setAndroid(/android/i.test(navigator.userAgent));
+    try { setSnoozed(Number(localStorage.getItem("cq-notify-snooze") || 0) > Date.now()); } catch {}
     (async () => {
       const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
       const standalone = window.matchMedia("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone;
@@ -49,7 +54,9 @@ export default function PushToggle({ kind = "habits", hideWhenOn = false }: { ki
     } finally { setBusy(false); }
   };
 
-  if (state === "loading" || (hideWhenOn && (state === "on" || state === "unsupported"))) return null;
+  if (state === "loading" || (hideWhenOn && (state === "on" || (state === "unsupported" && snoozed)))) return null;
+  const snooze = () => { try { localStorage.setItem("cq-notify-snooze", String(Date.now() + 30 * 86_400_000)); } catch {} setSnoozed(true); };
+  const copy = async () => { try { await navigator.clipboard.writeText(location.origin); setCopied(true); } catch {} };
   const msgs = kind === "messages";
   return (
     <div className={`card notify ${state}`}>
@@ -64,7 +71,27 @@ export default function PushToggle({ kind = "habits", hideWhenOn = false }: { ki
         </ol>
       )}
       {state === "blocked" && <p className="note">Notifications are blocked for this app. To allow them: open your phone’s <b>Settings</b>, tap <b>Notifications</b>, find <b>Comeback Queen</b> (or your browser), and turn them on.</p>}
-      {state === "unsupported" && <p className="note">This browser can’t show notifications. Open the app on your phone: Chrome on Android, or the home-screen app on iPhone.</p>}
+      {state === "unsupported" && (<>
+        <p className="note">This browser can’t ding you. {android ? "Chrome can. Here’s how, just once:" : "Here’s how to get dings, just once:"}</p>
+        {android ? (
+          <ol className="note steps">
+            <li>Tap <b>Copy the app link</b> below.</li>
+            <li>Open <b>Chrome</b> and paste the link in the top bar. Sign in.</li>
+            <li>Tap the <b>⋮</b> (top right), then <b>“Add to Home screen”</b> or <b>“Install app”</b>.</li>
+            <li>Open the app from the new <b>pink crown icon</b> and tap <b>“Turn on notifications”</b> here.</li>
+          </ol>
+        ) : (
+          <ol className="note steps">
+            <li>On Android: open the app in <b>Chrome</b>, tap <b>⋮</b>, then <b>“Add to Home screen”</b>.</li>
+            <li>On iPhone: open it in <b>Safari</b>, tap <b>Share</b>, then <b>“Add to Home Screen”</b>.</li>
+            <li>Open the app from the <b>pink crown icon</b> and tap <b>“Turn on notifications”</b> here.</li>
+          </ol>
+        )}
+        <div className="pkgbtns">
+          <button className="go small" onClick={copy}>{copied ? "✅ Copied" : "Copy the app link"}</button>
+          {hideWhenOn && <button className="ghost small" onClick={snooze}>Not now</button>}
+        </div>
+      </>)}
     </div>
   );
 }

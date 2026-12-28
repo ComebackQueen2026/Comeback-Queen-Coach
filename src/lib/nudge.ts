@@ -14,6 +14,7 @@ import { ANDREA_NOTE, appUrl, notifyAndrea } from "./welcome";
 import { notifyMember } from "./push";
 import { runPushNudges } from "./pushnudge";
 import { runBroadcast } from "./broadcast";
+import { getPackage, pkgForCoach, runPackageReminders } from "./custompkg";
 import { mdToEmailHtml, mdToText } from "./emailmd";
 import { planWeekStart, plannedSince, torontoToday } from "./weekplan";
 
@@ -55,7 +56,7 @@ async function writeNote(m: Member, daysAway: number, n: number): Promise<string
     output_config: { effort: "low" },
     system: [
       { type: "text", text: COACH_INSTRUCTIONS, cache_control: { type: "ephemeral", ttl: "1h" } },
-      { type: "text", text: memberContext(m, null, { start: tests.start?.results, retest: tests.retest?.results }, overview?.answers ?? null, goalsText(goals), programForCoach(program)) },
+      { type: "text", text: memberContext(m, null, { start: tests.start?.results, retest: tests.retest?.results }, overview?.answers ?? null, goalsText(goals), [pkgForCoach(await getPackage(m.id)), programForCoach(program)].filter(Boolean).join("\n")) },
     ],
     messages: [{
       role: "user",
@@ -373,6 +374,7 @@ export async function runNudges(now = new Date()): Promise<NudgeResult[]> {
   const out: NudgeResult[] = [];
   try { await runPushNudges((data ?? []) as Member[], now); } catch (err) { console.error("push nudges", err); }
   try { await runBroadcast(now); } catch (err) { console.error("broadcast", err); }
+  try { await runPackageReminders(now); } catch (err) { console.error("package reminders", err); }
   const hourToronto = Number(new Intl.DateTimeFormat("en-CA", { timeZone: "America/Toronto", hour: "2-digit", hourCycle: "h23" }).format(now));
   for (const m of (data ?? []) as (Member & { created_at: string })[]) {
     try { if (await maybeSunday(m, now)) { out.push({ member: m.first_name || "member", daysAway: 0, n: -10, emailed: true }); continue; } } catch (err) { console.error("sunday error", m.id, err); }

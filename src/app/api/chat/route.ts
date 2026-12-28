@@ -1,3 +1,4 @@
+import { getPackage, pkgForCoach } from "@/lib/custompkg";
 import Anthropic from "@anthropic-ai/sdk";
 import { currentMember, todayToronto } from "@/lib/members";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -71,7 +72,7 @@ export async function POST(req: Request) {
     output_config: { effort: EFFORT },
     system: [
       { type: "text", text: COACH_INSTRUCTIONS, cache_control: { type: "ephemeral", ttl: "1h" } },
-      { type: "text", text: memberContext(member, lastSeen, fitness, overview?.answers ?? null, goalsText(goals), [programForCoach(program), planForCoach(cbPlan), habits, journalShared, planText(weekPlan) && `Her week plan (from the "Plan my week" page, /plan):\n${planText(weekPlan)}`, logsText(logs) && `Her recent workouts with Andrea (from Andrea's workout log, on her "My workouts" page, /workouts). She can repeat these on her own; don't change them, but you can suggest an easier version on a hard day:\n${logsText(logs)}`, myExercisesText(myEx) && `Her own exercises (she added these under "My exercises" in the Exercise Directory; you can suggest them, but you have no pictures for them):\n${myExercisesText(myEx)}`].filter(Boolean).join("\n")) },
+      { type: "text", text: memberContext(member, lastSeen, fitness, overview?.answers ?? null, goalsText(goals), [pkgForCoach(await getPackage(member.id)), programForCoach(program), planForCoach(cbPlan), habits, journalShared, planText(weekPlan) && `Her week plan (from the "Plan my week" page, /plan):\n${planText(weekPlan)}`, logsText(logs) && `Her recent workouts with Andrea (from Andrea's workout log, on her "My workouts" page, /workouts). She can repeat these on her own; don't change them, but you can suggest an easier version on a hard day:\n${logsText(logs)}`, myExercisesText(myEx) && `Her own exercises (she added these under "My exercises" in the Exercise Directory; you can suggest them, but you have no pictures for them):\n${myExercisesText(myEx)}`].filter(Boolean).join("\n")) },
     ],
     messages,
   });

@@ -12,10 +12,11 @@ import { PUSH_NUDGES, pushNudgesOn } from "@/lib/pushnudge";
 import { journalInfo } from "@/lib/journal";
 import { AUDIENCES, audienceCounts, sentMessages } from "@/lib/groupmsg";
 import SendButton from "./send-button";
+import { getPackages, pkgState, prettyDate } from "@/lib/custompkg";
 import { supabaseUrl } from "@/lib/supabase/url";
 import JournalUploader from "./journal/uploader";
 import { healthHistoryDone, overviewComplete, type Answers } from "@/lib/overview";
-import { groupSendAction, groupTestAction, togglePushNudges, testDingAction, saveGoldPassAction, sessionStatus, noteDone, saveMember, setActive, markSeenAction, setKingAction } from "./actions";
+import { groupSendAction, groupTestAction, savePackageAction, packageStepAction, togglePushNudges, testDingAction, saveGoldPassAction, sessionStatus, noteDone, saveMember, setActive, markSeenAction, setKingAction } from "./actions";
 import { getSeen, newSince } from "@/lib/adminseen";
 
 export const dynamic = "force-dynamic";
@@ -43,12 +44,15 @@ const DONE: Record<string, string> = {
   "no-email": "The welcome email couldn’t be sent (the email sender isn’t set up yet).",
 };
 
+const cap = (t: string) => t[0].toUpperCase() + t.slice(1);
+
 export const maxDuration = 300; // a message to every member can take a few minutes
 
 export default async function Admin({ searchParams }: { searchParams: Promise<{ done?: string; sort?: string; gm?: string }> }) {
   const { done, sort: sortParam, gm } = await searchParams;
   const [gmCounts, gmSent] = await Promise.all([audienceCounts(), sentMessages()]);
   const gmId = crypto.randomUUID();
+  const pkgs = await getPackages();
   const goldPass = await getGoldPass();
   const avatars = await avatarVersions();
   const dings = await pushIds();
@@ -296,7 +300,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
       </nav>
       <div className="list">
         {[...members].sort((a, b) => Number(b.active) - Number(a.active) || byChoice(a, b)).map((m) => (
-          <div key={m.id} className={`mem tier-${m.tier}${news.has(m.id) ? " hasnew" : ""}`}>
+          <div key={m.id} id={`m-${m.id}`} className={`mem tier-${m.tier}${news.has(m.id) ? " hasnew" : ""}`}>
             <div className="memtop">
               <span className="hello">{avatarUrl(m.id, avatars) && <img src={avatarUrl(m.id, avatars)} alt="" className="avatar" />}<strong>{[m.first_name, m.last_name].filter(Boolean).join(" ") || "No name"}{!m.active && " (removed)"}</strong></span>
               <span className={`pill tier-${m.tier}`}>{m.tier}{kings.has(m.id) ? " · King 👑" : ""}</span>
@@ -315,6 +319,38 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
               {" · "}{activeWeek.get(m.id) ?? 0} messages this week
               {sort === "signin" && <>{" · "}{lastIn.get(m.email) ? `signed in ${new Date(lastIn.get(m.email)!).toLocaleDateString("en-CA", { timeZone: "America/Toronto", month: "short", day: "numeric" })}` : "never signed in"}</>}
             </div>
+            {pkgs[m.id] && (() => { const p = pkgs[m.id], st = pkgState(p); return (
+              <div className={st.ended || st.soon ? "newbox" : "summary"}>
+                <strong>⭐ Custom package</strong>
+                <p className="note" style={{ margin: "4px 0" }}>
+                  {p.until ? (st.daysLeft! < 0 ? `Access ended ${prettyDate(p.until)}` : `${cap(m.tier)} access until ${prettyDate(p.until)} (${st.daysLeft} ${st.daysLeft === 1 ? "day" : "days"})`) : `${cap(m.tier)} access, no end date`}
+                  {p.sessions != null && ` · ${st.left} of ${p.sessions} sessions left`}{p.note ? ` · ${p.note}` : ""}
+                </p>
+                {(st.ended || st.soon) && <p style={{ margin: "4px 0" }}><strong>{st.ended ? "Her package has ended." : "Her package ends soon."}</strong> Nothing changes until you choose:</p>}
+                <form action={packageStepAction} className="pkgbtns">
+                  <input type="hidden" name="id" value={m.id} />
+                  {p.sessions != null && <button className="go small" name="step" value="used">✅ Session done (−1)</button>}
+                  {p.sessions != null && (p.used || 0) > 0 && <button className="ghost small" name="step" value="unused">Undo</button>}
+                  <button className="ghost small" name="step" value="month">➕ 1 more month</button>
+                  {p.sessions != null && <button className="ghost small" name="step" value="more">➕ 10 more sessions</button>}
+                  {(["silver", "gold", "premium"] as const).filter((t) => t !== m.tier).map((t) => <button key={t} className="ghost small" name="step" value={t}>Move to {cap(t)}</button>)}
+                  <button className="ghost small" name="step" value="end">End package (keep {cap(m.tier)})</button>
+                </form>
+              </div>); })()}
+            <details>
+              <summary className="note">{pkgs[m.id] ? "⭐ Change custom package" : "⭐ Custom package (for a client outside the usual packages)"}</summary>
+              <form action={savePackageAction}>
+                <input type="hidden" name="id" value={m.id} />
+                <label>Access level
+                  <select name="tier" defaultValue={m.tier}><option value="silver">Silver</option><option value="gold">Gold</option><option value="premium">Premium</option></select>
+                </label>
+                <label>Access until (leave empty for no end date) <input type="date" name="until" defaultValue={pkgs[m.id]?.until ?? ""} /></label>
+                <label>Private sessions she bought (leave empty if none) <input type="number" min="0" name="sessions" defaultValue={pkgs[m.id]?.sessions ?? ""} /></label>
+                <label>Sessions already done <input type="number" min="0" name="used" defaultValue={pkgs[m.id]?.used ?? 0} /></label>
+                <label>Note for you (she never sees it) <input name="note" data-novoice placeholder="e.g. bought 10 sessions Dec 28, thinking about Premium" defaultValue={pkgs[m.id]?.note ?? ""} /></label>
+                <button className="go small">Save package</button>
+              </form>
+            </details>
             {m.tier !== "silver" && <Link className="btn go" href={`/admin/log/${m.id}`}>🏋️ Log a workout</Link>}
             <Link className="btn ghost" href={`/admin/summary/${m.id}`}>{m.tier === "silver" ? "Overview, goals + fitness" : "Weekly summary, overview, goals + fitness"}</Link>
             {m.tier !== "silver" && <Link className="btn ghost" href={`/admin/plan/${m.id}`}>🗺️ Comeback Plan</Link>}

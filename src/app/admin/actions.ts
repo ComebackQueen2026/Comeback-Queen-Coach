@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { markSeen } from "@/lib/adminseen";
 import { currentEmail, isAdmin, kingIds, setKing } from "@/lib/members";
+import { getPackages, savePackages, torontoYmd } from "@/lib/custompkg";
 import { AUDIENCES, sendGroup, sendGroupTest, type Audience } from "@/lib/groupmsg";
 import { sendBroadcastTest } from "@/lib/broadcast";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -156,4 +157,50 @@ export async function groupSendAction(fd: FormData) {
   if (fd.get("sure") !== "on") redirect("/admin?gm=sure#message");
   const s = await sendGroup(String(fd.get("id") || crypto.randomUUID()), to, subject, text, app, email);
   redirect(`/admin?gm=${s ? `sent-${s.count}` : "dup"}#message`);
+}
+
+const back = (id: string) => redirect(`/admin#m-${id}`);
+
+export async function savePackageAction(fd: FormData) {
+  fresh();
+  await guard();
+  const id = String(fd.get("id") || "");
+  if (!id) redirect("/admin");
+  const all = await getPackages();
+  const until = String(fd.get("until") || "").trim();
+  const n = String(fd.get("sessions") || "").trim();
+  const used = Math.max(0, Number(fd.get("used") || 0) || 0);
+  const tier = String(fd.get("tier") || "");
+  if (TIERS.includes(tier)) await supabaseAdmin().from("members").update({ tier }).eq("id", id);
+  all[id] = {
+    until: /^\d{4}-\d{2}-\d{2}$/.test(until) ? until : undefined,
+    sessions: n && Number(n) > 0 ? Math.round(Number(n)) : undefined,
+    used, note: String(fd.get("note") || "").trim() || undefined, warned: false,
+  };
+  await savePackages(all);
+  back(id);
+}
+
+export async function packageStepAction(fd: FormData) {
+  fresh();
+  await guard();
+  const id = String(fd.get("id") || "");
+  const step = String(fd.get("step") || "");
+  const all = await getPackages();
+  const p = all[id];
+  if (!p) back(id);
+  if (step === "used") p.used = (p.used || 0) + 1;
+  if (step === "unused") p.used = Math.max(0, (p.used || 0) - 1);
+  if (step === "month") {
+    const base = p.until && p.until > torontoYmd() ? p.until : torontoYmd();
+    const d = new Date(base + "T12:00:00Z"); d.setUTCMonth(d.getUTCMonth() + 1);
+    p.until = d.toISOString().slice(0, 10); p.warned = false;
+  }
+  if (step === "more") { p.sessions = (p.sessions || 0) + 10; p.warned = false; }
+  if (step === "end" || TIERS.includes(step)) {
+    if (TIERS.includes(step)) await supabaseAdmin().from("members").update({ tier: step }).eq("id", id);
+    delete all[id];
+  }
+  await savePackages(all);
+  back(id);
 }

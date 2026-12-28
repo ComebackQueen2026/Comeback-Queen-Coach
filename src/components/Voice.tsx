@@ -16,7 +16,7 @@ export default function Voice() {
     if (!SR) return;
     let active: { rec: any; btn: HTMLButtonElement } | null = null;
 
-    const stop = () => { try { active?.rec.stop(); } catch {} };
+    const stop = () => { const a: any = active; a?.quit?.(); try { a?.rec?.stop(); } catch {} if (a) { a.btn.classList.remove("on"); a.btn.textContent = "🎤 Talk"; } active = null; };
 
     function setValue(el: HTMLInputElement | HTMLTextAreaElement, v: string) {
       const proto = el instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
@@ -24,40 +24,77 @@ export default function Voice() {
       el.dispatchEvent(new Event("input", { bubbles: true }));
     }
 
+    // iPhone/iPad Safari (and the home-screen app) often never sends words back in "continuous" mode:
+    // the mic shows as on, but nothing appears. There we listen one sentence at a time and quietly
+    // start again until she taps Done. If nothing comes back at all, we say so and point to the keyboard mic.
+    const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    const KEYBOARD = "Talking isn't working on this phone right now. Tap in the box, then tap the little 🎤 on your keyboard and talk. It works the same way.";
+
+    function say(btn: HTMLButtonElement, text: string) {
+      let n = btn.nextElementSibling as HTMLElement | null;
+      if (!n || !n.classList.contains("mictip")) {
+        n = document.createElement("p");
+        n.className = "mictip";
+        n.setAttribute("role", "status");
+        btn.insertAdjacentElement("afterend", n);
+      }
+      n.textContent = text;
+      n.hidden = !text;
+    }
+
     function listen(el: HTMLInputElement | HTMLTextAreaElement, btn: HTMLButtonElement) {
       if (active) { const same = active.btn === btn; stop(); if (same) return; }
-      const rec = new SR();
-      rec.lang = navigator.language?.startsWith("fr") ? navigator.language : "en-CA";
-      rec.continuous = true;
-      rec.interimResults = true;
-      const base = el.value && !/\s$/.test(el.value) ? el.value + " " : el.value;
-      rec.onresult = (e: any) => {
-        let said = "";
-        for (let i = 0; i < e.results.length; i++) said += e.results[i][0].transcript;
-        setValue(el, base + said.trimStart());
-      };
+      say(btn, "");
+      let base = el.value && !/\s$/.test(el.value) ? el.value + " " : el.value;
+      let heard = false, wanted = true, rec: any = null;
       const done = () => {
+        wanted = false;
+        clearTimeout(watch);
         btn.classList.remove("on");
         btn.textContent = "🎤 Talk";
         btn.setAttribute("aria-label", "Talk instead of typing");
-        if (active?.rec === rec) active = null;
+        if (active?.btn === btn) active = null;
       };
-      rec.onend = done;
-      rec.onerror = (e: any) => {
-        done();
-        if (e.error === "not-allowed" || e.error === "service-not-allowed")
-          alertOnce("To talk instead of type, allow the microphone when your phone or computer asks. You can also tap the little 🎤 on your keyboard.");
+      // Nothing heard after 8 seconds: stop showing the mic as on, and explain.
+      const watch = setTimeout(() => { if (!heard) { try { rec?.abort(); } catch {} done(); say(btn, KEYBOARD); } }, 8000);
+      const start = () => {
+        rec = new SR();
+        rec.lang = navigator.language?.startsWith("fr") ? navigator.language : "en-CA";
+        rec.continuous = !ios;
+        rec.interimResults = true;
+        let said = "";
+        rec.onresult = (e: any) => {
+          said = "";
+          for (let i = 0; i < e.results.length; i++) said += e.results[i][0].transcript;
+          if (said.trim()) heard = true;
+          setValue(el, base + said.trimStart());
+        };
+        rec.onend = () => {
+          if (said.trim()) base = base + said.trimStart() + " ";
+          if (wanted && ios && heard) { try { start(); return; } catch {} }
+          if (wanted && !heard) return; // the watchdog explains
+          done();
+        };
+        rec.onerror = (e: any) => {
+          if (e.error === "no-speech" || e.error === "aborted") return;
+          done();
+          if (e.error === "not-allowed" || e.error === "service-not-allowed")
+            say(btn, "To talk instead of type, allow the microphone when your phone asks (on iPhone, Dictation must be on in Settings > General > Keyboard). Or tap the little 🎤 on your keyboard.");
+          else say(btn, KEYBOARD);
+        };
+        if (active) active.rec = rec;
+        rec.start();
       };
-      active = { rec, btn };
+      active = { rec: null, btn };
       btn.classList.add("on");
       btn.textContent = "⏹ Done talking";
       btn.setAttribute("aria-label", "Stop listening");
       el.focus();
-      try { rec.start(); } catch { done(); }
+      try { start(); } catch { done(); say(btn, KEYBOARD); }
+      const prevStop = active;
+      prevStop.rec = rec;
+      (prevStop as any).quit = () => { wanted = false; };
     }
-
-    let warned = false;
-    function alertOnce(t: string) { if (!warned) { warned = true; window.alert(t); } }
 
     function add(el: HTMLInputElement | HTMLTextAreaElement) {
       if (el.dataset.voice) return;

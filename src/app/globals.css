@@ -219,3 +219,4 @@ button,.btn{text-align:center;line-height:1.25;padding-top:6px;padding-bottom:6p
 .composer textarea{flex:1;min-height:48px}
 @media(max-width:520px){.composer{flex-wrap:wrap}.composer textarea{flex:1 1 100%;height:72px}.composer .mic{margin-right:auto}.composer button.go{flex:0 0 auto;min-width:96px}}
 textarea::placeholder{overflow-wrap:break-word}
+.mictip{flex-basis:100%;width:100%;margin:6px 0 0;padding:8px 12px;border-radius:12px;background:#fff4ec;border-left:4px solid #f28c38;font-size:14px;line-height:1.4;color:#3a1626}

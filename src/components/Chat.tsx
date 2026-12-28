@@ -15,9 +15,41 @@ export default function Chat({ name, initial }: { name: string; initial: Msg[] }
   const log = useRef<HTMLDivElement>(null);
   const opened = useRef(false);
 
+  // Always open at the newest message. Phones finish laying out (fonts, banners) after the first paint,
+  // so scroll again a moment later, and stay pinned to the bottom while she hasn't scrolled up herself.
+  const pinned = useRef(true);
+  const toBottom = () => { const el = log.current; if (el) el.scrollTop = el.scrollHeight; };
+  useEffect(() => { if (pinned.current) toBottom(); }, [msgs]);
   useEffect(() => {
-    log.current?.scrollTo({ top: log.current.scrollHeight });
-  }, [msgs]);
+    const el = log.current;
+    if (!el) return;
+    const timers = [50, 300, 1000].map((ms) => setTimeout(() => { if (pinned.current) toBottom(); }, ms));
+    const onScroll = () => { pinned.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80; };
+    el.addEventListener("scroll", onScroll, { passive: true });
+    const ro = new ResizeObserver(() => { if (pinned.current) toBottom(); });
+    ro.observe(el);
+    Array.from(el.children).forEach((c) => ro.observe(c));
+    return () => { timers.forEach(clearTimeout); el.removeEventListener("scroll", onScroll); ro.disconnect(); };
+  }, []);
+
+  // A phone can keep an old copy of this page open for days (switching tabs or apps doesn't reload it).
+  // When she comes back after a while, load the page again so she sees the newest messages.
+  const busyRef = useRef(false);
+  const textRef = useRef("");
+  useEffect(() => { busyRef.current = busy; textRef.current = text; }, [busy, text]);
+  useEffect(() => {
+    let hiddenAt = 0;
+    const loadedAt = Date.now();
+    const freshen = () => { if (!busyRef.current && !textRef.current.trim()) window.location.reload(); };
+    const onVis = () => {
+      if (document.visibilityState === "hidden") { hiddenAt = Date.now(); return; }
+      if ((hiddenAt && Date.now() - hiddenAt > 5 * 60_000) || Date.now() - loadedAt > 60 * 60_000) freshen();
+    };
+    const onShow = (e: PageTransitionEvent) => { if (e.persisted) freshen(); };
+    document.addEventListener("visibilitychange", onVis);
+    window.addEventListener("pageshow", onShow);
+    return () => { document.removeEventListener("visibilitychange", onVis); window.removeEventListener("pageshow", onShow); };
+  }, []);
 
   async function ask(body: { message?: string; start?: boolean }) {
     setBusy(true);
@@ -53,6 +85,7 @@ export default function Chat({ name, initial }: { name: string; initial: Msg[] }
   function send() {
     const t = text.trim();
     if (!t || busy) return;
+    pinned.current = true;
     setText("");
     ask({ message: t });
   }

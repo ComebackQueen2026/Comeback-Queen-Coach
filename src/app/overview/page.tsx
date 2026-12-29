@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { comeback, currentMember } from "@/lib/members";
-import { SECTIONS, HEALTH_INDEX, getOverview, healthDue, healthUpdated, OPTIONAL_SECTIONS, noneKey } from "@/lib/overview";
+import { SECTIONS, HEALTH_INDEX, getOverview, healthDue, healthUpdated, OPTIONAL_SECTIONS, noneKey, HEALTH_REQUIRED, healthMissing } from "@/lib/overview";
 import { saveOverview } from "./actions";
 import { VoiceTip } from "@/components/Voice";
 
@@ -9,8 +9,8 @@ export const dynamic = "force-dynamic";
 
 const HEALTH = HEALTH_INDEX;
 
-export default async function Overview({ searchParams }: { searchParams: Promise<{ error?: string; saved?: string; part?: string }> }) {
-  const { error, saved, part } = await searchParams;
+export default async function Overview({ searchParams }: { searchParams: Promise<{ error?: string; saved?: string; part?: string; missing?: string }> }) {
+  const { error, saved, part, missing } = await searchParams;
   const healthOnly = part === "health";
   const shown = SECTIONS.map((s, i) => ({ s, i })).filter(({ i }) => (healthOnly ? i === HEALTH : i !== HEALTH));
   const member = await currentMember();
@@ -42,6 +42,7 @@ export default async function Overview({ searchParams }: { searchParams: Promise
         <p className="note">Your answers are private: only you, Andrea and your coach can see them. Your coach uses them to understand your life, and won’t bring up personal details unless you do.</p>
         <p><strong>Your Health history is its own short form</strong> (about 3 minutes). <Link href="/health">Open my Health history</Link>.</p>
       </div></>)}
+      {healthOnly && missing && <p className="err" role="alert">Almost done! Your answers are saved, but {missing === "1" ? "1 of the yes/no questions still needs" : `${missing} of the yes/no questions still need`} an answer. They’re marked <b>Please answer</b> below. Tap Yes or No, then Save.</p>}
       {error && <p className="err" role="alert">Sorry, that didn’t save. Please try again.</p>}
       {saved && <p className="card" role="status">Saved! Well done. Keep going with the next section, or come back any time and pick up right here.</p>}
       <form action={saveOverview} className="card">
@@ -70,12 +71,12 @@ export default async function Overview({ searchParams }: { searchParams: Promise
                     </select>
                   </>
                 ) : (
-                  <div role="group" aria-label={q.label}>
-                    <p className="qlabel">{q.label}</p>
+                  <div role="group" aria-label={q.label} id={q.id}>
+                    <p className="qlabel">{q.label}{healthOnly && HEALTH_REQUIRED.includes(q.id) && (missing && healthMissing(a).includes(q.id) ? <b className="needed"> Please answer</b> : null)}</p>
                     <div className="opts">
                       {("options" in q ? q.options : []).map((o: string) => (
                         <label key={o} className="opt">
-                          <input type={q.kind === "one" ? "radio" : "checkbox"} name={q.id} value={o} defaultChecked={has(q.id, o)} /> {o}
+                          <input type={q.kind === "one" ? "radio" : "checkbox"} name={q.id} value={o} defaultChecked={has(q.id, o)} required={healthOnly && HEALTH_REQUIRED.includes(q.id)} /> {o}
                         </label>
                       ))}
                     </div>

@@ -15,7 +15,7 @@ import SendButton from "./send-button";
 import { getPackages, pkgState, prettyDate } from "@/lib/custompkg";
 import { supabaseUrl } from "@/lib/supabase/url";
 import JournalUploader from "./journal/uploader";
-import { healthHistoryDone, overviewComplete, type Answers } from "@/lib/overview";
+import { HEALTH_REQUIRED, healthHistoryDone, healthMissing, overviewComplete, type Answers } from "@/lib/overview";
 import { groupSendAction, groupTestAction, savePackageAction, packageStepAction, togglePushNudges, testDingAction, saveGoldPassAction, sessionStatus, noteDone, saveMember, setActive, markSeenAction, setKingAction } from "./actions";
 import { getSeen, newSince } from "@/lib/adminseen";
 
@@ -103,7 +103,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
     const a = ovBy.get(id);
     const miss: string[] = [];
     if (!overviewComplete(a).done) miss.push("Lifestyle Overview");
-    if (!healthHistoryDone(a)) miss.push("Health history");
+    if (!healthHistoryDone(a)) { const n = healthMissing(a).length; miss.push(n < HEALTH_REQUIRED.length ? `Health history (${n} yes/no ${n === 1 ? "question" : "questions"} left)` : "Health history"); }
     if (!hasGoals.has(id)) miss.push("goals");
     return miss;
   };

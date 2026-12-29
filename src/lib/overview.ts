@@ -181,9 +181,13 @@ export function healthFlags(a: Answers | null | undefined): string[] {
 }
 
 /** Has she answered the health history screening questions? */
+export const HEALTH_REQUIRED = ["h_heart", "h_chest", "h_dizzy", "h_chronic", "h_meds", "h_joint", "h_supervised"];
 export function healthHistoryDone(a: Answers | null | undefined): boolean {
-  if (!a) return false;
-  return ["h_heart", "h_chest", "h_dizzy", "h_chronic", "h_meds", "h_joint", "h_supervised"].every((id) => !blank(a[id]));
+  return healthMissing(a).length === 0;
+}
+/** The yes/no safety questions she hasn't answered yet (all 7 are needed for Health history to count as done). */
+export function healthMissing(a: Answers | null | undefined): string[] {
+  return HEALTH_REQUIRED.filter((id) => !a || blank(a[id]));
 }
 
 /** How far she's got: a section counts as done once she has answered anything in it. `next` is the first section still empty. */

@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { currentMember } from "@/lib/members";
 import { supabaseAdmin } from "@/lib/supabase/admin";
-import { SECTIONS, HEALTH_TITLE, OPTIONAL_SECTIONS, getOverview, noneKey, type Answers } from "@/lib/overview";
+import { SECTIONS, HEALTH_TITLE, OPTIONAL_SECTIONS, getOverview, healthMissing, noneKey, type Answers } from "@/lib/overview";
 
 /** After any change, refresh every page so she sees it right away (no sign-out needed). */
 const fresh = () => revalidatePath("/", "layout");
@@ -35,6 +35,9 @@ export async function saveOverview(form: FormData) {
     console.error("save overview error", error.message);
     redirect(shown.length === 1 && SECTIONS[shown[0]].title === "Health history" ? "/health?error=1" : "/overview?error=1");
   }
+  const healthShown = shown.some((i) => SECTIONS[i].title === HEALTH_TITLE);
+  const left = healthMissing(answers);
+  if (healthShown && left.length) redirect(`/overview?part=health&missing=${left.length}#${left[0]}`);
   if (form.get("then") === "health") redirect("/?health=saved");
   const then = String(form.get("then") ?? "");
   if (/^s\d+$/.test(then)) {

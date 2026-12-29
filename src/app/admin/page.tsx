@@ -140,6 +140,46 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
       </div>
       <p><Link className="btn ghost small" href="/admin/briefing">☀️ Monday briefing</Link></p>
       {done && DONE[done] && <p className="card" role="status">{DONE[done]}</p>}
+      {notes.length > 0 && (
+        <div className="card">
+          <h3>Notes from your Gold and Premium members</h3>
+          {notes.map((n) => {
+            const who = byId.get(n.member_id);
+            return (
+              <div key={n.id} className="mob">
+                <strong>{who?.first_name || who?.email || "Member"}</strong>
+                <span className="note">{new Date(n.created_at).toLocaleString("en-CA", { timeZone: "America/Toronto", dateStyle: "medium", timeStyle: "short" })}</span>
+                <p className="summary">{n.content}</p>
+                <div className="row">
+                  {who && <a className="btn ghost" href={`mailto:${who.email}`}>Reply by email</a>}
+                  <form action={noteDone}><input type="hidden" name="id" value={n.id} /><button className="ghost">Mark done</button></form>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+      {sessions.length > 0 && (
+        <div className="card" id="sessions">
+          <h3>📅 Private session requests</h3>
+          <p className="note">Book it with her in PunchPass as usual, then tap <b>Booked</b> here. After the session, tap <b>Done</b>. That’s all this list is for: so nobody gets missed.</p>
+          {sessions.map((r) => {
+            const who = byId.get(r.member_id);
+            return (
+              <div key={r.id} className="mob" id={`sess-${r.id}`}>
+                <strong>{who?.first_name || who?.email || "Member"}{who?.tier === "premium" ? " (Premium)" : ""} · {r.status === "booked" ? "Booked" : "New request"}</strong>
+                <span className="note">Times: {[...(r.times ?? []), r.when_note].filter(Boolean).join("; ")}{r.how ? ` · ${r.how}` : ""}</span>
+                {r.focus && <p className="summary">{r.focus}</p>}
+                <div className="row">
+                  {who && <a className="btn ghost" href={`mailto:${who.email}?subject=Your private session`}>Reply by email</a>}
+                  {r.status === "requested" && <form action={sessionStatus}><input type="hidden" name="id" value={r.id} /><input type="hidden" name="status" value="booked" /><button className="go">✅ Booked</button></form>}
+                  <form action={sessionStatus}><input type="hidden" name="id" value={r.id} /><input type="hidden" name="status" value="done" /><button className="ghost">{r.status === "booked" ? "Done (session happened)" : "Done / no longer needed"}</button></form>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
       <section className="card" id="message">
         <h3>📣 Message my members</h3>
         <p className="note">One message to everyone, or just Silver, Gold or Premium. It arrives as a note from you in her coach chat, with a phone ding if she turned dings on, and/or by email.</p>
@@ -215,45 +255,6 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
         <input name="url" type="url" defaultValue={goldPass} placeholder="https://comebackqueen.punchpass.com/catalogs/purchase/pass/…" data-novoice />
         <button className="go small">Save the link</button>
       </form>
-      {notes.length > 0 && (
-        <div className="card">
-          <h3>Notes from your Gold and Premium members</h3>
-          {notes.map((n) => {
-            const who = byId.get(n.member_id);
-            return (
-              <div key={n.id} className="mob">
-                <strong>{who?.first_name || who?.email || "Member"}</strong>
-                <span className="note">{new Date(n.created_at).toLocaleString("en-CA", { timeZone: "America/Toronto", dateStyle: "medium", timeStyle: "short" })}</span>
-                <p className="summary">{n.content}</p>
-                <div className="row">
-                  {who && <a className="btn ghost" href={`mailto:${who.email}`}>Reply by email</a>}
-                  <form action={noteDone}><input type="hidden" name="id" value={n.id} /><button className="ghost">Mark done</button></form>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      )}
-      {sessions.length > 0 && (
-        <div className="card">
-          <h3>Private session requests</h3>
-          {sessions.map((r) => {
-            const who = byId.get(r.member_id);
-            return (
-              <div key={r.id} className="mob">
-                <strong>{who?.first_name || who?.email || "Member"}{who?.tier === "premium" ? " (Premium)" : ""} · {r.status === "booked" ? "Booked" : "New request"}</strong>
-                <span className="note">Times: {[...(r.times ?? []), r.when_note].filter(Boolean).join("; ")}{r.how ? ` · ${r.how}` : ""}</span>
-                {r.focus && <p className="summary">{r.focus}</p>}
-                <div className="row">
-                  {who && <a className="btn ghost" href={`mailto:${who.email}?subject=Your private session`}>Reply by email</a>}
-                  {r.status === "requested" && <form action={sessionStatus}><input type="hidden" name="id" value={r.id} /><input type="hidden" name="status" value="booked" /><button className="ghost">Mark booked</button></form>}
-                  <form action={sessionStatus}><input type="hidden" name="id" value={r.id} /><input type="hidden" name="status" value="done" /><button className="ghost">Mark done</button></form>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      )}
       {programAsks.length > 0 && (
         <div className="card">
           <h3>Custom program requests</h3>

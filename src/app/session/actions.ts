@@ -21,7 +21,7 @@ export async function requestSession(form: FormData) {
   const how = "Online (video)";
   const row = { member_id: m.id, times, when_note: s("when_note"), how, focus: s("focus") };
   if (!times.length && !row.when_note) redirect("/session?e=when");
-  const { error } = await supabaseAdmin().from("session_requests").insert(row);
+  const { data: made, error } = await supabaseAdmin().from("session_requests").insert(row).select("id").single();
   if (error) {
     console.error("session request error", error.message);
     redirect("/session?e=save");
@@ -32,7 +32,7 @@ export async function requestSession(form: FormData) {
     `Times that work: ${[...times, row.when_note].filter(Boolean).join("; ")}`,
     row.focus && `What she'd like to work on: ${row.focus}`,
     "",
-    `Reply to this email to book it, then mark it booked at ${appUrl()}/admin`,
+    `Reply to this email to book it (or book it in PunchPass). Then tap "Booked" here:\n${appUrl()}/admin#${made?.id ? `sess-${made.id}` : "sessions"}`,
   ].filter((x) => typeof x === "string").join("\n");
   await notifyAndrea(m.first_name, m.email, text, `Private session request from ${m.first_name || m.email}${m.tier === "premium" ? " (Premium)" : ""}`);
   redirect("/session?sent=1");

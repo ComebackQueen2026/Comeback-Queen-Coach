@@ -1,3 +1,4 @@
+import { settings as communitySettings } from "@/lib/community";
 import Link from "next/link";
 import InstallApp from "./install";
 import { setNudgeEmails } from "./prefs";
@@ -97,6 +98,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
   const prog = overview ? overviewProgress(overview.answers) : null;
   const healthDone = healthHistoryDone(overview?.answers);
   const journal = await journalInfo().catch(() => null);
+  const queens = (await communitySettings().catch(() => ({ live: false }))).live;
   const photo = avatarUrl(member.id, await avatarVersions().catch(() => ({})));
   // New messages from Andrea or the coach since she last opened the app (the number on the icon).
   const unread = await unreadCount(member.id).catch(() => 0);
@@ -131,6 +133,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
         <Link href="/health">Health history</Link>
         <Link href="/fitness">Fitness test</Link>
         <Link href="/goals">My goals</Link>
+        {queens && <Link href="/community">👑 Our Queens</Link>}
         {member.tier !== "silver" && <Link href="/my-plan">My Comeback Plan</Link>}
         {member.tier !== "silver" && <Link href="/program">My program</Link>}
         {member.tier !== "silver" && <a href={PUNCHPASS} target="_blank" rel="noopener noreferrer">Workout videos &amp; live classes</a>}
@@ -168,6 +171,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
         {member.tier !== "silver" && <Link className="btn ghost" href="/my-plan">🗺️ My Comeback Plan</Link>}
 
         <h3 className="sidehead">Programming and support</h3>
+        {queens && <Link className="btn ghost" href="/community">👑 Our Queens community</Link>}
         {member.tier !== "silver" && <Link className="btn ghost" href="/program">My custom program</Link>}
         {member.tier !== "silver" && <a className="btn ghost" href={PUNCHPASS} target="_blank" rel="noopener noreferrer">🎥 Workout videos and live class access</a>}
         {member.tier !== "silver" && goldPass && (

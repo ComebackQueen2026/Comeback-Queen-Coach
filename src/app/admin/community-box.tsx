@@ -1,0 +1,67 @@
+import Link from "next/link";
+import { allPosts, needsAndrea, settings, weeklyQuestion, spaceOf } from "@/lib/community";
+import { moderateAction, communitySettingsAction } from "../community/actions";
+import { ago } from "../community/ui";
+
+/** Andrea's one-minute box for Our Queens: what needs her, the weekly question, and the on/off switches. */
+export default async function CommunityBox() {
+  const [s, posts] = await Promise.all([settings(), allPosts()]);
+  const { held, reported } = needsAndrea(posts);
+  const week = posts.filter((p) => p.at >= new Date(Date.now() - 7 * 86_400_000).toISOString() && p.status === "shown").length;
+  const Btn = ({ id, d, label, reply, go }: { id: string; d: string; label: string; reply?: string; go?: boolean }) => (
+    <form action={moderateAction}><input type="hidden" name="id" value={id} /><input type="hidden" name="do" value={d} />{reply && <input type="hidden" name="reply" value={reply} />}
+      <button className={go ? "go small" : "ghost small"}>{label}</button></form>
+  );
+  return (
+    <section className="card" id="community">
+      <h3>👑 Our Queens community</h3>
+      <p className="note">{s.live ? `Open to all members. ${week} ${week === 1 ? "post" : "posts"} this week.` : "Only you can see it right now. Members don’t see it yet."}</p>
+      <p><Link className="btn ghost small" href="/community">Open Our Queens</Link></p>
+
+      {held.map((p) => {
+        const rs = p.replies.filter((r) => r.held);
+        return (
+          <div key={p.id} className="qadm qflag">
+            <b>🚩 {p.name} may need you</b> <span className="note">· {ago(p.at)} · held from the group</span>
+            {p.status === "held" && <p className="qtext">“{p.text}”</p>}
+            {rs.map((r) => (
+              <div key={r.id}><p className="qtext">Reply by {r.name}: “{r.text}”</p>
+                <div className="row"><Btn id={p.id} reply={r.id} d="show" label="Show reply to the group" /><Btn id={p.id} reply={r.id} d="hide" label="Remove reply" /></div></div>
+            ))}
+            <p className="note">She sees “Andrea will see this first”. Reach out to her privately, by email or “✉️ Message her” on her card.</p>
+            {p.status === "held" && <div className="row"><Btn id={p.id} d="show" label="Show it to the group" /><Btn id={p.id} d="delete" label="Remove it" /></div>}
+          </div>
+        );
+      })}
+      {reported.map((p) => (
+        <div key={p.id} className="qadm">
+          <b>⚑ Reported</b> <span className="note">· {p.name} in {spaceOf(p.space)?.title} · {ago(p.at)}</span>
+          <p className="qtext">“{p.text}”</p>
+          <div className="row"><Btn id={p.id} d="hide" label="Hide post" go /><Btn id={p.id} d="keep" label="It’s fine, keep it" /></div>
+        </div>
+      ))}
+      {!held.length && !reported.length && <p className="note">✅ Nothing needs you in the community.</p>}
+
+      <details>
+        <summary>This week’s question</summary>
+        <p className="note">Now showing: “{weeklyQuestion(s)}”. A new one shows by itself every Monday. Type your own to use it this week instead.</p>
+        <form action={communitySettingsAction} className="row"><input type="hidden" name="do" value="question" />
+          <input name="question" maxLength={200} placeholder="Your question for this week" /><button className="ghost small">Use mine</button></form>
+      </details>
+      <details>
+        <summary>Settings</summary>
+        <form action={communitySettingsAction}><input type="hidden" name="do" value="crisisnote" /><input type="hidden" name="on" value={String(!s.crisisNote)} />
+          <p className="note">When a post sounds like a crisis, she also sees one private line: “If you’re not safe right now, you can call or text 9-8-8 any time.” Now: <b>{s.crisisNote ? "on" : "off"}</b> <button className="ghost small">{s.crisisNote ? "Turn off" : "Turn on"}</button></p></form>
+        {s.live && (
+          <form action={communitySettingsAction}><input type="hidden" name="do" value="live" /><input type="hidden" name="on" value="false" />
+            <p className="note">Close Our Queens to members (posts are kept). <button className="ghost small">Close it</button></p></form>
+        )}
+      </details>
+      {!s.live && (
+        <form action={communitySettingsAction}><input type="hidden" name="do" value="live" /><input type="hidden" name="on" value="true" />
+          <button className="go">Open Our Queens to all members</button>
+          <p className="note">A button appears on their home page. Nobody is emailed or dinged about it.</p></form>
+      )}
+    </section>
+  );
+}

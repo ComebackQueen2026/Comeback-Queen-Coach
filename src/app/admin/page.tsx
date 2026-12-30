@@ -15,6 +15,7 @@ import SendButton from "./send-button";
 import MemberSearch from "./member-search";
 import Recipient from "./recipient";
 import AdminAlerts from "./admin-alerts";
+import CommunityBox from "./community-box";
 import { adminSubCount } from "@/lib/adminpush";
 import { getPackages, pkgState, prettyDate } from "@/lib/custompkg";
 import { supabaseUrl } from "@/lib/supabase/url";
@@ -38,6 +39,7 @@ const TIER_RANK: Record<string, number> = { premium: 0, gold: 1, bronze: 2, silv
 
 const DONE: Record<string, string> = {
   added: "Member added.",
+  community: "Done. Our Queens is updated.",
   updated: "Member updated.",
   welcomed: "Done. Their welcome email is on its way.",
   ding: "🔔 Test ding sent. Check that phone!",
@@ -187,6 +189,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
           })}
         </div>
       )}
+      <CommunityBox />
       <section className="card" id="message">
         <h3>📣 Message my members</h3>
         <p className="note">One message to everyone, to Silver, Gold or Premium, or to just one member. It arrives as a note from you in her coach chat, with a phone ding if she turned dings on, and/or by email.</p>

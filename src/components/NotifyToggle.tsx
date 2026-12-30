@@ -66,7 +66,7 @@ export default function PushToggle({ kind = "habits", hideWhenOn = false }: { ki
       {state === "ios-install" && (
         <ol className="note steps">
           <li>On iPhone, first put the app on your home screen: tap the <b>Share</b> button (the square with the arrow up), then <b>“Add to Home Screen”</b>, then <b>“Add”</b>.</li>
-          <li>Close Safari. Open the app from the new <b>pink crown icon</b>.</li>
+          <li>Close the browser. Open the app from the new <b>pink crown icon</b>.</li>
           <li>Come back to this spot and tap <b>“Turn on notifications”</b>.</li>
         </ol>
       )}
@@ -83,7 +83,7 @@ export default function PushToggle({ kind = "habits", hideWhenOn = false }: { ki
         ) : (
           <ol className="note steps">
             <li>On Android: open the app in <b>Chrome</b>, tap <b>⋮</b>, then <b>“Add to Home screen”</b>.</li>
-            <li>On iPhone: open it in <b>Safari</b>, tap <b>Share</b>, then <b>“Add to Home Screen”</b>.</li>
+            <li>On iPhone: tap <b>Share</b> (a square with an arrow up), then <b>“Add to Home Screen”</b>.</li>
             <li>Open the app from the <b>pink crown icon</b> and tap <b>“Turn on notifications”</b> here.</li>
           </ol>
         )}

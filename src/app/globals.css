@@ -226,3 +226,4 @@ textarea::placeholder{overflow-wrap:break-word}
 main.app>:not(.side):not(.chat){grid-column:1/-1}
 @media(min-width:821px){main.app>.side{grid-column:1}main.app>.chat{grid-column:2}}
 .needed{color:#c0392b;margin-left:6px}
+.key{display:inline-block;border:1px solid var(--line);border-radius:8px;padding:0 6px;font-weight:700;background:#fff}

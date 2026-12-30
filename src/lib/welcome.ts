@@ -36,7 +36,7 @@ export function welcomeEmail(firstName: string, tier: string, king = false, to =
     </p>
     ${oneTap ? `<p style="font-size:14px;color:#7d5a69;line-height:1.5">Keep this email. The button works for 30 days, any time you need to get back in.</p>` : ""}
     <p style="font-size:15px;line-height:1.5;margin-top:20px"><strong>Put your coach on your phone</strong> (so she's one tap away):</p>
-    <p style="font-size:14px;color:#7d5a69;line-height:1.55;margin:6px 0"><strong>iPhone:</strong> open the app in Safari. Tap the Share button (the little square with an arrow pointing up, at the bottom). Slide up and tap "Add to Home Screen". Tap "Add".</p>
+    <p style="font-size:14px;color:#7d5a69;line-height:1.55;margin:6px 0"><strong>iPhone:</strong> in the browser you opened the app in, tap the Share button (a little square with an arrow pointing up). Slide up and tap "Add to Home Screen". Tap "Add".</p>
     <p style="font-size:14px;color:#7d5a69;line-height:1.55;margin:6px 0"><strong>Android (Samsung, Pixel and others):</strong> open the app in Chrome. Tap the three little dots at the top right. Tap "Add to Home screen" (or "Install app"). Tap "Add".</p>
     ${(tier === "gold" || tier === "premium") && goldPass ? `<div style="background:#fff6ee;border-radius:12px;padding:16px 18px;margin-top:22px">
       <p style="font-size:16px;line-height:1.5;margin:0 0 8px"><strong>🎥 Unlock your workout videos (one time only)</strong></p>

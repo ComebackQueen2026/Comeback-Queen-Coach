@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { enter } from "../access";
 import { postAction } from "../actions";
 import { PostCard } from "../ui";
+import Celebrate from "../celebrate";
 import { allPosts, spaceOf, visible, weeklyQuestion } from "@/lib/community";
 
 export const dynamic = "force-dynamic";
@@ -24,7 +25,7 @@ export default async function Space({ params, searchParams }: { params: Promise<
           {s.crisisNote && <p>If you’re not safe right now, you can call or text <b>9-8-8</b> any time.</p>}
         </div>
       )}
-      {posted && <p className="note" role="status">Posted 👑</p>}
+      {posted && !held && (sp.key === "wins" ? <Celebrate kind="win" /> : sp.key === "support" ? <Celebrate kind="hug" /> : <p className="note" role="status">Posted 👑</p>)}
       {reported && <p className="note" role="status">Thank you. Andrea will look at it privately.</p>}
       <form action={postAction} className="qcompose" id="write">
         {q && sp.key === "wins" && <p className="qq"><b>This week:</b> {weeklyQuestion(s)}</p>}

@@ -275,3 +275,9 @@ main.app>:not(.side):not(.chat){grid-column:1/-1}
 .qrecentpost{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid #fde0ea;text-decoration:none;color:inherit;line-height:1.4}
 .qrecent h3+.qrecentpost{border-top:0}
 .qrecentpost .qtag{margin-left:6px}.qrecentpost small{color:#7d5a69}.qrecentpost em{display:block;font-style:normal;color:#d9598a;font-weight:700;font-size:14px;margin-top:4px}
+.fx{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
+.fx span{position:absolute;bottom:-60px;opacity:0;animation:fxup 2.8s ease-out forwards}
+.fx-win span{animation-name:fxburst;bottom:auto;top:60%}
+@keyframes fxup{0%{transform:translateY(0) scale(.6);opacity:0}15%{opacity:1}100%{transform:translateY(-95vh) scale(1.2);opacity:0}}
+@keyframes fxburst{0%{transform:translateY(0) scale(.3);opacity:0}20%{opacity:1}60%{transform:translateY(-45vh) scale(1.4);opacity:1}100%{transform:translateY(-55vh) scale(1.8);opacity:0}}
+@media (prefers-reduced-motion: reduce){.fx{display:none}}

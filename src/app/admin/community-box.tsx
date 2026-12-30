@@ -1,11 +1,15 @@
 import Link from "next/link";
-import { allPosts, needsAndrea, settings, weeklyQuestion, spaceOf, outsiders, profiles } from "@/lib/community";
-import { moderateAction, communitySettingsAction, banAction } from "../community/actions";
+import { allPosts, needsAndrea, settings, weeklyQuestion, spaceOf, outsiders, profiles, coachPhoto } from "@/lib/community";
+import { avatarVersions } from "@/lib/avatar";
+import MyPhoto from "../account/photo";
+import { moderateAction, communitySettingsAction, banAction, uploadCoachPhoto, removeCoachPhoto } from "../community/actions";
 import { ago } from "../community/ui";
 
 /** Andrea's one-minute box for Our Queens: what needs her, the weekly question, and the on/off switches. */
 export default async function CommunityBox() {
   const [s, posts, out, profs] = await Promise.all([settings(), allPosts(), outsiders(), profiles()]);
+  const vers = await avatarVersions();
+  const cp = await coachPhoto(vers);
   const outJoined = Object.keys(profs).filter((id) => out.has(id));
   const outPosts = posts.filter((p) => out.has(p.by)).length + posts.reduce((n, p) => n + p.replies.filter((r) => out.has(r.by)).length, 0);
   const { held, reported } = needsAndrea(posts);
@@ -48,6 +52,11 @@ export default async function CommunityBox() {
       ))}
       {!held.length && !reported.length && <p className="note">✅ Nothing needs you in the community.</p>}
 
+      <details open={!cp}>
+        <summary>📷 My photo in Our Queens</summary>
+        <MyPhoto url={cp ? `/photo/andrea?v=${cp.v}` : ""} initial="A" upload={uploadCoachPhoto} remove={removeCoachPhoto} canRemove={!!vers.andrea}
+          note={cp ? (vers.andrea ? "Shown beside your posts and replies in Our Queens." : "This is the photo on your app account. Add one here to use a different photo in Our Queens.") : "No photo yet, so the Queens see an “A”. Add one and it shows beside your posts and replies."} />
+      </details>
       <details>
         <summary>🚫 Remove someone from Our Queens</summary>
         <p className="note">She can’t open Our Queens anymore and her posts are hidden. Her coach, plan and everything else in the app keep working. You can let her back in any time.</p>

@@ -149,3 +149,21 @@ export async function banAction(form: FormData) {
   await saveSettings({ banned: [...banned] });
   redirect(back);
 }
+
+/** Andrea's own photo for Our Queens (shown beside her posts). */
+export async function uploadCoachPhoto(form: FormData): Promise<string> {
+  fresh();
+  await mustAdmin();
+  const file = form.get("photo");
+  if (!(file instanceof File) || !file.size) return "That photo didn't come through. Please try again.";
+  if (file.size > 3 * 1024 * 1024 || file.type !== "image/jpeg") return "Please choose a photo (JPG or PNG).";
+  const { saveAvatar } = await import("@/lib/avatar");
+  try { await saveAvatar("andrea", file); } catch (e) { console.error("coach photo", e); return "That didn't save. Please try again."; }
+  return "";
+}
+export async function removeCoachPhoto() {
+  fresh();
+  await mustAdmin();
+  const { removeAvatar } = await import("@/lib/avatar");
+  await removeAvatar("andrea");
+}

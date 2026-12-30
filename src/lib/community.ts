@@ -122,3 +122,14 @@ export function needsAndrea(posts: Post[]) {
   const reported = posts.filter((p) => p.status === "shown" && p.reports.length > 0 && !p.kept);
   return { held, reported };
 }
+
+/** Andrea's photo in Our Queens: her own coach photo (avatars/andrea.jpg) or, if none, the photo on her own member account. */
+export async function coachPhoto(versions: Record<string, number>): Promise<{ key: string; v: number } | null> {
+  if (versions.andrea) return { key: "andrea", v: versions.andrea };
+  const { adminEmails } = await import("./members");
+  const emails = adminEmails();
+  if (!emails.length) return null;
+  const { data } = await db().from("members").select("id, email").in("email", emails);
+  for (const m of data ?? []) if (versions[m.id as string]) return { key: m.id as string, v: versions[m.id as string] };
+  return null;
+}

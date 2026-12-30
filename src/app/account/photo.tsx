@@ -15,7 +15,7 @@ async function square(file: File): Promise<Blob> {
   return await new Promise<Blob>((res) => c.toBlob((b) => res(b ?? file), "image/jpeg", 0.88));
 }
 
-export default function MyPhoto({ url, initial }: { url: string; initial: string }) {
+export default function MyPhoto({ url, initial, upload = uploadMyPhoto, remove = removeMyPhoto, note = "Only you and Andrea can see it.", canRemove = true }: { url: string; initial: string; upload?: (f: FormData) => Promise<string>; remove?: () => Promise<void>; note?: string; canRemove?: boolean }) {
   const input = useRef<HTMLInputElement>(null);
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
@@ -25,7 +25,7 @@ export default function MyPhoto({ url, initial }: { url: string; initial: string
     setBusy(true); setMsg("Adding your photo…");
     const fd = new FormData();
     fd.append("photo", new File([await square(files[0])], "me.jpg", { type: "image/jpeg" }));
-    const err = await uploadMyPhoto(fd).catch(() => "That didn't save. Please try again.");
+    const err = await upload(fd).catch(() => "That didn't save. Please try again.");
     setBusy(false); setMsg(err || "✅ Looking great! Your photo is saved.");
     if (input.current) input.current.value = "";
     router.refresh();
@@ -36,9 +36,9 @@ export default function MyPhoto({ url, initial }: { url: string; initial: string
       <div>
         <input ref={input} type="file" accept="image/*" hidden onChange={(e) => pick(e.target.files)} />
         <button type="button" className="go small" disabled={busy} onClick={() => input.current?.click()}>{busy ? "Adding…" : url ? "📷 Change my photo" : "📷 Add my photo"}</button>
-        {url && !busy && <button type="button" className="ghost small" onClick={async () => { await removeMyPhoto(); setMsg("Photo removed."); router.refresh(); }}>Remove</button>}
+        {url && canRemove && !busy && <button type="button" className="ghost small" onClick={async () => { await remove(); setMsg("Photo removed."); router.refresh(); }}>Remove</button>}
         {msg && <p className="note" role="status">{msg}</p>}
-        <p className="note">Only you and Andrea can see it.</p>
+        <p className="note">{note}</p>
       </div>
     </div>
   );

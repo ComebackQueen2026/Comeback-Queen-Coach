@@ -40,7 +40,8 @@ export default async function MyJournal({ searchParams }: { searchParams: Promis
     <main className="narrow">
       <p><Link href="/">← Back to my coach</Link></p>
       <h2>📔 My Comeback Queen Journal</h2>
-      {saved && SAVED[saved] && <p className={saved === "error" ? "err" : "card"} role="status">{SAVED[saved]}</p>}
+      {saved && SAVED[saved] && <p className={saved === "error" ? "err" : "card"} role="status">{SAVED[saved]}{saved !== "error" && <> <Link href={`/my-journal/read?d=${n}`}>📖 Read this page</Link></>}</p>}
+      {written.length > 0 && <p><Link className="btn ghost small" href="/my-journal/read">📖 Read my journal ({written.length} {written.length === 1 ? "page" : "pages"})</Link></p>}
 
       <div className="card" style={{ borderTop: "6px solid #d9598a" }}>
         <p className="note" style={{ margin: 0 }}>Day {n}{n !== todayN ? ` · today is Day ${todayN}` : " · today"} · Month {p.monthNo}, day {p.dayInMonth}</p>

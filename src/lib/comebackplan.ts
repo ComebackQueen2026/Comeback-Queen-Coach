@@ -110,16 +110,17 @@ export async function writePlan(name: string, tier: string, notes: string, goals
 
 /** Andrea asks Claude to change the plan ("add a sleep section", "softer tone", "she's not in Ontario"). */
 export async function revisePlan(text: string, instruction: string): Promise<string> {
-  const res = await anthropic.beta.messages.create({
+  // Streamed so a long plan never times out mid-way; a cut-off answer is thrown away, never shown as the plan.
+  const res = await anthropic.beta.messages.stream({
     model: MODEL,
-    max_tokens: 8000,
+    max_tokens: 16000,
     betas: ["server-side-fallback-2026-07-01"],
     fallbacks: "default",
     output_config: { effort: "low" },
     system: SYSTEM + "\n\nNow you are revising an existing plan. Follow Andrea's instruction, keep everything else she wrote (including her own edits and the private notes after '---'), and keep the same format. Output only the full revised plan.",
     messages: [{ role: "user", content: `Andrea's principles:\n${principlesText()}\n\nResources you may use (only these):${RESOURCES}\n\nThe plan:\n${text}\n\nAndrea's instruction: ${instruction || "Tidy it up and weave in the principles more clearly."}` }],
-  });
-  if (res.stop_reason === "refusal") return "";
+  }).finalMessage();
+  if (res.stop_reason !== "end_turn") { console.error("revisePlan stop", res.stop_reason); return ""; }
   return res.content.map((b) => (b.type === "text" ? b.text : "")).join("").trim();
 }
 

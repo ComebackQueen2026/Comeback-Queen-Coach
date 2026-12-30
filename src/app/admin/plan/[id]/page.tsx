@@ -69,11 +69,12 @@ export default async function AdminPlan({ params, searchParams }: { params: Prom
       <form action={savePlan} className="card">
         <input type="hidden" name="id" value={id} />
         <label htmlFor="draft">The plan ({sample ? "sample only" : "she only sees it after you tap Send"})</label>
+        {!sample && plan?.status === "sent" && plan.content && publicPart(text) !== plan.content.trim() && <p className="card warn">✏️ This has changes {m!.first_name || "she"} hasn’t seen yet. Tap <b>Send the update to {m!.first_name || "her"}</b> to update her plan.</p>}
         <p className="note">“## ” at the start of a line makes a heading, “- ” a bullet. Anything below a line of only --- stays private to you.</p>
         <textarea id="draft" name="draft" rows={26} defaultValue={text} />
         <div className="row">
           <button className="ghost" name="send" value="no">Save</button>
-          {!sample && <button className="go" name="send" value="yes">Send to {m!.first_name || "her"}</button>}
+          {!sample && <button className="go" name="send" value="yes">{plan?.status === "sent" ? `Send the update to ${m!.first_name || "her"}` : `Send to ${m!.first_name || "her"}`}</button>}
         </div>
       </form>
 

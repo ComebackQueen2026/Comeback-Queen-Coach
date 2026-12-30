@@ -103,7 +103,7 @@ export default async function MyJournal({ searchParams }: { searchParams: Promis
 
           <div className="card">
             <h3>💪 How I moved</h3>
-            {radio("moved", [["A", "Plan A"], ["B", "Plan B"], ["C", "Plan C"], ["rest", "Rest day"]], e?.moved)}
+            {radio("moved", [["A", "💪 Full workout"], ["B", "⏱️ Short version (10 min)"], ["C", "🌱 Just 5 minutes"], ["rest", "😌 Rest day"]], e?.moved)}
             <div className="grid" style={{ marginTop: 10 }}>
               <div><label htmlFor="water">💧 Water (glasses)</label><input id="water" name="water" type="number" inputMode="numeric" min={0} max={20} defaultValue={e?.water} /></div>
               <div><label htmlFor="sleep">😴 Sleep (hours)</label><input id="sleep" name="sleep" type="number" inputMode="decimal" step="0.5" min={0} max={16} defaultValue={e?.sleep} /></div>

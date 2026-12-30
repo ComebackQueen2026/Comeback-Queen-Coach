@@ -5,6 +5,7 @@ import { deleteMyAccount } from "./actions";
 import { setPassword } from "./security";
 import LockSettings from "./lock";
 import MyPhoto from "./photo";
+import ShowPassword from "@/components/ShowPassword";
 import NotifyToggle from "@/components/NotifyToggle";
 import { avatarUrl, avatarVersions } from "@/lib/avatar";
 
@@ -42,8 +43,8 @@ export default async function Account({ searchParams }: { searchParams: Promise<
         {pw === "match" && <p className="err" role="alert">The two passwords didn’t match. Please try again.</p>}
         {pw === "failed" && <p className="err" role="alert">That didn’t save. Please try a different password.</p>}
         <div className="grid">
-          <div><label htmlFor="pw1">New password (8 or more characters)</label><input id="pw1" name="password" type="password" autoComplete="new-password" minLength={8} required data-novoice /></div>
-          <div><label htmlFor="pw2">Type it again</label><input id="pw2" name="again" type="password" autoComplete="new-password" minLength={8} required data-novoice /></div>
+          <div><label htmlFor="pw1">New password (8 or more characters)</label><ShowPassword id="pw1" name="password" autoComplete="new-password" minLength={8} required /></div>
+          <div><label htmlFor="pw2">Type it again</label><ShowPassword id="pw2" name="again" autoComplete="new-password" minLength={8} required /></div>
         </div>
         <button className="go small">Save my password</button>
       </form>

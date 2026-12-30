@@ -124,7 +124,7 @@ export async function sharedEntriesText(id: string, today: string): Promise<stri
         e.grateful?.filter(Boolean).length && `- Grateful for: ${e.grateful.filter(Boolean).join("; ")}`,
         e.prompt && `- Prompt "${p.prompt}": ${e.prompt.slice(0, 1200)}`,
         e.action && `- Action: ${e.action}${e.actionDone ? " (done)" : ""}`,
-        e.moved && `- Moved: ${e.moved === "rest" ? "rest day" : `Plan ${e.moved}`}`,
+        e.moved && `- Moved: ${({ A: "full workout", B: "short 10-minute version", C: "just 5 minutes", rest: "rest day" } as Record<string, string>)[e.moved]}`,
         e.mood && `- Mood ${e.mood}/10`, e.energy && `- Energy ${e.energy}/5`, e.sleep && `- Sleep ${e.sleep} h`,
         e.win && `- Win: ${e.win}`,
         e.free && `- Also wrote: ${e.free.slice(0, 600)}`,

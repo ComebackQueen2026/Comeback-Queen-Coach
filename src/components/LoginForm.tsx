@@ -1,4 +1,5 @@
 "use client";
+import ShowPassword from "./ShowPassword";
 
 import { useActionState, useEffect, useState } from "react";
 import { sendLoginLink, signInWithCode, type LoginState } from "@/app/actions";
@@ -52,7 +53,7 @@ export default function LoginForm({ expired, next = "/" }: { expired: boolean; n
       <label htmlFor="email">Your email</label>
       <input id="email" name="email" type="email" autoComplete="email" required placeholder="you@example.com" defaultValue={state.email} data-novoice />
       <label htmlFor="password">Your password <span className="note">(only if you made one)</span></label>
-      <input id="password" name="password" type="password" autoComplete="current-password" data-novoice />
+      <ShowPassword id="password" name="password" autoComplete="current-password" />
       <button className="go" disabled={pending}>{pending ? "One moment…" : "Sign in"}</button>
       {state.error && <p className="err" role="alert">{state.error}</p>}
       <p className="note">No password yet? Leave it empty and we’ll email you a sign-in code. Use the email you bought the program with. Once you’re in, you can make a password under My account so you don’t need the email next time.</p>

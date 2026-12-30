@@ -83,7 +83,7 @@ export async function draftProgram(m: Member, p: CustomProgram | null): Promise<
       "Training: respect her days per week, minutes, equipment, likes and limits, and her fitness test results (start where she is, progress gently week to week). Use moves from Andrea's Exercise Directory by their exact names where you can (she can look them up in the app), and Andrea's 10 workouts where they fit.\n\n" +
       "Format: plain text. Use lines starting with '## ' for section headings and '- ' for bullet points, nothing else (no bold, no tables). Sections, in order: " +
       "## Your focus (tie it to her goals and her life), ## Your weekly rhythm, ## Week 1 to ## Week 4 (each: the sessions with moves and sets/time, one consistency habit, one personal step), " +
-      "## When life gets in the way (a short plan B for her hardest days, based on what she shared), ## Check-ins (tracking her goals in the app weekly), ## A note from me. Under 1,300 words.\n\n" +
+      "## When life gets in the way (three versions so she always has one she can do, each as a bullet: '- Plan A, full workout: ...' (the session as written), '- Plan B, short version, 10 minutes: ...' (named moves), '- Plan C, just 5 minutes: ...' (for her very hardest days); tie them to what she shared), ## Check-ins (tracking her goals in the app weekly), ## A note from me. Under 1,300 words.\n\n" +
       "Then, after a line with only '---', add 'NOTES FOR ANDREA (delete before sending):' with 3 to 6 bullets: what in her overview and health history shaped the plan, anything Andrea should check or ask her, and any safety concern. These notes are for Andrea only.",
     messages: [{ role: "user", content: `Exercise Directory: ${library}\n\nAndrea's workouts: ${workouts}\n\n${facts}` }],
   });

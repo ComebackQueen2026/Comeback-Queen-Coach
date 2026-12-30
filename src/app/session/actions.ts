@@ -34,6 +34,6 @@ export async function requestSession(form: FormData) {
     "",
     `Reply to this email to book it (or book it in PunchPass). Then tap "Booked" here:\n${appUrl()}/admin#${made?.id ? `sess-${made.id}` : "sessions"}`,
   ].filter((x) => typeof x === "string").join("\n");
-  await notifyAndrea(m.first_name, m.email, text, `Private session request from ${m.first_name || m.email}${m.tier === "premium" ? " (Premium)" : ""}`);
+  await notifyAndrea(m.first_name, m.email, text, `Private session request from ${m.first_name || m.email}${m.tier === "premium" ? " (Premium)" : ""}`, `/admin#${made?.id ? `sess-${made.id}` : "sessions"}`);
   redirect("/session?sent=1");
 }

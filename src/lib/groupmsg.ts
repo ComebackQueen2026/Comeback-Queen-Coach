@@ -15,7 +15,7 @@ export const AUDIENCES: { id: Audience; label: string }[] = [
   { id: "all", label: "Everyone" }, { id: "silver", label: "Silver" }, { id: "gold", label: "Gold" }, { id: "premium", label: "Premium" },
 ];
 const KEY = "group_messages";
-export type Sent = { id: string; at: string; to: Audience; subject: string; text: string; app: boolean; email: boolean; count: number; emailed: number };
+export type Sent = { id: string; at: string; to: Audience | "one"; toName?: string; subject: string; text: string; app: boolean; email: boolean; count: number; emailed: number };
 
 export async function audienceCounts(): Promise<Record<Audience, number>> {
   const { all } = await broadcastRecipients();
@@ -68,13 +68,14 @@ export async function sendGroupTest(to: string, subject: string, text: string): 
 }
 
 /** Sends to everyone in the audience. The id stops a double tap from sending twice. */
-export async function sendGroup(id: string, to: Audience, subject: string, text: string, app: boolean, email: boolean): Promise<Sent | null> {
+export async function sendGroup(id: string, to: Audience | "one", subject: string, text: string, app: boolean, email: boolean, memberId = ""): Promise<Sent | null> {
   if ((await sentMessages()).some((s) => s.id === id)) return null;
   const { all } = await broadcastRecipients();
   const kings = await kingIds();
-  const list = all.filter((m) => to === "all" || m.tier === to);
+  const list = to === "one" ? all.filter((m) => m.id === memberId) : all.filter((m) => to === "all" || m.tier === to);
+  if (to === "one" && list.length !== 1) return null;
   const db = supabaseAdmin();
-  const s: Sent = { id, at: new Date().toISOString(), to, subject, text, app, email, count: 0, emailed: 0 };
+  const s: Sent = { id, at: new Date().toISOString(), to, subject, text, app, email, count: 0, emailed: 0, toName: to === "one" ? [list[0].first_name, list[0].last_name].filter(Boolean).join(" ") || list[0].email : undefined };
   await remember(s); // first, so a second tap is refused while this one runs
   for (const m of list) {
     m.king = kings.has(m.id);

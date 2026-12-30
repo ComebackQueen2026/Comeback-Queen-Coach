@@ -13,6 +13,9 @@ import { journalInfo } from "@/lib/journal";
 import { AUDIENCES, audienceCounts, sentMessages } from "@/lib/groupmsg";
 import SendButton from "./send-button";
 import MemberSearch from "./member-search";
+import Recipient from "./recipient";
+import AdminAlerts from "./admin-alerts";
+import { adminSubCount } from "@/lib/adminpush";
 import { getPackages, pkgState, prettyDate } from "@/lib/custompkg";
 import { supabaseUrl } from "@/lib/supabase/url";
 import JournalUploader from "./journal/uploader";
@@ -49,12 +52,13 @@ const cap = (t: string) => t[0].toUpperCase() + t.slice(1);
 
 export const maxDuration = 300; // a message to every member can take a few minutes
 
-export default async function Admin({ searchParams }: { searchParams: Promise<{ done?: string; sort?: string; gm?: string }> }) {
-  const { done, sort: sortParam, gm } = await searchParams;
+export default async function Admin({ searchParams }: { searchParams: Promise<{ done?: string; sort?: string; gm?: string; to?: string }> }) {
+  const { done, sort: sortParam, gm, to: gmTo } = await searchParams;
   const [gmCounts, gmSent] = await Promise.all([audienceCounts(), sentMessages()]);
   const gmId = crypto.randomUUID();
   const pkgs = await getPackages();
   const myEmail = await currentEmail();
+  const alertCount = await adminSubCount();
   const goldPass = await getGoldPass();
   const avatars = await avatarVersions();
   const dings = await pushIds();
@@ -142,9 +146,10 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
       <p><Link className="btn ghost small" href="/admin/briefing">☀️ Monday briefing</Link></p>
       {done && DONE[done] && <p className="card" role="status">{DONE[done]}</p>}
       <MemberSearch />
+      <AdminAlerts count={alertCount} />
       {notes.length > 0 && (
-        <div className="card">
-          <h3>Notes from your Gold and Premium members</h3>
+        <div className="card" id="member-notes">
+          <h3>💌 Notes from your Gold and Premium members</h3>
           {notes.map((n) => {
             const who = byId.get(n.member_id);
             return (
@@ -184,7 +189,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
       )}
       <section className="card" id="message">
         <h3>📣 Message my members</h3>
-        <p className="note">One message to everyone, or just Silver, Gold or Premium. It arrives as a note from you in her coach chat, with a phone ding if she turned dings on, and/or by email.</p>
+        <p className="note">One message to everyone, to Silver, Gold or Premium, or to just one member. It arrives as a note from you in her coach chat, with a phone ding if she turned dings on, and/or by email.</p>
         {gm?.startsWith("sent-") && <p className="ok" role="status">✅ Sent to {gm.slice(5)} {gm.slice(5) === "1" ? "member" : "members"}.</p>}
         {gm === "test" && <p className="ok" role="status">✅ The email service accepted your test and sent it to the address in the test box. Nobody else got it. It can take a minute or two. Not there? Look in Junk, and in Outlook’s “Other” tab too.</p>}
         {gm?.startsWith("testfail-") && <p className="err" role="alert">The test didn’t send. The email service said: {decodeURIComponent(gm.slice(9))}</p>}
@@ -193,25 +198,22 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
         {gm === "sure" && <p className="err" role="alert">Please tick the “Yes, send it” box, then tap Send.</p>}
         {gm === "dup" && <p className="note" role="status">That message was already sent, so it didn’t go out twice.</p>}
         {gm === "error" && <p className="err" role="alert">Something went wrong. Please try again.</p>}
+        {gm === "who" && <p className="err" role="alert">Please pick the member first: type her name under “Just one member”.</p>}
+        {gm?.startsWith("one-") && <p className="ok" role="status">✅ Sent to {decodeURIComponent(gm.slice(4))} only. It’s saved in her coach chat.</p>}
         <form>
           <input type="hidden" name="id" value={gmId} />
-          <label>Who gets it?
-            <select name="to" defaultValue="all">
-              {AUDIENCES.map((a) => <option key={a.id} value={a.id}>{a.label} ({gmCounts[a.id]})</option>)}
-            </select>
-          </label>
           <label>Email subject <input name="subject" placeholder="A note from Andrea 👑" /></label>
           <label>Your message <textarea name="text" rows={6} placeholder="Type or talk your message. Each woman sees “Hi (her name)” in the email." /></label>
           <label className="check"><input type="checkbox" name="app" defaultChecked /> In the app, with a phone ding</label>
           <label className="check"><input type="checkbox" name="email" defaultChecked /> By email (skips women who turned emails off)</label>
           <label>Send the test to <input type="email" name="testto" data-novoice defaultValue={myEmail ?? ""} /></label>
           <p><button className="ghost small" formAction={groupTestAction}>Send me a test email first</button></p>
-          <label className="check"><input type="checkbox" name="sure" /> Yes, send it to the women I picked</label>
+          <Recipient audiences={AUDIENCES.map((a) => ({ id: a.id, label: a.label, count: gmCounts[a.id] }))} people={members.filter((m) => m.active).map((m) => ({ id: m.id, name: [m.first_name, m.last_name].filter(Boolean).join(" ") || m.email, email: m.email, tier: m.tier })).sort((a, b) => a.name.localeCompare(b.name))} preset={gmTo} />
           <SendButton action={groupSendAction} />
         </form>
         {gmSent.length > 0 && <details><summary>Messages you’ve sent ({gmSent.length})</summary>
           {gmSent.map((s) => <div key={s.id} className="summary" style={{ marginTop: 8 }}>
-            <p className="note">{new Date(s.at).toLocaleString("en-CA", { timeZone: "America/Toronto", dateStyle: "medium", timeStyle: "short" })} · {AUDIENCES.find((a) => a.id === s.to)?.label} · {s.count} {s.count === 1 ? "member" : "members"}{s.email ? ` · ${s.emailed} emailed` : ""}</p>
+            <p className="note">{new Date(s.at).toLocaleString("en-CA", { timeZone: "America/Toronto", dateStyle: "medium", timeStyle: "short" })} · {AUDIENCES.find((a) => a.id === s.to)?.label} · {s.toName ? `to ${s.toName}` : `${s.count} ${s.count === 1 ? "member" : "members"}`}{s.email ? ` · ${s.emailed} emailed` : ""}</p>
             <div style={{ whiteSpace: "pre-wrap" }}>{s.text}</div></div>)}
         </details>}
       </section>
@@ -358,6 +360,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
               </form>
             </details>
             {m.tier !== "silver" && <Link className="btn go" href={`/admin/log/${m.id}`}>🏋️ Log a workout</Link>}
+            {m.active && <Link className="btn ghost" href={`/admin?to=${m.id}#message`}>✉️ Message her</Link>}
             <Link className="btn ghost" href={`/admin/summary/${m.id}`}>{m.tier === "silver" ? "Overview, goals + fitness" : "Weekly summary, overview, goals + fitness"}</Link>
             {m.tier !== "silver" && <Link className="btn ghost" href={`/admin/plan/${m.id}`}>🗺️ Comeback Plan</Link>}
             {m.tier !== "silver" && <Link className="btn ghost" href={`/admin/program/${m.id}`}>Custom program</Link>}

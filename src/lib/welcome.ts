@@ -84,7 +84,9 @@ export async function sendWelcome(to: string, firstName: string, tier: string, k
 }
 
 /** Tells Andrea that a Gold or Premium member sent her a note from the app. */
-export async function notifyAndrea(memberName: string, memberEmail: string, note: string, subject?: string): Promise<boolean> {
+export async function notifyAndrea(memberName: string, memberEmail: string, note: string, subject?: string, openAt = "/admin#member-notes"): Promise<boolean> {
+  // A ding on Andrea's phone too (if she turned Admin alerts on), so she sees it right away.
+  try { const { pushAdmins } = await import("./adminpush"); await pushAdmins(subject || `💌 New note from ${memberName || memberEmail}`, openAt); } catch (err) { console.error("admin ding", err); }
   const key = process.env.RESEND_API_KEY;
   if (!key) return false;
   const to = process.env.NOTES_TO || CONTACT_EMAIL;

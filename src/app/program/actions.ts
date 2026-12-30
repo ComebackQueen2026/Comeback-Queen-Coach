@@ -37,6 +37,6 @@ export async function requestProgram(form: FormData) {
     console.error("program request error", error.message);
     redirect("/program?e=1");
   }
-  await notifyAndrea(m.first_name, m.email, `asked for a custom program:\n\n${requestText(request)}\n\nDraft it here: ${process.env.APP_URL || "https://coach.comebackqueen.ca"}/admin/program/${m.id}`, `${m.tier === "premium" ? "PREMIUM " : ""}Custom program request from ${m.first_name || m.email}`);
+  await notifyAndrea(m.first_name, m.email, `asked for a custom program:\n\n${requestText(request)}\n\nDraft it here: ${process.env.APP_URL || "https://coach.comebackqueen.ca"}/admin/program/${m.id}`, `${m.tier === "premium" ? "PREMIUM " : ""}Custom program request from ${m.first_name || m.email}`, `/admin/program/${m.id}`);
   redirect("/program?asked=1");
 }

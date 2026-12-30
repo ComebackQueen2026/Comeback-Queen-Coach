@@ -229,3 +229,4 @@ main.app>:not(.side):not(.chat){grid-column:1/-1}
 .key{display:inline-block;border:1px solid var(--line);border-radius:8px;padding:0 6px;font-weight:700;background:#fff}
 .msearch{position:sticky;top:0;z-index:5;background:var(--bg,#fff);padding:6px 0}.msearch input{width:100%;font-size:17px;padding:12px 14px;border-radius:999px}
 .mhits{list-style:none;margin:6px 0;padding:0;display:flex;flex-direction:column;gap:6px}.mhits a{display:block;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;font-weight:700;text-decoration:none;color:var(--berry)}
+.sendto{margin:8px 0;padding:10px 12px;border-radius:12px;background:#fff4ec;border-left:5px solid #f28c38}.onewho{margin:6px 0}

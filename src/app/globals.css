@@ -254,3 +254,7 @@ main.app>:not(.side):not(.chat){grid-column:1/-1}
 .qend{text-align:center;color:#7d5a69}
 .qadm{border:2px solid #fde0ea;border-radius:14px;padding:10px 12px}.qflag{border-color:#f28c38;background:#fff4ec}
 .qadm .row,#community .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.whochips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.whochips button{min-height:40px;background:#fff;border:2px solid #fde0ea;color:#b83060;font-size:15px}
+.whochips button.on{background:#d9598a;border-color:#d9598a;color:#fff}
+.msearch.flat{position:static}

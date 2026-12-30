@@ -5,7 +5,7 @@ type Opt = { id: string; label: string; count: number };
 type Person = { id: string; name: string; email: string; tier: string };
 
 /** "Who gets it?": everyone, a tier, or ONE member found by name. Always says plainly who it goes to. */
-export default function Recipient({ audiences, people, preset }: { audiences: Opt[]; people: Person[]; preset?: string }) {
+export default function Recipient({ audiences, people, preset, children }: { audiences: Opt[]; people: Person[]; preset?: string; children?: React.ReactNode }) {
   const presetPerson = people.find((p) => p.id === preset);
   const [to, setTo] = useState(presetPerson ? "one" : "all");
   const [q, setQ] = useState("");
@@ -18,14 +18,14 @@ export default function Recipient({ audiences, people, preset }: { audiences: Op
   const aud = audiences.find((a) => a.id === to);
   return (
     <div>
-      <label>Who gets it?
-        <select name="to" value={to} onChange={(e) => setTo(e.target.value)}>
-          {audiences.map((a) => <option key={a.id} value={a.id}>{a.label} ({a.count})</option>)}
-          <option value="one">Just one member…</option>
-        </select>
-      </label>
+      <p className="note"><b>Who gets it?</b></p>
+      <div className="whochips" role="radiogroup" aria-label="Who gets it?">
+        {audiences.map((a) => <button type="button" key={a.id} role="radio" aria-checked={to === a.id} className={to === a.id ? "on" : ""} onClick={() => setTo(a.id)}>{a.label} ({a.count})</button>)}
+        <button type="button" role="radio" aria-checked={to === "one"} className={to === "one" ? "on" : ""} onClick={() => setTo("one")}>👤 One member</button>
+      </div>
+      <input type="hidden" name="to" value={to} />
       {to === "one" && (
-        <div className="msearch">
+        <div className="msearch flat">
           {who ? (
             <p className="onewho">To: <b>{who.name}</b> <span className="note">{who.email} · {who.tier}</span> <button type="button" className="ghost small" onClick={() => setWho(null)}>Change</button></p>
           ) : (<>
@@ -36,6 +36,7 @@ export default function Recipient({ audiences, people, preset }: { audiences: Op
           <input type="hidden" name="member" value={who?.id ?? ""} />
         </div>
       )}
+      {children}
       <p className="sendto" role="status">{to === "one" ? (who ? <>📨 This goes <b>only to {who.name}</b>. Nobody else sees it.</> : <>Pick the member above.</>) : <>📣 This goes to <b>{aud?.count ?? 0} {aud?.label === "Everyone" ? "members (everyone)" : `${aud?.label} members`}</b>.</>}</p>
       <label className="check"><input type="checkbox" name="sure" /> {to === "one" ? (who ? `Yes, send it to ${who.name}` : "Yes, send it") : `Yes, send it to ${aud?.label === "Everyone" ? "everyone" : `all ${aud?.label} members`}`}</label>
     </div>

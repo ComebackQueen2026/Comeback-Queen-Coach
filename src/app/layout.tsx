@@ -4,6 +4,7 @@ import Link from "next/link";
 import "./globals.css";
 import Voice from "@/components/Voice";
 import AppLock from "@/components/AppLock";
+import StayFresh from "@/components/StayFresh";
 import ClearBadge from "@/components/ClearBadge";
 import { cookies } from "next/headers";
 
@@ -34,6 +35,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         {children}
         <Voice />
         <AppLock signedIn={signedIn} />
+        <StayFresh />
         {signedIn && <ClearBadge />}
       </body>
     </html>

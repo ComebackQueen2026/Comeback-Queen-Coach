@@ -201,17 +201,18 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
         {gm === "sure" && <p className="err" role="alert">Please tick the “Yes, send it” box, then tap Send.</p>}
         {gm === "dup" && <p className="note" role="status">That message was already sent, so it didn’t go out twice.</p>}
         {gm === "error" && <p className="err" role="alert">Something went wrong. Please try again.</p>}
-        {gm === "who" && <p className="err" role="alert">Please pick the member first: type her name under “Just one member”.</p>}
+        {gm === "who" && <p className="err" role="alert">Please pick the member first: tap “👤 One member” and type her name.</p>}
         {gm?.startsWith("one-") && <p className="ok" role="status">✅ Sent to {decodeURIComponent(gm.slice(4))} only. It’s saved in her coach chat.</p>}
         <form>
           <input type="hidden" name="id" value={gmId} />
+          <Recipient audiences={AUDIENCES.map((a) => ({ id: a.id, label: a.label, count: gmCounts[a.id] }))} people={members.filter((m) => m.active).map((m) => ({ id: m.id, name: [m.first_name, m.last_name].filter(Boolean).join(" ") || m.email, email: m.email, tier: m.tier })).sort((a, b) => a.name.localeCompare(b.name))} preset={gmTo}>
           <label>Email subject <input name="subject" placeholder="A note from Andrea 👑" /></label>
           <label>Your message <textarea name="text" rows={6} placeholder="Type or talk your message. Each woman sees “Hi (her name)” in the email." /></label>
           <label className="check"><input type="checkbox" name="app" defaultChecked /> In the app, with a phone ding</label>
           <label className="check"><input type="checkbox" name="email" defaultChecked /> By email (skips women who turned emails off)</label>
           <label>Send the test to <input type="email" name="testto" data-novoice defaultValue={myEmail ?? ""} /></label>
           <p><button className="ghost small" formAction={groupTestAction}>Send me a test email first</button></p>
-          <Recipient audiences={AUDIENCES.map((a) => ({ id: a.id, label: a.label, count: gmCounts[a.id] }))} people={members.filter((m) => m.active).map((m) => ({ id: m.id, name: [m.first_name, m.last_name].filter(Boolean).join(" ") || m.email, email: m.email, tier: m.tier })).sort((a, b) => a.name.localeCompare(b.name))} preset={gmTo} />
+          </Recipient>
           <SendButton action={groupSendAction} />
         </form>
         {gmSent.length > 0 && <details><summary>Messages you’ve sent ({gmSent.length})</summary>
@@ -305,6 +306,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
         <h3>{withNews.length ? `💗 ${withNews.length} ${withNews.length === 1 ? "member has" : "members have"} something new` : "Everyone’s up to date"}</h3>
         {withNews.length > 1 && <form action={markSeenAction}><input type="hidden" name="ids" value={withNews.join(",")} /><button className="ghost small">Mark all as seen</button></form>}
       </div>
+      <MemberSearch flat />
       <nav className="sortbar" aria-label="Sort members">
         <span className="note">Sort:</span>
         {SORTS.map((s) => <Link key={s.key} href={`/admin?sort=${s.key}#members`} className={s.key === sort ? "on" : ""}>{s.label}</Link>)}

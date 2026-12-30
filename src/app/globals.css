@@ -270,3 +270,8 @@ main.app>:not(.side):not(.chat){grid-column:1/-1}
 .program .pg-focus{border-left-color:#f28c38;background:#fff8f1}.program .pg-planb{border-left-color:#7d5a69}.program .pg-rhythm{border-left-color:#f28c38}
 .program .pg-note{background:#fbeef3;font-style:italic}
 .exlink{color:#b83060;font-weight:700;text-decoration:underline;text-decoration-color:#f0cfdc;text-underline-offset:3px}
+.qrecent{background:#fff;border:2px solid #fde0ea;border-radius:16px;padding:12px 14px;margin-bottom:12px}
+.qrecent h3{margin:0 0 6px;color:#b83060}
+.qrecentpost{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid #fde0ea;text-decoration:none;color:inherit;line-height:1.4}
+.qrecent h3+.qrecentpost{border-top:0}
+.qrecentpost .qtag{margin-left:6px}.qrecentpost small{color:#7d5a69}.qrecentpost em{display:block;font-style:normal;color:#d9598a;font-weight:700;font-size:14px;margin-top:4px}

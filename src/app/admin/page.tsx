@@ -12,6 +12,7 @@ import { PUSH_NUDGES, pushNudgesOn } from "@/lib/pushnudge";
 import { journalInfo } from "@/lib/journal";
 import { AUDIENCES, audienceCounts, sentMessages } from "@/lib/groupmsg";
 import SendButton from "./send-button";
+import MemberSearch from "./member-search";
 import { getPackages, pkgState, prettyDate } from "@/lib/custompkg";
 import { supabaseUrl } from "@/lib/supabase/url";
 import JournalUploader from "./journal/uploader";
@@ -140,6 +141,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
       </div>
       <p><Link className="btn ghost small" href="/admin/briefing">☀️ Monday briefing</Link></p>
       {done && DONE[done] && <p className="card" role="status">{DONE[done]}</p>}
+      <MemberSearch />
       {notes.length > 0 && (
         <div className="card">
           <h3>Notes from your Gold and Premium members</h3>
@@ -304,7 +306,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
       </nav>
       <div className="list">
         {[...members].sort((a, b) => Number(b.active) - Number(a.active) || byChoice(a, b)).map((m) => (
-          <div key={m.id} id={`m-${m.id}`} className={`mem tier-${m.tier}${news.has(m.id) ? " hasnew" : ""}`}>
+          <div key={m.id} id={`m-${m.id}`} data-search={`${m.first_name ?? ""} ${m.last_name ?? ""} ${m.email} ${m.tier}`} data-label={`${[m.first_name, m.last_name].filter(Boolean).join(" ") || m.email} · ${m.tier}${m.active ? "" : " (removed)"}`} className={`mem tier-${m.tier}${news.has(m.id) ? " hasnew" : ""}`}>
             <div className="memtop">
               <span className="hello">{avatarUrl(m.id, avatars) && <img src={avatarUrl(m.id, avatars)} alt="" className="avatar" />}<strong>{[m.first_name, m.last_name].filter(Boolean).join(" ") || "No name"}{!m.active && " (removed)"}</strong></span>
               <span className={`pill tier-${m.tier}`}>{m.tier}{kings.has(m.id) ? " · King 👑" : ""}</span>

@@ -7,11 +7,13 @@ import { DAYS, FEELINGS, IDEAS, getPlan, weekLabel } from "@/lib/weekplan";
 import { savePlan, setSundayEmails } from "./actions";
 import Schedule from "./schedule";
 import { VoiceTip } from "@/components/Voice";
+import { getProgram } from "@/lib/program";
+import { programSessions } from "@/lib/programsessions";
 
 export const dynamic = "force-dynamic";
 
-export default async function Plan({ searchParams }: { searchParams: Promise<{ saved?: string; e?: string }> }) {
-  const { saved, e } = await searchParams;
+export default async function Plan({ searchParams }: { searchParams: Promise<{ saved?: string; e?: string; from?: string }> }) {
+  const { saved, e, from } = await searchParams;
   const member = await currentMember();
   if (!member) redirect("/");
   const [plan, goals, overview] = await Promise.all([getPlan(member.id), getGoals(member.id), getOverview(member.id)]);
@@ -19,6 +21,13 @@ export default async function Plan({ searchParams }: { searchParams: Promise<{ s
   const stepFor = (id: number | null) => plan.steps.find((s) => s.goal_id === id)?.step ?? "";
   const extra = plan.steps.find((s) => !s.goal_id)?.step ?? "";
   const vip = member.tier !== "silver";
+  // Her custom program's sessions, ready to place on her days and times.
+  const prog = vip ? await getProgram(member.id).catch(() => null) : null;
+  const sessions = prog?.content ? programSessions(prog.content) : [];
+  const hasProg = plan.schedule.some((b) => b.what.startsWith("💪"));
+  const initial = from === "program" && sessions.length && !hasProg
+    ? [...plan.schedule.filter((b) => b.what), ...sessions.map((x) => ({ day: x.day || "Mon", start: "", end: "", what: x.label }))]
+    : plan.schedule;
   const sundayOn = (member as { sunday_emails?: boolean }).sunday_emails !== false;
 
   return (
@@ -82,10 +91,11 @@ export default async function Plan({ searchParams }: { searchParams: Promise<{ s
         </section>
 
         <section className="card">
-          <h3>3. My micro schedule</h3>
+          <h3 id="schedule">3. My micro schedule</h3>
           <p className="note">Put yourself on your own calendar. Plan as much or as little of your day as you like. It carries over to next week, so you only change what’s different.</p>
           {plan.carried && <p className="note"><b>Carried over from last week.</b> Change anything you like, then save.</p>}
-          <Schedule initial={plan.schedule} days={DAYS} ideas={IDEAS} />
+          {from === "program" && sessions.length > 0 && <p className="card ok">💪 Your program sessions are added below. Pick the day and time that suit you for each one, then tap Save at the bottom.</p>}
+          <Schedule initial={initial} days={DAYS} ideas={[...new Set([...sessions.map((x) => x.label), ...IDEAS])]} />
         </section>
 
         <button className="go">Save my week</button>

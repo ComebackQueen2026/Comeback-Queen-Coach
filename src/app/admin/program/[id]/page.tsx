@@ -35,6 +35,8 @@ export default async function AdminProgram({ params, searchParams }: { params: P
   const missing = programPrereqsMissing(overview?.answers, goals.filter((g) => g.status === "active").length);
   const text = p?.draft || p?.content || "";
   const prev = await previousDraft(m.id);
+  const { data: fbRows } = await supabaseAdmin().from("andrea_notes").select("content, created_at").eq("member_id", m.id).like("content", "📋 About my program%").order("created_at", { ascending: false }).limit(5);
+  const feedback = fbRows ?? [];
   const pub = text.split(/\n-{3,}\s*\n/)[0].trim();
   const unseen = p?.status === "sent" && !!p.content && pub !== p.content.trim();
   const name = m.first_name || "her";
@@ -57,6 +59,13 @@ export default async function AdminProgram({ params, searchParams }: { params: P
         {p ? <p className="summary">{requestText(p.request) || "No details given."}</p> : <p className="note">She hasn’t asked yet. You can still write one for her.</p>}
         <p className="note">Status: {!p ? "not requested" : p.status === "sent" ? `sent ${p.sent_at?.slice(0, 10) ?? ""}` : p.content ? "she asked for an update" : "waiting for you"}</p>
       </div>
+      {feedback.length > 0 && (
+        <div className="card">
+          <h3>💬 What she thinks of her program</h3>
+          {feedback.map((f, i) => <p key={i} className="summary">{new Date(f.created_at).toLocaleDateString("en-CA", { month: "short", day: "numeric", timeZone: "America/Toronto" })}: {String(f.content).replace("📋 About my program: ", "")}</p>)}
+          <p className="note">Her scheduled sessions are in <Link href={`/admin/summary/${m.id}`}>her weekly summary</Link> under Plan my week.</p>
+        </div>
+      )}
       <div className="card">
         <h3>Her goals</h3>
         {goals.length ? <p className="summary">{goalsText(goals)}</p> : <p className="note">No goals set yet. The program is better with them, so you could ask her to add some.</p>}

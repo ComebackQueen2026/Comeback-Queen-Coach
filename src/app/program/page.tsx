@@ -4,13 +4,14 @@ import { currentMember } from "@/lib/members";
 import { EQUIPMENT, LIKES, getProgram } from "@/lib/program";
 import { getOverview, healthHistoryDone, overviewComplete } from "@/lib/overview";
 import { getGoals } from "@/lib/goals";
-import { requestProgram } from "./actions";
+import { requestProgram, programFeedback } from "./actions";
+import { FEEL, programSessions } from "@/lib/programsessions";
 import ProgramView from "@/components/ProgramView";
 
 export const dynamic = "force-dynamic";
 
-export default async function Program({ searchParams }: { searchParams: Promise<{ asked?: string; e?: string; again?: string }> }) {
-  const { asked, e, again } = await searchParams;
+export default async function Program({ searchParams }: { searchParams: Promise<{ asked?: string; e?: string; again?: string; fb?: string }> }) {
+  const { asked, e, again, fb } = await searchParams;
   const member = await currentMember();
   if (!member) redirect("/");
   if (member.tier === "silver") {
@@ -44,6 +45,26 @@ export default async function Program({ searchParams }: { searchParams: Promise<
           <p className="note">From Andrea{p.sent_at ? `, ${new Date(p.sent_at).toLocaleDateString("en-CA", { month: "long", day: "numeric" })}` : ""}. Look up any move in the <Link href="/exercises">Exercise Directory</Link>.</p>
           <ProgramView text={p.content} />
         </div>
+      )}
+      {p?.content && !again && (
+        <section className="card pgcta">
+          <h3>📅 Put it on my week</h3>
+          <p>Choose the days and times that suit you for each session. It goes into Plan my week, and Andrea can see it too.</p>
+          <Link className="btn go" href="/plan?from=program#schedule">{programSessions(p.content).length ? "Schedule my sessions" : "Open Plan my week"}</Link>
+        </section>
+      )}
+      {p?.content && !again && (
+        <form action={programFeedback} className="card pgcta" id="weigh">
+          <h3>💬 What do you think?</h3>
+          <p className="note">Tell Andrea how it feels. She reads every one, and she makes any changes.</p>
+          {fb === "sent" && <p className="ok" role="status">✅ Sent to Andrea. Thank you for weighing in!</p>}
+          {fb === "empty" && <p className="err" role="alert">Tap one of the choices, or write a note first.</p>}
+          {fb === "error" && <p className="err" role="alert">That didn’t send. Please try again.</p>}
+          <div className="opts">{FEEL.map((x) => <label key={x} className="opt"><input type="checkbox" name="feel" value={x} /> {x}</label>)}</div>
+          <label htmlFor="fbnote">Anything else? (optional)</label>
+          <textarea id="fbnote" name="note" rows={3} maxLength={1500} placeholder="e.g. my knee doesn’t like lunges, or Week 2 felt great" />
+          <button className="go">Send to Andrea</button>
+        </form>
       )}
       {p?.status === "requested" && !asked && !again && <p className="card">Andrea is working on {p.content ? "an update to your program" : "your program"}. You’ll get an email when it’s ready.</p>}
       {p && !again && <p><Link className="btn ghost" href="/program?again=1">{p.content ? "Ask Andrea for an update" : "Change my request"}</Link></p>}

@@ -40,6 +40,7 @@ const TIER_RANK: Record<string, number> = { premium: 0, gold: 1, bronze: 2, silv
 const DONE: Record<string, string> = {
   added: "Member added.",
   community: "Done. Our Queens is updated.",
+  bansure: "Nothing changed. To remove someone from Our Queens, tick “Yes, remove her” first.",
   updated: "Member updated.",
   welcomed: "Done. Their welcome email is on its way.",
   ding: "🔔 Test ding sent. Check that phone!",

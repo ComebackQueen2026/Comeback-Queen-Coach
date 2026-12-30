@@ -18,7 +18,8 @@ async function actor(): Promise<{ id: string; name: string; email: string; coach
   if (await isAdmin()) return { id: "andrea", name: "Andrea", email: (await currentEmail()) || "", coach: true };
   const m = await currentMember();
   if (!m) redirect("/");
-  if (!(await settings()).live || !canJoin(m)) redirect("/");
+  const st = await settings();
+  if (!st.live || !canJoin(m) || (st.banned ?? []).includes(m.id)) redirect("/");
   const p = (await profiles())[m.id];
   if (!p) redirect("/community/join");
   return { id: m.id, name: p.name, email: m.email, coach: false };
@@ -33,7 +34,8 @@ async function flagToAndrea(who: { name: string; email: string }, text: string) 
 export async function joinAction(form: FormData) {
   fresh();
   const m = await currentMember();
-  if (!m || !canJoin(m) || !(await settings()).live) redirect("/");
+  const st = await settings();
+  if (!m || !canJoin(m) || !st.live || (st.banned ?? []).includes(m.id)) redirect("/");
   const name = clean(form.get("name"), 30) || m.first_name || "Queen";
   const old = (await profiles())[m.id];
   await saveProfile(m.id, { name, photo: form.get("photo") === "on", joined: old?.joined || new Date().toISOString() });
@@ -132,4 +134,18 @@ export async function communitySettingsAction(form: FormData) {
   if (what === "crisisnote") await saveSettings({ crisisNote: form.get("on") === "true" });
   if (what === "question") await saveSettings({ question: clean(form.get("question"), 200), questionWeek: weekKey() });
   redirect("/admin?done=community#community");
+}
+
+/** Remove a member from Our Queens (or let her back in). Her posts are hidden while she's out; the rest of the app is untouched. */
+export async function banAction(form: FormData) {
+  fresh();
+  await mustAdmin();
+  const id = String(form.get("member") || "");
+  const back = String(form.get("back") || "/admin?done=community#community");
+  if (!id || id === "andrea") redirect(back);
+  const banned = new Set((await settings()).banned ?? []);
+  if (form.get("do") === "unban") banned.delete(id);
+  else { if (form.get("sure") !== "on") redirect("/admin?done=bansure#community"); banned.add(id); }
+  await saveSettings({ banned: [...banned] });
+  redirect(back);
 }

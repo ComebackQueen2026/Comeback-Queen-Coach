@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { cheerAction, reportAction, removeOwnAction } from "./actions";
+import { cheerAction, reportAction, removeOwnAction, banAction } from "./actions";
 import type { Post, Profile } from "@/lib/community";
 
 export function ago(iso: string) {
@@ -43,6 +43,14 @@ export function PostCard({ p, me, photos, profs, back, full = false }: { p: Post
           </details>
         ) : null}
       </div>
+      {me === "andrea" && !p.coach && (
+        <details className="qban"><summary className="qlink">🚫 Remove {p.name} from Our Queens</summary>
+          <form action={banAction}><input type="hidden" name="member" value={p.by} /><input type="hidden" name="back" value={back} />
+            <p className="note">She can’t open Our Queens anymore and her posts are hidden. The rest of her app keeps working. Undo it in Admin › Our Queens.</p>
+            <label className="check"><input type="checkbox" name="sure" required /> Yes, remove her</label>
+            <button className="ghost small">Remove her</button></form>
+        </details>
+      )}
     </article>
   );
 }

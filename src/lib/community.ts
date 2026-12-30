@@ -30,10 +30,10 @@ export const QUEEN_TIERS = ["gold", "premium"];
 export const canJoin = (m: { tier: string; active: boolean } | null | undefined) => !!m && m.active && QUEEN_TIERS.includes(m.tier);
 /** Members whose posts must not show (anyone no longer Gold/Premium, or removed). */
 export async function outsiders(): Promise<Set<string>> {
-  const { data } = await db().from("members").select("id, tier, active");
-  return new Set((data ?? []).filter((m) => !canJoin(m as { tier: string; active: boolean })).map((m) => m.id as string));
+  const [{ data }, s] = await Promise.all([db().from("members").select("id, tier, active"), settings()]);
+  return new Set([...(data ?? []).filter((m) => !canJoin(m as { tier: string; active: boolean })).map((m) => m.id as string), ...(s.banned ?? [])]);
 }
-export type Settings = { live: boolean; question: string; questionWeek: string; crisisNote: boolean; reminded?: string };
+export type Settings = { live: boolean; question: string; questionWeek: string; crisisNote: boolean; reminded?: string; banned?: string[] };
 export type Profile = { name: string; photo: boolean; joined: string };
 
 const PREFIX = "cq_post:";

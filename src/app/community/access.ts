@@ -8,7 +8,7 @@ import { settings, profiles, canJoin, outsiders } from "@/lib/community";
 export async function enter(needProfile = true) {
   const [admin, member, s, profs, photos] = await Promise.all([isAdmin(), currentMember(), settings(), profiles(), avatarVersions()]);
   if (!admin && !member) redirect("/");
-  if (!admin && (!s.live || !canJoin(member))) redirect("/");
+  if (!admin && (!s.live || !canJoin(member) || (s.banned ?? []).includes(member!.id))) redirect("/");
   const me = admin ? "andrea" : member!.id;
   if (needProfile && !admin && !profs[me]) redirect("/community/join");
   const out = await outsiders();

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { allPosts, needsAndrea, settings, weeklyQuestion, spaceOf, outsiders, profiles } from "@/lib/community";
-import { moderateAction, communitySettingsAction } from "../community/actions";
+import { moderateAction, communitySettingsAction, banAction } from "../community/actions";
 import { ago } from "../community/ui";
 
 /** Andrea's one-minute box for Our Queens: what needs her, the weekly question, and the on/off switches. */
@@ -21,7 +21,7 @@ export default async function CommunityBox() {
       <div className="row"><Link className="btn ghost small" href="/community">Look inside</Link>
         {s.live && <form action={communitySettingsAction}><input type="hidden" name="do" value="live" /><input type="hidden" name="on" value="false" /><button className="ghost small">🔒 Close it to members</button></form>}</div>
       <p className="note">{outJoined.length
-        ? `🔒 ${outJoined.length} Silver or removed ${outJoined.length === 1 ? "member had" : "members had"} joined (${outJoined.map((id) => profs[id].name).join(", ")}), with ${outPosts} ${outPosts === 1 ? "post or reply" : "posts or replies"}. They’re locked out now, and their posts are hidden from members.`
+        ? `🔒 Locked out (Silver, or removed by you): ${outJoined.length} ${outJoined.length === 1 ? "member who had" : "members who had"} joined (${outJoined.map((id) => profs[id].name).join(", ")}), with ${outPosts} ${outPosts === 1 ? "post or reply" : "posts or replies"}. They’re locked out now, and their posts are hidden from members.`
         : "🔒 No Silver members have joined."}</p>
 
       {held.map((p) => {
@@ -48,6 +48,22 @@ export default async function CommunityBox() {
       ))}
       {!held.length && !reported.length && <p className="note">✅ Nothing needs you in the community.</p>}
 
+      <details>
+        <summary>🚫 Remove someone from Our Queens</summary>
+        <p className="note">She can’t open Our Queens anymore and her posts are hidden. Her coach, plan and everything else in the app keep working. You can let her back in any time.</p>
+        <form action={banAction}>
+          <select name="member" required defaultValue=""><option value="" disabled>Pick her name</option>
+            {Object.entries(profs).filter(([id]) => !(s.banned ?? []).includes(id)).sort((a, b) => a[1].name.localeCompare(b[1].name)).map(([id, p]) => <option key={id} value={id}>{p.name}</option>)}
+          </select>
+          <label className="check"><input type="checkbox" name="sure" /> Yes, remove her from Our Queens</label>
+          <button className="ghost small">Remove from Our Queens</button>
+        </form>
+        {(s.banned ?? []).length > 0 && <p className="note"><b>Removed:</b></p>}
+        {(s.banned ?? []).map((id) => (
+          <form key={id} action={banAction} className="row"><input type="hidden" name="member" value={id} /><input type="hidden" name="do" value="unban" />
+            <span>{profs[id]?.name ?? "A member"}</span><button className="ghost small">Let her back in</button></form>
+        ))}
+      </details>
       <details>
         <summary>This week’s question</summary>
         <p className="note">Now showing: “{weeklyQuestion(s)}”. A new one shows by itself every Monday. Type your own to use it this week instead.</p>

@@ -5,7 +5,7 @@ import { EQUIPMENT, LIKES, getProgram } from "@/lib/program";
 import { getOverview, healthHistoryDone, overviewComplete } from "@/lib/overview";
 import { getGoals } from "@/lib/goals";
 import { requestProgram } from "./actions";
-import ProgramText from "./text";
+import ProgramView from "@/components/ProgramView";
 
 export const dynamic = "force-dynamic";
 
@@ -42,7 +42,7 @@ export default async function Program({ searchParams }: { searchParams: Promise<
       {p?.content && !again && (
         <div className="card">
           <p className="note">From Andrea{p.sent_at ? `, ${new Date(p.sent_at).toLocaleDateString("en-CA", { month: "long", day: "numeric" })}` : ""}. Look up any move in the <Link href="/exercises">Exercise Directory</Link>.</p>
-          <ProgramText text={p.content} />
+          <ProgramView text={p.content} />
         </div>
       )}
       {p?.status === "requested" && !asked && !again && <p className="card">Andrea is working on {p.content ? "an update to your program" : "your program"}. You’ll get an email when it’s ready.</p>}

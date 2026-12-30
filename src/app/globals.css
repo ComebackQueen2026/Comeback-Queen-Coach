@@ -258,3 +258,15 @@ main.app>:not(.side):not(.chat){grid-column:1/-1}
 .whochips button{min-height:40px;background:#fff;border:2px solid #fde0ea;color:#b83060;font-size:15px}
 .whochips button.on{background:#d9598a;border-color:#d9598a;color:#fff}
 .msearch.flat{position:static}
+/* Custom program blocks */
+.program .pg-week{border-left:none;border-top:6px solid #d9598a;padding-top:14px}
+.program .pg-week:nth-of-type(4n+2){border-top-color:#f28c38}.program .pg-week:nth-of-type(4n+2) .badge{background:#f28c38}
+.program .pg-week:nth-of-type(4n+3){border-top-color:#b83060}.program .pg-week:nth-of-type(4n+3) .badge{background:#b83060}
+.program .wsub{font-weight:400;color:#7d5a69;font-size:15px}
+.program .sessions{list-style:none;padding:0;display:grid;gap:8px}
+.program .sessions li{display:flex;gap:10px;align-items:flex-start;background:#fbeef3;border-radius:12px;padding:10px 12px;line-height:1.5}
+.program .sessions .ico{font-size:20px;flex:none}
+.program .chip{display:inline;min-height:0;line-height:1.5;box-shadow:none;background:#fff;color:#b83060;border:1px solid #f0cfdc;border-radius:999px;padding:0 10px;font-size:14px;margin-right:2px}
+.program .pg-focus{border-left-color:#f28c38;background:#fff8f1}.program .pg-planb{border-left-color:#7d5a69}.program .pg-rhythm{border-left-color:#f28c38}
+.program .pg-note{background:#fbeef3;font-style:italic}
+.exlink{color:#b83060;font-weight:700;text-decoration:underline;text-decoration-color:#f0cfdc;text-underline-offset:3px}

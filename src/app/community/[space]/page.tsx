@@ -12,8 +12,8 @@ export default async function Space({ params, searchParams }: { params: Promise<
   const { held, posted, reported, q } = await searchParams;
   const sp = spaceOf(space);
   if (!sp) notFound();
-  const { admin, s, me, profs, photos } = await enter();
-  const posts = visible(await allPosts(), sp.key, me, false);
+  const { admin, s, me, profs, photos, out } = await enter();
+  const posts = visible(await allPosts(), sp.key, me, false).filter((p) => !out.has(p.by)).map((p) => ({ ...p, replies: p.replies.filter((r) => !out.has(r.by)) }));
   return (
     <main className="narrow queens">
       <p><Link href="/community">← Our Queens</Link></p>

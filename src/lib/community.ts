@@ -25,6 +25,14 @@ export type Post = {
   flag?: "crisis";
   kept?: boolean;           // Andrea looked at the reports and kept it
 };
+/** Andrea 12-30: Gold and Premium only (women she knows personally). Checked on the server everywhere. */
+export const QUEEN_TIERS = ["gold", "premium"];
+export const canJoin = (m: { tier: string; active: boolean } | null | undefined) => !!m && m.active && QUEEN_TIERS.includes(m.tier);
+/** Members whose posts must not show (anyone no longer Gold/Premium, or removed). */
+export async function outsiders(): Promise<Set<string>> {
+  const { data } = await db().from("members").select("id, tier, active");
+  return new Set((data ?? []).filter((m) => !canJoin(m as { tier: string; active: boolean })).map((m) => m.id as string));
+}
 export type Settings = { live: boolean; question: string; questionWeek: string; crisisNote: boolean; reminded?: string };
 export type Profile = { name: string; photo: boolean; joined: string };
 

@@ -6,7 +6,7 @@ import { currentMember, isAdmin, currentEmail } from "@/lib/members";
 import { notifyAndrea } from "@/lib/welcome";
 import { pushAdmins } from "@/lib/adminpush";
 import {
-  settings, saveSettings, profiles, saveProfile, getPost, savePost, deletePost, newId, spaceOf, soundsLikeCrisis, weekKey,
+  settings, saveSettings, canJoin, profiles, saveProfile, getPost, savePost, deletePost, newId, spaceOf, soundsLikeCrisis, weekKey,
   type Post, type Reply,
 } from "@/lib/community";
 
@@ -18,7 +18,7 @@ async function actor(): Promise<{ id: string; name: string; email: string; coach
   if (await isAdmin()) return { id: "andrea", name: "Andrea", email: (await currentEmail()) || "", coach: true };
   const m = await currentMember();
   if (!m) redirect("/");
-  if (!(await settings()).live) redirect("/");
+  if (!(await settings()).live || !canJoin(m)) redirect("/");
   const p = (await profiles())[m.id];
   if (!p) redirect("/community/join");
   return { id: m.id, name: p.name, email: m.email, coach: false };
@@ -33,7 +33,7 @@ async function flagToAndrea(who: { name: string; email: string }, text: string) 
 export async function joinAction(form: FormData) {
   fresh();
   const m = await currentMember();
-  if (!m) redirect("/");
+  if (!m || !canJoin(m) || !(await settings()).live) redirect("/");
   const name = clean(form.get("name"), 30) || m.first_name || "Queen";
   const old = (await profiles())[m.id];
   await saveProfile(m.id, { name, photo: form.get("photo") === "on", joined: old?.joined || new Date().toISOString() });

@@ -10,11 +10,11 @@ export const dynamic = "force-dynamic";
 export default async function PostPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ held?: string }> }) {
   const { id } = await params;
   const { held } = await searchParams;
-  const { admin, s, me, profs, photos } = await enter();
+  const { admin, s, me, profs, photos, out } = await enter();
   const p = await getPost(id);
-  if (!p || (p.status !== "shown" && !admin && p.by !== me)) notFound();
+  if (!p || (p.status !== "shown" && !admin && p.by !== me) || (!admin && out.has(p.by))) notFound();
   const sp = spaceOf(p.space)!;
-  const replies = p.replies.filter((r) => !r.held || r.by === me || admin);
+  const replies = p.replies.filter((r) => (!r.held || r.by === me || admin) && (admin || !out.has(r.by)));
   return (
     <main className="narrow queens">
       <p><Link href={`/community/${sp.key}`}>← {sp.emoji} {sp.title}</Link></p>

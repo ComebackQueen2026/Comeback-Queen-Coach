@@ -98,7 +98,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
   const prog = overview ? overviewProgress(overview.answers) : null;
   const healthDone = healthHistoryDone(overview?.answers);
   const journal = await journalInfo().catch(() => null);
-  const queens = (await communitySettings().catch(() => ({ live: false }))).live;
+  const queens = member.tier !== "silver" && (await communitySettings().catch(() => ({ live: false }))).live;
   const photo = avatarUrl(member.id, await avatarVersions().catch(() => ({})));
   // New messages from Andrea or the coach since she last opened the app (the number on the icon).
   const unread = await unreadCount(member.id).catch(() => 0);

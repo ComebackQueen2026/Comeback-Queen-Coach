@@ -1,11 +1,13 @@
 import Link from "next/link";
-import { allPosts, needsAndrea, settings, weeklyQuestion, spaceOf } from "@/lib/community";
+import { allPosts, needsAndrea, settings, weeklyQuestion, spaceOf, outsiders, profiles } from "@/lib/community";
 import { moderateAction, communitySettingsAction } from "../community/actions";
 import { ago } from "../community/ui";
 
 /** Andrea's one-minute box for Our Queens: what needs her, the weekly question, and the on/off switches. */
 export default async function CommunityBox() {
-  const [s, posts] = await Promise.all([settings(), allPosts()]);
+  const [s, posts, out, profs] = await Promise.all([settings(), allPosts(), outsiders(), profiles()]);
+  const outJoined = Object.keys(profs).filter((id) => out.has(id));
+  const outPosts = posts.filter((p) => out.has(p.by)).length + posts.reduce((n, p) => n + p.replies.filter((r) => out.has(r.by)).length, 0);
   const { held, reported } = needsAndrea(posts);
   const week = posts.filter((p) => p.at >= new Date(Date.now() - 7 * 86_400_000).toISOString() && p.status === "shown").length;
   const Btn = ({ id, d, label, reply, go }: { id: string; d: string; label: string; reply?: string; go?: boolean }) => (
@@ -15,8 +17,12 @@ export default async function CommunityBox() {
   return (
     <section className="card" id="community">
       <h3>👑 Our Queens community</h3>
-      <p className="note">{s.live ? `Open to all members. ${week} ${week === 1 ? "post" : "posts"} this week.` : "Only you can see it right now. Members don’t see it yet."}</p>
-      <p><Link className="btn ghost small" href="/community">Open Our Queens</Link></p>
+      <p className="note">{s.live ? `Open to Gold and Premium members (Silver never sees it). ${week} ${week === 1 ? "post" : "posts"} this week.` : "Only you can see it right now. Members don’t see it yet."}</p>
+      <div className="row"><Link className="btn ghost small" href="/community">Look inside</Link>
+        {s.live && <form action={communitySettingsAction}><input type="hidden" name="do" value="live" /><input type="hidden" name="on" value="false" /><button className="ghost small">🔒 Close it to members</button></form>}</div>
+      <p className="note">{outJoined.length
+        ? `🔒 ${outJoined.length} Silver or removed ${outJoined.length === 1 ? "member had" : "members had"} joined (${outJoined.map((id) => profs[id].name).join(", ")}), with ${outPosts} ${outPosts === 1 ? "post or reply" : "posts or replies"}. They’re locked out now, and their posts are hidden from members.`
+        : "🔒 No Silver members have joined."}</p>
 
       {held.map((p) => {
         const rs = p.replies.filter((r) => r.held);
@@ -52,15 +58,11 @@ export default async function CommunityBox() {
         <summary>Settings</summary>
         <form action={communitySettingsAction}><input type="hidden" name="do" value="crisisnote" /><input type="hidden" name="on" value={String(!s.crisisNote)} />
           <p className="note">When a post sounds like a crisis, she also sees one private line: “If you’re not safe right now, you can call or text 9-8-8 any time.” Now: <b>{s.crisisNote ? "on" : "off"}</b> <button className="ghost small">{s.crisisNote ? "Turn off" : "Turn on"}</button></p></form>
-        {s.live && (
-          <form action={communitySettingsAction}><input type="hidden" name="do" value="live" /><input type="hidden" name="on" value="false" />
-            <p className="note">Close Our Queens to members (posts are kept). <button className="ghost small">Close it</button></p></form>
-        )}
       </details>
       {!s.live && (
         <form action={communitySettingsAction}><input type="hidden" name="do" value="live" /><input type="hidden" name="on" value="true" />
-          <button className="go">Open Our Queens to all members</button>
-          <p className="note">A button appears on their home page. Nobody is emailed or dinged about it.</p></form>
+          <button className="go">Open Our Queens to Gold and Premium members</button>
+          <p className="note">A button appears on Gold and Premium home pages. Silver members don’t see it. Nobody is emailed or dinged about it.</p></form>
       )}
     </section>
   );

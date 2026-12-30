@@ -4,13 +4,14 @@ import { currentMember, todayToronto } from "@/lib/members";
 import { getEntry, journalStart, pageFor, writtenDays } from "@/lib/dailyjournal";
 import { journalInfo } from "@/lib/journal";
 import { saveJournalDay } from "./actions";
+import JournalKeep from "./keep";
 
 export const dynamic = "force-dynamic";
 
 const SAVED: Record<string, string> = {
   private: "✅ Saved. Just for you.",
   shared: "✅ Saved and shared with your coach.",
-  error: "That didn’t save. Please try again.",
+  error: "That didn’t save. Your words are back in the boxes below, so nothing is lost. Please tap Save again.",
 };
 
 export default async function MyJournal({ searchParams }: { searchParams: Promise<{ d?: string; saved?: string; hard?: string }> }) {
@@ -57,7 +58,8 @@ export default async function MyJournal({ searchParams }: { searchParams: Promis
         <p style={{ fontSize: "1.2em", fontFamily: "Georgia, serif", margin: "6px 0 0" }}>{hard ? p.hardAffirmation : p.affirmation}</p>
       </div>
 
-      <form action={saveJournalDay}>
+      <JournalKeep day={n} status={saved} />
+      <form action={saveJournalDay} id="jform">
         <input type="hidden" name="day" value={n} />
         <input type="hidden" name="date" value={e?.date ?? today} />
         <input type="hidden" name="hard" value={hard ? "1" : "0"} />

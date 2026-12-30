@@ -34,15 +34,32 @@ type Meta = { start: string };
 const dir = (id: string) => `entries/${id}`;
 const st = () => supabaseAdmin().storage.from(FILES_BUCKET);
 
+// Backup copy in the database (app_settings "jr:<path>"): if file storage ever refuses a save (full, busy, a hiccup),
+// her words are still kept, and reading always finds the newest of the two.
+const BK = (path: string) => `jr:${path}`;
+async function readBackup<T>(path: string): Promise<T | null> {
+  const { data } = await supabaseAdmin().from("app_settings").select("value").eq("key", BK(path)).maybeSingle();
+  try { return data?.value ? (JSON.parse(data.value) as T) : null; } catch { return null; }
+}
 async function readJson<T>(path: string): Promise<T | null> {
-  const { data } = await st().download(path);
-  if (!data) return null;
-  try { return JSON.parse(await data.text()) as T; } catch { return null; }
+  const [{ data }, backup] = await Promise.all([st().download(path), readBackup<T>(path)]);
+  let file: T | null = null;
+  if (data) { try { file = JSON.parse(await data.text()) as T; } catch { file = null; } }
+  if (file && backup) {
+    const a = (file as { saved_at?: string }).saved_at ?? "", b = (backup as { saved_at?: string }).saved_at ?? "";
+    return b > a ? backup : file;
+  }
+  return file ?? backup;
 }
 async function writeJson(path: string, v: unknown) {
-  await ensureFilesBucket();
-  const { error } = await st().upload(path, new Blob([JSON.stringify(v)], { type: "application/json" }), { upsert: true, contentType: "application/json" });
-  return !error;
+  try { await ensureFilesBucket(); } catch (e) { console.error("journal bucket", e); }
+  const { error } = await st().upload(path, new Blob([JSON.stringify(v)], { type: "application/json" }), { upsert: true, contentType: "application/json" })
+    .catch((e) => ({ error: e as Error }));
+  if (!error) return true;
+  console.error("journal storage save failed, using database backup:", path.replace(/entries\/[^/]+/, "entries/<id>"), error.message);
+  const { error: dbErr } = await supabaseAdmin().from("app_settings").upsert({ key: BK(path), value: JSON.stringify(v) }, { onConflict: "key" });
+  if (dbErr) console.error("journal backup save failed", dbErr.message);
+  return !dbErr;
 }
 
 const daysBetween = (a: string, b: string) => Math.round((Date.parse(b + "T12:00:00Z") - Date.parse(a + "T12:00:00Z")) / 86_400_000);
@@ -82,8 +99,12 @@ export async function saveEntry(id: string, e: Entry): Promise<boolean> {
 
 /** Which days she has written (for the calendar and her kind streak). */
 export async function writtenDays(id: string): Promise<number[]> {
-  const { data } = await st().list(dir(id), { limit: 1000, sortBy: { column: "name", order: "desc" } });
-  return (data ?? []).map((f) => f.name.match(/^day-(\d+)\.json$/)?.[1]).filter(Boolean).map(Number).sort((a, b) => a - b);
+  const [{ data }, { data: bk }] = await Promise.all([
+    st().list(dir(id), { limit: 1000, sortBy: { column: "name", order: "desc" } }),
+    supabaseAdmin().from("app_settings").select("key").like("key", `${BK(dir(id))}/day-%`),
+  ]);
+  const names = [...(data ?? []).map((f) => f.name), ...(bk ?? []).map((r) => String(r.key).split("/").pop() ?? "")];
+  return [...new Set(names.map((n) => n.match(/^day-(\d+)\.json$/)?.[1]).filter(Boolean).map(Number))].sort((a, b) => a - b);
 }
 
 /** Days she chose to share with her coach, newest first (last 7 journal days only). */

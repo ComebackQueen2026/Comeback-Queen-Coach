@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 
 const SAVED: Record<string, string> = {
   private: "✅ Saved. Just for you.",
-  shared: "✅ Saved and shared with your coach.",
+  shared: "✅ Saved and shared with your Comeback Coach in the app. Andrea doesn’t see it.",
   error: "That didn’t save. Your words are back in the boxes below, so nothing is lost. Please tap Save again.",
 };
 
@@ -137,8 +137,8 @@ export default async function MyJournal({ searchParams }: { searchParams: Promis
         </>)}
 
         <div className="card">
-          <label className="check"><input type="checkbox" name="shared" defaultChecked={e?.shared} /> Share this day with my coach</label>
-          <p className="note">Your journal is private. Only days you tick are read by your coach, so it can cheer you on. Andrea never sees your entries.</p>
+          <label className="check"><input type="checkbox" name="shared" defaultChecked={e?.shared} /> Share this day with my Comeback Coach (the app)</label>
+          <p className="note">Your journal is private. Only days you tick are read by your Comeback Coach in the app, so it can cheer you on. Andrea doesn’t see your entries, even shared ones.</p>
           <button className="go">Save my day</button>
         </div>
       </form>

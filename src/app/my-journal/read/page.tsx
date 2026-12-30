@@ -35,7 +35,7 @@ export default async function ReadJournal({ searchParams }: { searchParams: Prom
         <div className="card" style={{ background: "linear-gradient(135deg,#d9598a,#f28c38)", color: "#fff" }}>
           <p style={{ margin: 0, fontSize: ".85em", letterSpacing: 1 }}>DAY {n} · {nice(e.date).toUpperCase()}</p>
           <h2 style={{ margin: "4px 0 0", color: "#fff" }}>{p.title}</h2>
-          <p style={{ margin: "6px 0 0" }}>{e.shared ? "💬 Shared with your coach" : "🔒 Just for you"}{e.hard ? " · 💗 Hard day" : ""}</p>
+          <p style={{ margin: "6px 0 0" }}>{e.shared ? "💬 Shared with your Comeback Coach (the app)" : "🔒 Just for you"}{e.hard ? " · 💗 Hard day" : ""}</p>
         </div>
         <div className="card" style={{ background: "#fff4ec", borderLeft: "6px solid #f28c38" }}>
           <p className="note" style={{ margin: 0 }}>👑 Affirmation</p>

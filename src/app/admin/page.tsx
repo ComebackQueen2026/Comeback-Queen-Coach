@@ -16,6 +16,9 @@ import MemberSearch from "./member-search";
 import Recipient from "./recipient";
 import AdminAlerts from "./admin-alerts";
 import CommunityBox from "./community-box";
+import MyPhoto from "../account/photo";
+import { uploadCoachPhoto, removeCoachPhoto } from "../community/actions";
+import { coachPhoto } from "@/lib/community";
 import { adminSubCount } from "@/lib/adminpush";
 import { getPackages, pkgState, prettyDate } from "@/lib/custompkg";
 import { supabaseUrl } from "@/lib/supabase/url";
@@ -64,6 +67,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
   const alertCount = await adminSubCount();
   const goldPass = await getGoldPass();
   const avatars = await avatarVersions();
+  const coach = await coachPhoto(avatars).catch(() => null);
   const dings = await pushIds();
   const nudgesOn = await pushNudgesOn();
   const journal = await journalInfo();
@@ -150,6 +154,11 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
       {done && DONE[done] && <p className="card" role="status">{DONE[done]}</p>}
       <MemberSearch />
       <AdminAlerts count={alertCount} />
+      <section className="card" id="myphoto">
+        <h3>📷 My photo</h3>
+        <MyPhoto url={coach ? `/photo/andrea?v=${coach.v}` : ""} initial="A" upload={uploadCoachPhoto} remove={removeCoachPhoto} canRemove={!!avatars.andrea}
+          note={coach ? (avatars.andrea ? "Shown beside your posts and replies in Our Queens." : "Using the photo from your own app account. Tap Change to use a different one.") : "Add a photo and it shows beside your posts and replies in Our Queens."} />
+      </section>
       {notes.length > 0 && (
         <div className="card" id="member-notes">
           <h3>💌 Notes from your Gold and Premium members</h3>

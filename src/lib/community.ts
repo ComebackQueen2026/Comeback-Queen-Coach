@@ -129,7 +129,11 @@ export async function coachPhoto(versions: Record<string, number>): Promise<{ ke
   const { adminEmails } = await import("./members");
   const emails = adminEmails();
   if (!emails.length) return null;
-  const { data } = await db().from("members").select("id, email").in("email", emails);
-  for (const m of data ?? []) if (versions[m.id as string]) return { key: m.id as string, v: versions[m.id as string] };
+  // Compare emails ignoring capitals and spaces (a stored "Info@…" must still match).
+  const { data } = await db().from("members").select("id, email");
+  for (const m of data ?? []) {
+    const id = m.id as string;
+    if (versions[id] && emails.includes(String(m.email ?? "").trim().toLowerCase())) return { key: id, v: versions[id] };
+  }
   return null;
 }

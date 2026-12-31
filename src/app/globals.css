@@ -282,3 +282,27 @@ main.app>:not(.side):not(.chat){grid-column:1/-1}
 @keyframes fxburst{0%{transform:translateY(0) scale(.3);opacity:0}20%{opacity:1}60%{transform:translateY(-45vh) scale(1.4);opacity:1}100%{transform:translateY(-55vh) scale(1.8);opacity:0}}
 @media (prefers-reduced-motion: reduce){.fx{display:none}}
 .pwbox{display:flex;gap:8px;align-items:center}.pwbox input{flex:1;min-width:0}.pwbox button{flex:none}
+/* Plan my week: tabs + week planner */
+.ptabs{display:flex;gap:6px;margin:10px 0}.ptabs button{flex:1;min-height:40px;padding:0 4px;border-radius:999px;background:#fff;color:#b83060;border:2px solid #f6c9d9;font-weight:700;font-size:14px;box-shadow:none}.ptabs button.on{background:#b83060;border-color:#b83060;color:#fff}
+.ptnext{width:100%;margin:4px 0 10px}
+.wk-days{display:flex;gap:4px}.wk-days button{flex:1;min-width:0;min-height:0;padding:6px 0;background:#fff;border:2px solid #f6c9d9;border-radius:12px;color:#7d5a69;font-size:12px;font-weight:700;display:flex;flex-direction:column;align-items:center;box-shadow:none}.wk-days b{font-size:16px;color:#3a1626}.wk-days i{font-style:normal;font-size:8px;height:9px;line-height:9px;color:#f28c38;letter-spacing:1px}.wk-days button.on{background:#d9598a;border-color:#d9598a;color:#fff}.wk-days button.on b,.wk-days button.on i{color:#fff}
+.wk-title{margin:12px 0 8px;color:#b83060}
+.wk-part{background:#fff;border-radius:14px;padding:9px 11px;margin-bottom:8px;border-left:6px solid #f28c38;box-shadow:0 1px 3px rgba(58,22,38,.06)}
+.wk-part h4{margin:0 0 4px;font-size:14px;letter-spacing:.5px;display:flex;justify-content:space-between;align-items:center}
+.wk-plus{min-height:0;width:34px;height:34px;padding:0;border-radius:50%;background:#b83060;color:#fff;font-size:22px;line-height:1;box-shadow:none}
+.wk-empty{margin:2px 0;font-size:13px;color:#8a6a78}
+.wk-it{display:flex;width:100%;gap:8px;align-items:center;text-align:left;background:#fbeef3;color:#3a1626;border:0;border-radius:10px;padding:8px 9px;margin-top:5px;font-size:15px;font-weight:400;min-height:0;box-shadow:none}
+.wk-it .t{font-weight:700;color:#b83060;width:62px;font-size:13px;flex:none}.wk-it .w{flex:1}
+.wk-it .tag,.tag{font-size:11px;border-radius:999px;padding:2px 7px;font-weight:700;white-space:nowrap;background:#fff;color:#7d5a69;border:1px solid #f0cfdc}.wk-it .tag.jt{background:#f28c38;color:#fff;border-color:#f28c38}
+.wk-row{display:flex;gap:8px}.wk-row>button{flex:1;padding-left:6px;padding-right:6px}
+.wk-foot{text-align:center}
+.wk-unsaved{background:#fff4ec;border:2px solid #f28c38;border-radius:12px;padding:8px 10px;font-size:14px}
+.wk-back{position:fixed;inset:0;background:rgba(58,22,38,.45);z-index:60;display:flex;align-items:flex-end;justify-content:center}
+.wk-sheet{background:#fff;width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:22px 22px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+.wk-sheet h3{margin:0 0 6px;color:#b83060}.wk-sheet .lbl{font-weight:700;font-size:14px;margin:12px 0 6px}
+.wk-chips{display:flex;flex-wrap:wrap;gap:6px}.wk-chips button{min-height:0;padding:7px 11px;border-radius:999px;background:#fff;border:2px solid #f6c9d9;color:#b83060;font-weight:700;font-size:13px;box-shadow:none}.wk-chips button.on{background:#d9598a;border-color:#d9598a;color:#fff}
+.wk-times{display:flex;gap:8px;align-items:center}.wk-times input{flex:1;min-width:0}
+.wk-q{background:#fbf3f6;border-radius:14px;padding:10px 12px;margin:8px 0}.wk-q b{display:block;margin-bottom:6px}
+.wk-ok{background:#fff4ec;border:2px solid #f28c38;border-radius:14px;padding:10px 12px;font-size:14px}
+.wk-del{display:block;margin:10px auto 0;color:#b83060}
+.psave{position:sticky;bottom:0;padding:10px 0 calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg,#fbf3f6) 30%);z-index:5}.psave .go{width:100%}

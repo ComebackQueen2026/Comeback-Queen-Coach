@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { currentMember } from "@/lib/members";
 import { supabaseAdmin } from "@/lib/supabase/admin";
-import { DAYS, planWeekStart, type Block, type Step } from "@/lib/weekplan";
+import { cleanSchedule, planWeekStart, type Block, type Step } from "@/lib/weekplan";
 
 /** After any change, refresh every page so she sees it right away (no sign-out needed). */
 const fresh = () => revalidatePath("/", "layout");
@@ -24,15 +24,8 @@ export async function savePlan(form: FormData) {
   const stepTexts = form.getAll("step").map(String);
   const steps: Step[] = stepTexts.map((t, i) => ({ goal_id: Number(ids[i]) || null, label: (labels[i] ?? "").slice(0, 200), step: t.trim().slice(0, 500) })).filter((x) => x.step);
 
-  const days = form.getAll("b_day").map(String), starts = form.getAll("b_start").map(String), ends = form.getAll("b_end").map(String), whats = form.getAll("b_what").map(String);
-  const schedule: Block[] = whats.map((w, i) => ({
-    day: DAYS.includes(days[i]) ? days[i] : "Every day",
-    start: /^\d\d:\d\d$/.test(starts[i] ?? "") ? starts[i] : "",
-    end: /^\d\d:\d\d$/.test(ends[i] ?? "") ? ends[i] : "",
-    what: w.trim().slice(0, 120),
-  })).filter((b) => b.what).slice(0, 60);
-  const order = (b: Block) => `${String(DAYS.indexOf(b.day)).padStart(2, "0")}${b.start || "99"}`;
-  schedule.sort((a, b) => order(a).localeCompare(order(b)));
+  let schedule: Block[] = [];
+  try { schedule = cleanSchedule(JSON.parse(String(form.get("schedule_json") ?? "[]"))); } catch { schedule = []; }
 
   const { error } = await supabaseAdmin().from("weekly_plans").upsert({
     member_id: m.id, week_start: week,

@@ -3,17 +3,18 @@ import { redirect } from "next/navigation";
 import { currentMember } from "@/lib/members";
 import { getGoals } from "@/lib/goals";
 import { getOverview } from "@/lib/overview";
-import { DAYS, FEELINGS, IDEAS, getPlan, weekLabel } from "@/lib/weekplan";
+import { FEELINGS, getPlan, torontoToday, weekLabel } from "@/lib/weekplan";
 import { savePlan, setSundayEmails } from "./actions";
-import Schedule from "./schedule";
+import Week from "./week";
+import PlanTabs from "./tabs";
 import { VoiceTip } from "@/components/Voice";
 import { getProgram } from "@/lib/program";
 import { programSessions } from "@/lib/programsessions";
 
 export const dynamic = "force-dynamic";
 
-export default async function Plan({ searchParams }: { searchParams: Promise<{ saved?: string; e?: string; from?: string }> }) {
-  const { saved, e, from } = await searchParams;
+export default async function Plan({ searchParams }: { searchParams: Promise<{ saved?: string; e?: string; from?: string; tab?: string }> }) {
+  const { saved, e, from, tab } = await searchParams;
   const member = await currentMember();
   if (!member) redirect("/");
   const [plan, goals, overview] = await Promise.all([getPlan(member.id), getGoals(member.id), getOverview(member.id)]);
@@ -26,7 +27,7 @@ export default async function Plan({ searchParams }: { searchParams: Promise<{ s
   const sessions = prog?.content ? programSessions(prog.content) : [];
   const hasProg = plan.schedule.some((b) => b.what.startsWith("💪"));
   const initial = from === "program" && sessions.length && !hasProg
-    ? [...plan.schedule.filter((b) => b.what), ...sessions.map((x) => ({ day: x.day || "Mon", start: "", end: "", what: x.label }))]
+    ? [...plan.schedule.filter((b) => b.what), ...sessions.map((x, i) => ({ day: x.day || ["Mon", "Wed", "Fri", "Tue", "Thu", "Sat", "Sun"][i % 7], start: "", end: "", what: x.label }))]
     : plan.schedule;
   const sundayOn = (member as { sunday_emails?: boolean }).sunday_emails !== false;
 
@@ -52,11 +53,12 @@ export default async function Plan({ searchParams }: { searchParams: Promise<{ s
           <Link className="golink" href="/goals">Set my goals →</Link>
         </div>
       )}
-      <p>Ten minutes on Sunday makes the whole week easier. Go through the three steps below, then tap Save.</p>
-      <VoiceTip />
+      <p className="note">Ten minutes on Sunday makes the whole week easier. Three short steps, then tap Save.</p>
 
       <form action={savePlan}>
+        <PlanTabs start={tab === "steps" ? 2 : tab === "checkin" ? 0 : from === "program" || tab === "week" || (plan.saved && torontoToday().dow !== 0) ? 1 : 0}>
         <section className="card">
+          <VoiceTip />
           <h3>1. Check in: how are you doing, really?</h3>
           <fieldset><legend>How did last week go?</legend><div className="opts">
             {FEELINGS.map((f, i) => <label key={f} className="opt"><input type="radio" name="feeling" value={i + 1} defaultChecked={plan.feeling === i + 1} /> {f}</label>)}
@@ -72,8 +74,13 @@ export default async function Plan({ searchParams }: { searchParams: Promise<{ s
           </p>
         </section>
 
+        <section id="schedule">
+          {plan.carried && <p className="card note"><b>Carried over from last week.</b> Change anything you like, then save.</p>}
+          {from === "program" && sessions.length > 0 && <p className="card ok">💪 Your program sessions are on your week. Tap each one to pick the day and time that suit you, then tap Save.</p>}
+          <Week initial={initial} weekStart={plan.week_start} today={["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][torontoToday().dow]} ideas={sessions.map((x) => x.label)} sessions={sessions} />
+        </section>
         <section className="card">
-          <h3>2. My goals for this week</h3>
+          <h3>3. My steps for this week</h3>
           <p className="note">One small step for each goal. Small and doable beats big and perfect.</p>
           {active.length === 0 && <p>You haven’t set any goals yet. <Link className="golink" href="/goals">Set my goals →</Link></p>}
           {active.map((g) => (
@@ -90,15 +97,9 @@ export default async function Plan({ searchParams }: { searchParams: Promise<{ s
           <input id="s0" name="step" defaultValue={extra} />
         </section>
 
-        <section className="card">
-          <h3 id="schedule">3. My micro schedule</h3>
-          <p className="note">Put yourself on your own calendar. Plan as much or as little of your day as you like. It carries over to next week, so you only change what’s different.</p>
-          {plan.carried && <p className="note"><b>Carried over from last week.</b> Change anything you like, then save.</p>}
-          {from === "program" && sessions.length > 0 && <p className="card ok">💪 Your program sessions are added below. Pick the day and time that suit you for each one, then tap Save at the bottom.</p>}
-          <Schedule initial={initial} days={DAYS} ideas={[...new Set([...sessions.map((x) => x.label), ...IDEAS])]} />
-        </section>
+        </PlanTabs>
 
-        <button className="go">Save my week</button>
+        <div className="psave"><button className="go">Save my week</button></div>
       </form>
 
       {plan.saved && plan.schedule.length > 0 && (

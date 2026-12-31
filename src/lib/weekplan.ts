@@ -2,7 +2,8 @@ import "server-only";
 import { supabaseAdmin } from "./supabase/admin";
 
 export type Step = { goal_id: number | null; label: string; step: string };
-export type Block = { day: string; start: string; end: string; what: string };
+/** once = just this week (dropped when it carries over); remind = minutes before start for a phone ding (absent = none). */
+export type Block = { day: string; start: string; end: string; what: string; once?: boolean; remind?: number };
 export type WeekPlan = {
   week_start: string;
   feeling: number | null;
@@ -64,7 +65,7 @@ export async function getPlan(memberId: string, weekStart = planWeekStart()): Pr
     if (r.week_start === weekStart) {
       return { week_start: weekStart, feeling: r.feeling, wins: r.wins ?? "", struggles: r.struggles ?? "", help: r.help ?? "", steps: r.steps ?? [], schedule: r.schedule ?? [], saved: true, carried: false };
     }
-    const sched = (r.schedule ?? []) as Block[];
+    const sched = ((r.schedule ?? []) as Block[]).filter((b) => !b.once);
     return { ...empty(weekStart), schedule: sched, carried: sched.length > 0 };
   } catch {
     return empty(weekStart);
@@ -86,7 +87,7 @@ export function planText(p: WeekPlan): string {
   if (p.struggles) lines.push(`- What got in the way: ${p.struggles}`);
   if (p.help) lines.push(`- She'd like help with: ${p.help}`);
   for (const s of p.steps) if (s.step) lines.push(`- Step this week${s.label ? ` (for "${s.label}")` : ""}: ${s.step}`);
-  if (p.schedule.length) lines.push(`- Micro schedule: ${p.schedule.map((b) => `${b.day} ${b.start}${b.end ? "-" + b.end : ""} ${b.what}`).join("; ")}`);
+  if (p.schedule.length) lines.push(`- Micro schedule: ${p.schedule.map((b) => `${b.day} ${b.start}${b.end ? "-" + b.end : ""} ${b.what}${b.once ? " (this week only)" : ""}`).join("; ")}`);
   return lines.join("\n");
 }
 
@@ -102,8 +103,31 @@ export function scheduleIcs(p: WeekPlan, stamp = new Date()): string {
     const day = addDays(p.week_start, FIRST[b.day]).replace(/-/g, "");
     const plus30 = () => { const m = Math.min(23 * 60 + 59, Number(b.start.slice(0, 2)) * 60 + Number(b.start.slice(3)) + 30); return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`; };
     const end = /^\d\d:\d\d$/.test(b.end) && b.end > b.start ? b.end : plus30();
-    return ["BEGIN:VEVENT", `UID:cq-${p.week_start}-${i}@coach.comebackqueen.ca`, `DTSTAMP:${dt}`, `DTSTART;TZID=America/Toronto:${day}T${t(b.start)}`, `DTEND;TZID=America/Toronto:${day}T${t(end)}`, `RRULE:FREQ=WEEKLY;BYDAY=${BYDAY[b.day]}`, `SUMMARY:${esc("👑 " + b.what)}`, "DESCRIPTION:From my Comeback Queen micro schedule", "END:VEVENT"].join("\r\n");
+    return ["BEGIN:VEVENT", `UID:cq-${p.week_start}-${i}@coach.comebackqueen.ca`, `DTSTAMP:${dt}`, `DTSTART;TZID=America/Toronto:${day}T${t(b.start)}`, `DTEND;TZID=America/Toronto:${day}T${t(end)}`, ...(b.once ? [] : [`RRULE:FREQ=WEEKLY;BYDAY=${BYDAY[b.day]}`]), `SUMMARY:${esc("👑 " + b.what)}`, "DESCRIPTION:From my Comeback Queen micro schedule", "END:VEVENT"].join("\r\n");
   });
   const tz = ["BEGIN:VTIMEZONE", "TZID:America/Toronto", "BEGIN:DAYLIGHT", "TZOFFSETFROM:-0500", "TZOFFSETTO:-0400", "TZNAME:EDT", "DTSTART:19700308T020000", "RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=2SU", "END:DAYLIGHT", "BEGIN:STANDARD", "TZOFFSETFROM:-0400", "TZOFFSETTO:-0500", "TZNAME:EST", "DTSTART:19701101T020000", "RRULE:FREQ=YEARLY;BYMONTH=11;BYDAY=1SU", "END:STANDARD", "END:VTIMEZONE"].join("\r\n");
   return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Comeback Queen//Micro schedule//EN", "CALSCALE:GREGORIAN", "X-WR-CALNAME:My Comeback Queen week", tz, ...ev, "END:VCALENDAR", ""].join("\r\n");
+}
+
+/** The Monday of the week today is in (Toronto). Unlike planWeekStart, Sunday belongs to the week that is ending. */
+export function thisWeekStart(now = new Date()): string {
+  const { ymd, dow } = torontoToday(now);
+  return addDays(ymd, dow === 0 ? -6 : 1 - dow);
+}
+
+/** Clean a schedule sent from the week planner. */
+export function cleanSchedule(raw: unknown): Block[] {
+  if (!Array.isArray(raw)) return [];
+  const t = (x: unknown) => (typeof x === "string" && /^\d\d:\d\d$/.test(x) ? x : "");
+  const out: Block[] = raw.slice(0, 80).map((b: Record<string, unknown>) => {
+    const day = DAYS.includes(String(b?.day)) ? String(b.day) : "Every day";
+    const r = Number(b?.remind);
+    return {
+      day, start: t(b?.start), end: t(b?.end), what: String(b?.what ?? "").trim().slice(0, 120),
+      ...(b?.once && DAYS.indexOf(day) >= 3 ? { once: true } : {}),
+      ...([0, 15, 60].includes(r) && t(b?.start) ? { remind: r } : {}),
+    };
+  }).filter((b) => b.what);
+  const order = (b: Block) => `${String(DAYS.indexOf(b.day)).padStart(2, "0")}${b.start || "99"}`;
+  return out.sort((a, b) => order(a).localeCompare(order(b)));
 }

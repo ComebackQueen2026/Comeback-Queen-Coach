@@ -22,8 +22,12 @@ export default async function Vision() {
         <p className="card">Your vision board is almost ready. Please check back soon.</p>
       ) : (
         <>
+          <section className="card">
+            <h3>✂️ My board</h3>
+            {items.length ? <Wallpaper items={items.map(({ id, kind, text }) => ({ id, kind, text }))} name={member.first_name} /> : <p className="note">Add a photo or a few words below, and your scrapbook board appears here.</p>}
+          </section>
           <section className="card" id="board">
-            <h3>1. Add photos and words</h3>
+            <h3>Add photos and words</h3>
             <Uploader full={items.length >= MAX_ITEMS} />
             <p className="note">Photos from your phone or computer. Up to {MAX_ITEMS} pieces in all. Only you can see them.</p>
             <form action={addWords} className="row" style={{ gap: 8, marginTop: 10 }}>
@@ -35,7 +39,8 @@ export default async function Vision() {
                 <form key={w} action={addWords}><input type="hidden" name="text" value={w} /><button className="chip">+ {w}</button></form>
               ))}
             </div>
-            {items.length > 0 && (
+            {items.length > 0 && (<>
+              <p className="note" style={{ marginTop: 14 }}>My pieces (tap ✕ to take one off):</p>
               <div className="vgrid">
                 {items.map((i) => (
                   <div key={i.id} className={`vtile ${i.kind}`}>
@@ -47,11 +52,7 @@ export default async function Vision() {
                   </div>
                 ))}
               </div>
-            )}
-          </section>
-          <section className="card">
-            <h3>2. Make it my wallpaper</h3>
-            {items.length ? <Wallpaper items={items.map(({ id, kind, text }) => ({ id, kind, text }))} name={member.first_name} /> : <p className="note">Add a photo or a few words first.</p>}
+            </>)}
           </section>
         </>
       )}

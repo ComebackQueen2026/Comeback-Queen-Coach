@@ -150,7 +150,26 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
           ? "Buyers from your Squarespace store are added automatically within 15 minutes and get their welcome email. You can also add someone by hand below."
           : "Add each buyer here so they can sign in. Adding an email that already exists updates that member."}</p>
       </div>
-      <p><Link className="btn ghost small" href="/admin/briefing">☀️ Monday briefing</Link></p>
+      <nav className="amenu" id="admin-menu" aria-label="Admin menu">
+        {([
+          ["/admin/briefing", "☀️ Monday briefing"],
+          ["#add-member", "➕ Add a member"],
+          ["#members", "👥 My members"],
+          ...(notes.length ? [["#member-notes", `💌 Member notes (${notes.length})`]] : []),
+          ...(sessions.length ? [["#sessions", `📅 Session requests (${sessions.length})`]] : []),
+          ...(programAsks.length ? [["#programs", `📋 Program requests (${programAsks.length})`]] : []),
+          ["#message", "📣 Message members"],
+          ["#community", "👑 Our Queens"],
+          ["#plans", "🗺️ Comeback Plans"],
+          ["#alerts", "🔔 Ding my phone"],
+          ["#myphoto", "📷 My photo"],
+          ["#videos", "🎬 Exercise videos"],
+          ["#journal", "📔 Journal PDF"],
+          ["#dings", "📲 Daily nudges"],
+          ["#goldpass", "🎥 Gold pass link"],
+        ] as [string, string][]).map(([href, label]) => href.startsWith("/") ? <Link key={href} href={href}>{label}</Link> : <a key={href} href={href}>{label}</a>)}
+      </nav>
+      <a className="amenu-back" href="#admin-menu" aria-label="Back to the admin menu">☰ Menu</a>
       {done && DONE[done] && <p className="card" role="status">{DONE[done]}</p>}
       <MemberSearch />
       <AdminAlerts count={alertCount} />
@@ -274,7 +293,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
         <button className="go small">Save the link</button>
       </form>
       {programAsks.length > 0 && (
-        <div className="card">
+        <div className="card" id="programs">
           <h3>Custom program requests</h3>
           {programAsks.map((r) => {
             const who = byId.get(r.member_id);
@@ -286,7 +305,8 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
           })}
         </div>
       )}
-      <form action={saveMember} className="card">
+      <form action={saveMember} className="card" id="add-member">
+        <h3>➕ Add a new member</h3>
         <div className="grid">
           <div><label htmlFor="email">Email</label><input id="email" name="email" type="email" required /></div>
           <div><label htmlFor="first_name">First name</label><input id="first_name" name="first_name" required /></div>

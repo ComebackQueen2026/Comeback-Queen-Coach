@@ -319,3 +319,9 @@ button.ghost.is-saving::after,button.chip.is-saving::after,button.small.is-savin
 .savetoast.out{opacity:0;transform:translate(-50%,12px)}
 .flash{animation:flash 1.5s ease}
 @keyframes flash{0%,60%{box-shadow:0 0 0 4px #f28c38}100%{box-shadow:none}}
+/* Admin menu (Andrea 12-31): big taps, always a way back */
+.amenu{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:10px 0 14px}
+.amenu a{display:flex;align-items:center;min-height:48px;padding:8px 12px;background:#fff;border:2px solid #f6c9d9;border-radius:14px;color:#b83060;font-weight:700;font-size:15px;text-decoration:none;line-height:1.25}
+.amenu a:nth-child(3n+1){border-left:6px solid #d9598a}.amenu a:nth-child(3n+2){border-left:6px solid #f28c38}.amenu a:nth-child(3n){border-left:6px solid #b83060}
+.amenu-back{position:fixed;right:14px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:50;background:#b83060;color:#fff!important;font-weight:800;padding:12px 18px;border-radius:999px;box-shadow:0 6px 18px rgba(58,22,38,.3);text-decoration:none}
+main.wide [id]{scroll-margin-top:84px}

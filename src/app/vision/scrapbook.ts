@@ -71,6 +71,7 @@ export async function drawScrapbook(items: Item[], title: string, size: Size, se
   const words = items.filter((i) => i.kind === "words").sort(() => r() - 0.5);
   const shadow = (on: boolean) => { ctx.shadowColor = on ? "rgba(60,10,30,.38)" : "transparent"; ctx.shadowBlur = on ? unit * 0.018 : 0; ctx.shadowOffsetY = on ? unit * 0.008 : 0; };
 
+  const boxes: { x: number; y: number; w: number; h: number }[] = []; // where each photo sits, so words stay off them
   // Photos: a loose grid, each piece a bit bigger than its cell so they overlap like a collage.
   if (photos.length) {
     const aspect = W / H;
@@ -80,12 +81,13 @@ export async function drawScrapbook(items: Item[], title: string, size: Size, se
     for (let i = 0; i < photos.length; i++) {
       const row = Math.floor(i / cols), inRow = Math.min(cols, photos.length - row * cols), col = i % cols;
       const cw = W / inRow, ch = H / rows;
-      const grow = photos.length === 1 ? 0.9 : photos.length <= 3 ? 1.0 : 1.08;
+      const grow = photos.length === 1 ? 0.9 : photos.length <= 3 ? 0.98 : 1.03;
       const bw = Math.min(cw, ch * 1.25) * grow * (0.92 + r() * 0.1), bh = Math.min(ch, cw * 1.4) * grow * (0.92 + r() * 0.1);
       const pw = bw, ph = bh;
       const sx = X0 + cw * (col + 0.5) + (r() - 0.5) * (cw - pw * 0.7) * 0.4, sy = Y0 + ch * (row + 0.5) + (r() - 0.5) * (ch - ph * 0.7) * 0.4;
       const cx = Math.min(Math.max(sx, X0 + pw * 0.48), X0 + W - pw * 0.48), cy = Math.min(Math.max(sy, Y0 + ph * 0.5), Y0 + H - ph * 0.48);
-      const rot = ((r() - 0.5) * 14 * Math.PI) / 180;
+      boxes.push({ x: cx, y: cy, w: pw, h: ph });
+      const rot = ((r() - 0.5) * 12 * Math.PI) / 180;
       const border = unit * 0.012;
       ctx.save(); ctx.translate(cx, cy); ctx.rotate(rot);
       shadow(true); torn(ctx, pw, ph, r, unit * 0.012, unit * 0.009); ctx.fillStyle = "#fffaf3"; ctx.fill(); shadow(false);
@@ -107,19 +109,38 @@ export async function drawScrapbook(items: Item[], title: string, size: Size, se
   if (words.length) {
     const cols = Math.max(1, Math.round(Math.sqrt(words.length * (W / H))));
     const rows = Math.ceil(words.length / cols);
-    const fsBase = unit * (size === "phone" ? 1.3 : 1) * (photos.length ? 0.055 : 0.075) * Math.max(0.6, 1 - words.length * 0.035);
+    const fsBase = unit * (size === "phone" ? 1.2 : 0.92) * (photos.length ? 0.05 : 0.075) * Math.max(0.55, 1 - words.length * 0.04);
+    const placed: { x: number; y: number; w: number; h: number }[] = [];
     for (let k = 0; k < words.length; k++) {
       const [bg, fg] = WORD_STYLES[Math.floor(r() * WORD_STYLES.length)];
       const italic = r() < 0.45;
       const text = italic ? words[k].text : words[k].text.toUpperCase();
       let fs = fsBase * (words[k].text.length < 8 ? 1.35 : 1);
       ctx.font = `${italic ? "italic " : "900 "}${Math.round(fs)}px ${italic ? serif : "Helvetica, Arial, sans-serif"}`;
-      let lines = wrap(ctx, text, W * 0.55);
-      while (lines.length > 3 && fs > 14) { fs *= 0.9; ctx.font = ctx.font.replace(/\d+px/, `${Math.round(fs)}px`); lines = wrap(ctx, text, W * 0.55); }
+      let lines = wrap(ctx, text, W * 0.42);
+      while (lines.length > 3 && fs > 14) { fs *= 0.9; ctx.font = ctx.font.replace(/\d+px/, `${Math.round(fs)}px`); lines = wrap(ctx, text, W * 0.42); }
       const tw = Math.max(...lines.map((l) => ctx.measureText(l).width)) + fs * 1.1, th = lines.length * fs * 1.2 + fs * 0.7;
-      const row = Math.floor(k / cols), col = k % cols;
-      const cx = Math.min(Math.max(X0 + (W / cols) * (col + 0.2 + r() * 0.6), X0 + tw / 2), X0 + W - tw / 2);
-      const cy = Math.min(Math.max(Y0 + (H / rows) * (row + 0.25 + r() * 0.5), Y0 + th / 2), Y0 + H - th / 2);
+      // Try many spots; keep the one that covers the least of any photo's middle (where faces are) and of other words.
+      const ov = (ax: number, ay: number, aw: number, ah: number, bx: number, by: number, bw: number, bh: number) =>
+        Math.max(0, Math.min(ax + aw / 2, bx + bw / 2) - Math.max(ax - aw / 2, bx - bw / 2)) * Math.max(0, Math.min(ay + ah / 2, by + bh / 2) - Math.max(ay - ah / 2, by - bh / 2));
+      const score = (x: number, y: number) => {
+        let sc = 0;
+        for (const p of boxes) { sc += ov(x, y, tw, th, p.x, p.y, p.w * 0.62, p.h * 0.62) * 6 + ov(x, y, tw, th, p.x, p.y, p.w, p.h) * 0.6; }
+        for (const q of placed) sc += ov(x, y, tw * 1.1, th * 1.2, q.x, q.y, q.w, q.h) * 10;
+        return sc / (tw * th);
+      };
+      const cands: [number, number][] = [];
+      for (const p of boxes) for (const [dx, dy] of [[-0.5, -0.5], [0.5, -0.5], [-0.5, 0.5], [0.5, 0.5], [0, -0.5], [0, 0.5], [-0.5, 0], [0.5, 0]]) cands.push([p.x + dx * p.w, p.y + dy * p.h]);
+      for (let t = 0; t < 80; t++) cands.push([X0 + r() * W, Y0 + r() * H]);
+      if (!boxes.length) { const row = Math.floor(k / cols), col = k % cols; cands.unshift([X0 + (W / cols) * (col + 0.2 + r() * 0.6), Y0 + (H / rows) * (row + 0.25 + r() * 0.5)]); }
+      let best = cands[0], bestS = Infinity;
+      for (const [x0, y0] of cands) {
+        const x = Math.min(Math.max(x0 + (r() - 0.5) * tw * 0.2, X0 + tw / 2), X0 + W - tw / 2), y = Math.min(Math.max(y0, Y0 + th / 2), Y0 + H - th / 2);
+        const sc = score(x, y) + r() * 0.05;
+        if (sc < bestS) { bestS = sc; best = [x, y]; }
+      }
+      const [cx, cy] = best;
+      placed.push({ x: cx, y: cy, w: tw, h: th });
       ctx.save(); ctx.translate(cx, cy); ctx.rotate(((r() - 0.5) * 18 * Math.PI) / 180);
       shadow(true); torn(ctx, tw, th, r, unit * 0.01, unit * 0.007); ctx.fillStyle = bg; ctx.fill(); shadow(false);
       ctx.fillStyle = fg; ctx.textAlign = "center"; ctx.textBaseline = "middle";

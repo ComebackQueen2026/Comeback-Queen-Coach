@@ -310,3 +310,12 @@ main.app>:not(.side):not(.chat){grid-column:1/-1}
 .vboard img{width:100%;height:100%;display:block}
 .vboard-wait{color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;height:100%}
 .vgrid{grid-template-columns:repeat(auto-fill,minmax(70px,1fr))!important}
+/* Saving signal on every save button (components/SaveSignal.tsx) */
+button.is-saving{position:relative;color:transparent!important;pointer-events:none}
+button.is-saving::after{content:"Saving…";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700}
+button.ghost.is-saving::after,button.chip.is-saving::after,button.small.is-saving::after{color:#b83060}
+.savetoast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#b83060;color:#fff;font-weight:800;font-size:17px;padding:12px 22px;border-radius:999px;box-shadow:0 8px 24px rgba(58,22,38,.3);z-index:200;transition:opacity .5s,transform .5s;max-width:90vw;text-align:center}
+.savetoast.bad{background:#fff;color:#b3261e;border:3px solid #b3261e}
+.savetoast.out{opacity:0;transform:translate(-50%,12px)}
+.flash{animation:flash 1.5s ease}
+@keyframes flash{0%,60%{box-shadow:0 0 0 4px #f28c38}100%{box-shadow:none}}

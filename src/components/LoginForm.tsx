@@ -28,7 +28,7 @@ export default function LoginForm({ expired, next = "/" }: { expired: boolean; n
 
   if (sentTo && !again) {
     return (
-      <form action={codeAction} className="card">
+      <form action={codeAction} className="card" data-nosave>
         <h2>Check your email</h2>
         <p>We sent an email to <b>{sentTo}</b> with a <b>sign-in code</b> (6 numbers). It can take a minute, so check your junk folder too.</p>
         <p className="note">It’s fine to leave this screen to read your email. When you come back, this box will still be here.</p>
@@ -46,7 +46,7 @@ export default function LoginForm({ expired, next = "/" }: { expired: boolean; n
     );
   }
   return (
-    <form action={(f) => { setAgain(false); return action(f); }} className="card">
+    <form action={(f) => { setAgain(false); return action(f); }} className="card" data-nosave>
       <h2>Sign in</h2>
       <input type="hidden" name="next" value={next} />
       {expired && <p className="err">That link has expired or was already used. Send yourself a new one.</p>}

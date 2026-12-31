@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { comeback, currentMember } from "@/lib/members";
-import { SECTIONS, HEALTH_INDEX, getOverview, healthDue, healthUpdated, OPTIONAL_SECTIONS, noneKey, HEALTH_REQUIRED, healthMissing } from "@/lib/overview";
+import { SECTIONS, HEALTH_INDEX, getOverview, healthDue, healthUpdated, OPTIONAL_SECTIONS, noneKey, HEALTH_REQUIRED, healthMissing, LEGACY_FOR } from "@/lib/overview";
 import { saveOverview } from "./actions";
 import { VoiceTip } from "@/components/Voice";
 
@@ -83,7 +83,7 @@ export default async function Overview({ searchParams }: { searchParams: Promise
                     {"more" in q && q.more && (
                       <div className="more">
                         <label htmlFor={`${q.id}_more`}>{q.more}</label>
-                        <textarea id={`${q.id}_more`} name={`${q.id}_more`} rows={2} defaultValue={val(`${q.id}_more`)} />
+                        <textarea id={`${q.id}_more`} name={`${q.id}_more`} rows={2} defaultValue={val(`${q.id}_more`) || (LEGACY_FOR[q.id] ? val(LEGACY_FOR[q.id]) : "")} />
                       </div>
                     )}
                   </div>

@@ -69,16 +69,14 @@ export const SECTIONS: Section[] = [
     { id: "h_heart", label: "Has a doctor ever told you that you have a heart condition or high blood pressure?", kind: "one", options: ["Yes", "No"], more: "Please tell us more: what were you told, when, and do you take anything for it?" },
     { id: "h_chest", label: "Do you feel pain in your chest at rest, during daily activities, or when you exercise?", kind: "one", options: ["Yes", "No"], more: "Please tell us more: when does it happen, and has a doctor looked at it?" },
     { id: "h_dizzy", label: "In the last 12 months, have you lost your balance because of dizziness, or lost consciousness?", kind: "one", options: ["Yes", "No"], more: "Please tell us more: what happened, and how often?" },
-    { id: "h_chronic", label: "Have you been diagnosed with any other ongoing medical condition (for example diabetes, asthma, arthritis, osteoporosis, cancer)?", kind: "one", options: ["Yes", "No"], more: "Please tell us more: which condition(s), and since when?" },
-    { id: "h_meds", label: "Are you taking prescribed medication for an ongoing medical condition?", kind: "one", options: ["Yes", "No"], more: "Please tell us more: which medication(s), and what are they for?" },
+    { id: "h_chronic", label: "Have you been diagnosed with any other ongoing physical or mental health condition (for example diabetes, asthma, arthritis, osteoporosis, cancer, depression, anxiety)?", kind: "one", options: ["Yes", "No"], more: "Please tell us more: which condition(s), and since when?" },
+    { id: "h_meds", label: "Are you taking prescribed medication for an ongoing condition?", kind: "one", options: ["Yes", "No"], more: "Please tell us more: which medication(s), and what are they for? Add any supplements you take too." },
     { id: "h_joint", label: "Do you have a bone, joint, muscle, ligament or tendon problem that could get worse if you're more active?", kind: "one", options: ["Yes", "No"], more: "Please tell us more: where, what happened, and what makes it worse?" },
     { id: "h_supervised", label: "Has a doctor ever said you should only exercise under medical supervision?", kind: "one", options: ["Yes", "No"], more: "Please tell us more: what did your doctor say?" },
     { id: "h_pregnant", label: "Are you pregnant, or have you had a baby in the last 12 months?", kind: "one", options: ["Yes", "No"], more: "Please tell us more: how far along, or how old is your baby? Any complications?" },
     { id: "h_pelvic", label: "Do you have any pelvic floor or core symptoms? (choose any)", kind: "many", options: ["Leaking", "Heaviness or pressure", "Pelvic pain", "Ab separation (diastasis)", "None"] },
     { id: "h_injuries", label: "Past injuries or surgeries (what and when)", kind: "long" },
     { id: "h_pain", label: "Any pain right now? Where, and what makes it better or worse?", kind: "long" },
-    { id: "conditions", label: "Diagnosed physical or mental health conditions (please list)", kind: "long" },
-    { id: "medications", label: "Medications or supplements you take", kind: "long" },
     { id: "undiagnosed", label: "Any health concerns you're experiencing that haven't been looked at yet?", kind: "long" },
     { id: "h_family", label: "Family history of heart disease, stroke or diabetes?", kind: "long" },
     { id: "h_smoke", label: "Do you smoke or vape?", kind: "one", options: ["Yes", "No", "I quit"], more: "Please tell us more: what, and how much?" },
@@ -137,11 +135,17 @@ export function overviewText(a: Answers): string {
 /** Her Health history answers as plain text. */
 export function healthText(a: Answers): string {
   const sec = SECTIONS[HEALTH_INDEX];
-  return sec.questions
+  const lines = sec.questions
     .filter((q) => !blank(a[q.id]))
-    .map((q) => `- ${q.label.replace(/ \(.*\)$/, "")}: ${answerText(a, q)}`)
-    .join("\n");
+    .map((q) => `- ${q.label.replace(/ \(.*\)$/, "")}: ${answerText(a, q)}`);
+  // Older answers from questions now asked inside the yes/no ones above (Andrea 12-31: ask medical things once).
+  for (const [id, label] of Object.entries(LEGACY_HEALTH)) if (!blank(a[id])) lines.push(`- ${label} (earlier answer): ${a[id]}`);
+  return lines.join("\n");
 }
+
+/** Questions that were folded into the yes/no ones; old answers are kept and prefill the "tell us more" box. */
+export const LEGACY_HEALTH: Record<string, string> = { conditions: "Diagnosed physical or mental health conditions", medications: "Medications or supplements" };
+export const LEGACY_FOR: Record<string, string> = { h_chronic: "conditions", h_meds: "medications" };
 
 /** When she last saved her Health history (falls back to the overview's date for older saves). */
 export function healthUpdated(a: Answers | null | undefined, overviewUpdatedAt?: string): Date | null {

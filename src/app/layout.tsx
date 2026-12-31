@@ -1,3 +1,4 @@
+import SaveSignal from "@/components/SaveSignal";
 import type { Metadata, Viewport } from "next";
 import { Great_Vibes, Nunito_Sans, Playfair_Display } from "next/font/google";
 import Link from "next/link";
@@ -33,6 +34,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <span>Recover · Revive · Rise</span>
         </header>
         {children}
+        <SaveSignal />
         <Voice />
         <AppLock signedIn={signedIn} />
         <StayFresh />

@@ -8,7 +8,7 @@ export default async function Start({ searchParams }: { searchParams: Promise<{ 
   const { t } = await searchParams;
   return (
     <main className="narrow">
-      <form action={startSignIn} className="card" style={{ textAlign: "center" }}>
+      <form action={startSignIn} data-nosave className="card" style={{ textAlign: "center" }}>
         <h2>Welcome 👑</h2>
         <p>Tap the button and you’re in. No code, no password.</p>
         <input type="hidden" name="t" value={t ?? ""} />

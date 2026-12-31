@@ -8,7 +8,7 @@ export default async function Confirm({ searchParams }: { searchParams: Promise<
   const { token_hash, type, next } = await searchParams;
   return (
     <main className="narrow">
-      <form action={confirmSignIn} className="card">
+      <form action={confirmSignIn} className="card" data-nosave>
         <h2>Welcome back, Queen</h2>
         <p>Tap below to finish signing in.</p>
         <input type="hidden" name="token_hash" value={token_hash ?? ""} />

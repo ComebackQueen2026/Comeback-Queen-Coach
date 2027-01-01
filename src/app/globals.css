@@ -325,3 +325,15 @@ button.ghost.is-saving::after,button.chip.is-saving::after,button.small.is-savin
 .amenu a:nth-child(3n+1){border-left:6px solid #d9598a}.amenu a:nth-child(3n+2){border-left:6px solid #f28c38}.amenu a:nth-child(3n){border-left:6px solid #b83060}
 .amenu-back{position:fixed;right:14px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:50;background:#b83060;color:#fff!important;font-weight:800;padding:12px 18px;border-radius:999px;box-shadow:0 6px 18px rgba(58,22,38,.3);text-decoration:none}
 main.wide [id]{scroll-margin-top:84px}
+/* Meal planning (Gold + Premium) */
+.mhero{background:linear-gradient(135deg,#e8337a,#f47a20);color:#fff;border-radius:18px;padding:14px 18px;margin-bottom:6px}.mhero small{letter-spacing:2px;font-size:11px;font-weight:700}.mhero h2{color:#fff;margin:2px 0 0}
+.msave{min-height:20px;margin:2px 0 6px;font-size:14px;font-weight:700;text-align:center;color:#7d5a69}.msave.saved{color:#b83060}.msave.error{color:#b3261e}
+.meals .wk-days{margin-bottom:10px}
+.mmeal{background:#fff;border-radius:14px;padding:10px 12px;margin-bottom:8px;border-left:6px solid #f28c38;display:flex;gap:10px;align-items:center;box-shadow:0 1px 3px rgba(58,22,38,.06)}
+.mmeal .t{flex:1}.mmeal b{display:block;font-size:11px;letter-spacing:1px}.mmeal span{display:block;font-size:15px;font-weight:600;margin-top:2px}.mmeal em{display:block;color:#8a6a78;font-size:14px}
+.sw{min-height:0;font-size:13px;font-weight:800;color:#b83060;background:#fff;border:2px solid #f6c9d9;border-radius:999px;padding:6px 10px;white-space:nowrap;box-shadow:none}
+button.wide{width:100%;margin-top:8px}
+.mgrp{background:#fff;border-radius:14px;padding:10px 12px;margin-bottom:8px}.mgrp h4{margin:0 0 4px;font-size:13px;letter-spacing:1px;color:#f28c38}
+.mit{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #f8e3ec;font-size:15px;margin:0}.mit:last-child{border:0}.mit input{width:22px;height:22px;accent-color:#d9598a;flex:none}.mit em{margin-left:auto;font-size:12px;color:#7d5a69}.mit.done span{text-decoration:line-through;color:#a58394}
+.mprep{display:flex;gap:10px;align-items:center;background:#fff;border-radius:14px;padding:11px 12px;margin:0 0 8px;border-left:6px solid #d9598a}.mprep .e{font-size:26px}.mprep .t{flex:1;font-size:15px}.mprep small{display:block;color:#7d5a69;font-size:12px}.mprep input{width:24px;height:24px;accent-color:#d9598a}.mprep.done .t{text-decoration:line-through;color:#a58394}
+.mpick{display:flex;flex-direction:column;gap:6px}.mpick button{display:flex;gap:10px;align-items:center;text-align:left;min-height:0;padding:11px 12px;background:#fbeef3;color:#3a1626;border:2px solid transparent;border-radius:12px;font-size:15px;font-weight:600;box-shadow:none}.mpick button span{font-size:22px}.mpick button.on{border-color:#d9598a;background:#fff}

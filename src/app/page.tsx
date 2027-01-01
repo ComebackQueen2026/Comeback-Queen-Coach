@@ -141,6 +141,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
         {member.tier !== "silver" && <Link href="/workouts">My workouts</Link>}
         {member.tier !== "silver" && <Link href="/session">Book a session</Link>}
         <a href="/eat-clean" target="_blank" rel="noopener noreferrer">Eat Clean Guide</a>
+        {member.tier !== "silver" && <Link href="/meals">My meals</Link>}
         <Link href="/vision">Vision board</Link>
         <Link href="/my-journal">My journal</Link>
         <Link href="/habits">Tiny Habits</Link>
@@ -187,6 +188,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
 
         <h3 className="sidehead">Other tools</h3>
         <a className="btn ghost" href="/eat-clean" target="_blank" rel="noopener noreferrer">🥗 My Easy Eat Clean Guide</a>
+        {member.tier !== "silver" && <Link className="btn ghost" href="/meals">🛒 My meals and grocery list</Link>}
         <Link className="btn ghost" href="/vision">My vision board</Link>
         <Link className="btn ghost" href="/my-journal">📔 Write in my journal</Link>
         {journal && <a className="btn ghost" href="/journal">📔 Download the printable journal</a>}
